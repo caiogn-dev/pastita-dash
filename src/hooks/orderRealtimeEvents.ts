@@ -17,9 +17,10 @@ export interface OrderRealtimeEvent {
   [key: string]: unknown;
 }
 
-/** Venda de saldo: não entra no quadro, não toca bipe de pedido. */
+/** Venda de saldo ou de plano de saladas (28/11): não entra no quadro, não
+ * toca bipe de pedido — não tem comida para preparar. */
 export function ehCompraDeCarteira(event: OrderRealtimeEvent): boolean {
-  return event.source === 'carteira';
+  return event.source === 'carteira' || event.source === 'plano';
 }
 
 /** "Flaviane pagou R$ 139,00 e ganhou R$ 152,00 de saldo" — para o toast. */
@@ -29,6 +30,9 @@ export function textoDaCompraDeCarteira(
 ): string {
   const nome = (event.customer_name || 'Cliente').trim();
   const pagou = Number(event.total ?? 0);
+  if (event.source === 'plano') {
+    return `🥗 ${nome} assinou um plano de saladas (${dinheiro(pagou)}). Não é pedido.`;
+  }
   const saldo = Number(event.credito_concedido ?? event.total ?? 0);
   return `💳 ${nome} comprou ${dinheiro(saldo)} de saldo (pagou ${dinheiro(pagou)}). Não é pedido.`;
 }
