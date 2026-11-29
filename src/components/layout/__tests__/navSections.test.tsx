@@ -219,3 +219,15 @@ it('menu sem sigla nem inglês: KDS, TACO, Fila humana e Storefront ganharam nom
     expect(nomes).not.toContain(velho);
   }
 });
+
+describe('Assinantes (plano de saladas)', () => {
+  const montar = (planosEnabled: boolean) => buildNavSections({
+    storeHref: (p: string) => `/stores/loja-x/${p}`, automationEnabled: true, planosEnabled,
+  }).flatMap((s) => s.items.map((i) => i.href));
+
+  it('aparece em Clientes só quando a loja tem planos ligados', () => {
+    expect(montar(true)).toContain('/stores/loja-x/assinantes');
+    expect(montar(false)).not.toContain('/stores/loja-x/assinantes');
+  });
+});
+

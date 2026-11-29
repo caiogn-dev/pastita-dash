@@ -97,6 +97,8 @@ export interface BuildNavSectionsOpts {
    * "Uso caixa com dinheiro vivo" (Configurações da loja → Recebimento).
    * Omitido vale `true`: o Caixa só sai do menu quando o dono desliga.
    */
+  /** Loja com plano de saladas ligado (`metadata.planos_de_saladas.ativo`). */
+  planosEnabled?: boolean;
   caixaEnabled?: boolean;
 }
 
@@ -121,7 +123,7 @@ export interface BuildNavSectionsOpts {
  *   Relatórios   — o que mede
  *   Configurações— como a loja funciona (inclusive impressora e equipe)
  */
-export function buildNavSections({ storeHref, unreadBadge, automationEnabled, caixaEnabled = true }: BuildNavSectionsOpts): NavSection[] {
+export function buildNavSections({ storeHref, unreadBadge, automationEnabled, caixaEnabled = true, planosEnabled = false }: BuildNavSectionsOpts): NavSection[] {
   // Cupom e link na bio valem para toda loja. As telas que disparam WhatsApp
   // (recuperador, promoção do dia, campanha, Instagram, modelos da Meta) só
   // aparecem com WhatsApp conectado — antes o gate escondia Marketing inteiro.
@@ -237,6 +239,8 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
         { name: 'Lista de clientes', href: storeHref('customers'),  icon: UserGroupIcon, tambem: ['clientes'] },
         { name: 'Avaliações',        href: '/avaliacoes',           icon: StarIcon },
         { name: 'Fidelidade',        href: storeHref('fidelidade'), icon: GiftIcon, tambem: ['carimbo', 'cartão fidelidade'] },
+        // Só para loja com plano de saladas ligado: as outras não têm assinante.
+        ...(planosEnabled ? [{ name: 'Assinantes', href: storeHref('assinantes'), icon: TicketIcon, tambem: ['plano', 'planos', 'assinatura'] }] : []),
       ],
     },
     marketing,

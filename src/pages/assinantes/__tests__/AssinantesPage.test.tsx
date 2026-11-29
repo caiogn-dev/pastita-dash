@@ -1,0 +1,77 @@
+/**
+ * Assinantes do plano de saladas: quem assinou, quanto falta, quando vence —
+ * e as ações que antes eram feitas no shell (estender, creditar, cancelar).
+ */
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+jest.mock('../../../hooks/useStore', () => ({
+  useStore: () => ({ storeSlug: 'ce-saladas', storeId: '1', storeName: 'Cê' }),
+}));
+jest.mock('../../../services/planos', () => ({
+  planosService: { assinantes: jest.fn(), ajustar: jest.fn() },
+}));
+
+import { planosService } from '../../../services/planos';
+import AssinantesPage from '../AssinantesPage';
+
+const ana = {
+  id: 'p1', nome: 'Ana Souza', phone: '5563999990001', plano: 'Mensal Clássico',
+  saladas: 15, restantes: 12, entregas: 10, entregas_restantes: 7, valor: '508.50',
+  status: 'ativo', pago_em: '2026-11-28T12:00:00Z', vence_em: '2026-12-28T12:00:00Z',
+  usos: [{ pedido: 'CE-1', pedido_id: 'o1', quantidade: 3, devolvido: false, em: '2026-11-29T12:00:00Z' }],
+  ajustes: [],
+};
+const lista = {
+  resumo: { ativos: 1, saladas_a_entregar: 12, vencendo: 0, vendido_no_mes: '508.50' },
+  assinantes: [ana],
+};
+
+const abrir = () => render(<MemoryRouter><AssinantesPage /></MemoryRouter>);
+
+beforeEach(() => {
+  (planosService.assinantes as jest.Mock).mockReset().mockResolvedValue(lista);
+  (planosService.ajustar as jest.Mock).mockReset().mockResolvedValue({ ...ana, restantes: 14 });
+});
+
+it('lista quem assinou com o que falta e quando vence', async () => {
+  abrir();
+  expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
+  expect(screen.getByText('Mensal Clássico')).toBeInTheDocument();
+  expect(screen.getByText('12 de 15')).toBeInTheDocument();
+  expect(screen.getByText(/28\/12/)).toBeInTheDocument();
+  expect(planosService.assinantes).toHaveBeenCalledWith('ce-saladas', 'ativos');
+});
+
+it('troca o filtro', async () => {
+  abrir();
+  await screen.findByText('Ana Souza');
+  fireEvent.click(screen.getByRole('radio', { name: /vencendo/i }));
+  await waitFor(() => expect(planosService.assinantes).toHaveBeenLastCalledWith('ce-saladas', 'vencendo'));
+});
+
+it('creditar pede motivo e manda a quantidade', async () => {
+  abrir();
+  fireEvent.click(await screen.findByText('Ana Souza'));
+  fireEvent.click(await screen.findByRole('button', { name: /creditar/i }));
+  fireEvent.change(screen.getByLabelText('Saladas'), { target: { value: '2' } });
+  const confirmar = screen.getByRole('button', { name: /confirmar/i });
+  expect(confirmar).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/motivo/i), { target: { value: 'salada errada' } });
+  fireEvent.click(confirmar);
+  await waitFor(() => expect(planosService.ajustar).toHaveBeenCalledWith(
+    'ce-saladas', 'p1', { acao: 'creditar', saladas: 2, motivo: 'salada errada' },
+  ));
+});
+
+it('mostra os pedidos que usaram o plano', async () => {
+  abrir();
+  fireEvent.click(await screen.findByText('Ana Souza'));
+  expect(await screen.findByText(/CE-1/)).toBeInTheDocument();
+});
+
+it('lista vazia', async () => {
+  (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [] });
+  abrir();
+  expect(await screen.findByText(/nenhum assinante/i)).toBeInTheDocument();
+});

@@ -21,6 +21,9 @@ export function useNavSections(): NavSection[] {
   const totalUnreadCount = useTotalUnreadCount();
   const automationEnabled = useAutomationEnabled();
   const caixaEnabled = lojaUsaCaixa(store);
+  const planos = (store?.metadata as Record<string, unknown> | undefined)?.planos_de_saladas as
+    { ativo?: boolean } | undefined;
+  const planosEnabled = planos?.ativo === true;
 
   const storeKey = store?.slug || store?.id || null;
   const storeHref = useMemo(
@@ -38,8 +41,9 @@ export function useNavSections(): NavSection[] {
             : undefined,
         automationEnabled,
         caixaEnabled,
+        planosEnabled,
       }),
-    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled]
+    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled, planosEnabled]
   );
 }
 
