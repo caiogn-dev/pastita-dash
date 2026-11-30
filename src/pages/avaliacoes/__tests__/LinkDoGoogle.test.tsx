@@ -25,7 +25,7 @@ it('grava o link sem apagar o resto do metadata', async () => {
   fireEvent.change(campo, { target: { value: ' https://g.page/r/novo/review ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
   await waitFor(() => expect(api.updateStore).toHaveBeenCalledWith('ce', {
-    metadata: { pausas: [1], google_review_url: 'https://g.page/r/novo/review' },
+    metadata: { google_review_url: 'https://g.page/r/novo/review' },
   }));
   expect(onSalvo).toHaveBeenCalled();
 });

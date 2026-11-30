@@ -46,7 +46,7 @@ export const RecuperadorWhatsAppSecao: React.FC = () => {
     if (!nova.perguntou.texto.trim()) { toast.error('Escreva o texto.'); return; }
     setSalvando(true);
     try {
-      const salva = await updateStore(storeId, { metadata: { ...(store?.metadata || {}), [CHAVE_RECUPERADOR]: nova } });
+      const salva = await updateStore(storeId, { metadata: { [CHAVE_RECUPERADOR]: nova } });
       const { stores, setStores } = useRootStore.getState();
       setStores(stores.map((s) => (s.id === salva.id ? { ...s, ...salva } : s)));
       setCfg(nova);

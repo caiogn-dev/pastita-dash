@@ -48,7 +48,6 @@ it('ligar e salvar grava no metadata sem apagar o resto', async () => {
 
   await waitFor(() => expect(salvarLoja).toHaveBeenCalledWith('s1', {
     metadata: {
-      google_review_url: 'https://g.page/x',
       aviso_fila_humana: { ativo: true, apos_minutos: 10, telefone: '63999990000' },
     },
   }));

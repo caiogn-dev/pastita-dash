@@ -95,8 +95,8 @@ describe('LinkBioPage como editor com prévia', () => {
 
     await waitFor(() => expect(updateStore).toHaveBeenCalledTimes(1));
     expect(updateStore).toHaveBeenCalledWith('uuid-1', {
+      // Só a chave da bio: o servidor mescla (outra: 'chave' fica no banco).
       metadata: {
-        outra: 'chave',
         bio_settings: {
           headline: 'Oi!',
           instagram_url: '',

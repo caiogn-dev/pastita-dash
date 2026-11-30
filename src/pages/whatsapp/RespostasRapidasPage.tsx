@@ -62,7 +62,7 @@ export const RespostasRapidasPage: React.FC = () => {
     setErro('');
     try {
       const salva = await updateStore(storeId, {
-        metadata: { ...(store?.metadata || {}), [CHAVE_RESPOSTAS_RAPIDAS]: nova },
+        metadata: { [CHAVE_RESPOSTAS_RAPIDAS]: nova },
       });
       const { stores, setStores } = useRootStore.getState();
       setStores(stores.map((s) => (s.id === salva.id ? { ...s, ...salva } : s)));

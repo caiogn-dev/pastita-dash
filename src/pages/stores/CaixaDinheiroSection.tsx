@@ -33,7 +33,7 @@ export const CaixaDinheiroSection: React.FC<CaixaDinheiroSectionProps> = ({ loja
     setSalvando(true);
     try {
       const salva = await updateStore(loja.id, {
-        metadata: { ...(loja.metadata || {}), [CHAVE_USA_CAIXA]: marcado },
+        metadata: { [CHAVE_USA_CAIXA]: marcado },
       });
       const { stores, setStores } = useRootStore.getState();
       setStores(stores.map((s) => (s.id === salva.id ? { ...s, ...salva } : s)));

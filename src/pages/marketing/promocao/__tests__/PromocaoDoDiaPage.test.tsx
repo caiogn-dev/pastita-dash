@@ -82,7 +82,7 @@ describe('PromocaoDoDiaPage', () => {
     fireEvent.click(screen.getByRole('switch', { name: /enviar a promoção do dia automaticamente/i }));
     await waitFor(() => expect(salvarLoja).toHaveBeenCalled());
     const meta = salvarLoja.mock.calls[0][1].metadata;
-    expect(meta.x).toBe(1);
+    expect(meta).not.toHaveProperty('x'); // só a chave da promo; o servidor mescla
     expect(meta.promo_do_dia.ativo).toBe(true);
     expect(meta.promo_do_dia.cards).toEqual({ '1': 'https://x/terca.png' });
     expect(toast.success.mock.calls[0][0]).toMatch(/18:00/);

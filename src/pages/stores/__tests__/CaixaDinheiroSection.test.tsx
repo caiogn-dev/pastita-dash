@@ -39,7 +39,7 @@ describe('CaixaDinheiroSection', () => {
 
     await waitFor(() =>
       expect(salvarLoja).toHaveBeenCalledWith('s1', {
-        metadata: { google_review_url: 'https://g.page/x', usa_caixa_dinheiro: false },
+        metadata: { usa_caixa_dinheiro: false },
       }),
     );
     await waitFor(() => expect(onSalvo).toHaveBeenCalledWith(salva));

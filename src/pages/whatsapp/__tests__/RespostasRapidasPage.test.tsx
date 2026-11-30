@@ -54,7 +54,7 @@ describe('RespostasRapidasPage', () => {
     await waitFor(() => expect(salvarLoja).toHaveBeenCalled());
     expect(salvarLoja.mock.calls[0][0]).toBe('s1');
     const meta = salvouCom();
-    expect(meta.google_review_url).toBe('https://g.page/x');
+    expect(meta).not.toHaveProperty('google_review_url'); // o servidor mescla
     expect(meta.respostas_rapidas).toHaveLength(5);
     expect(meta.respostas_rapidas.at(-1)).toEqual({ atalho: 'troco', texto: 'Precisa de troco para quanto?' });
     // O inbox lê a loja do rootStore: sem isto a resposta nova só apareceria no F5.

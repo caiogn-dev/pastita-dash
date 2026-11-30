@@ -226,9 +226,8 @@ const LinkBioPage: React.FC = () => {
   const gravarConfiguracoes = async (novo: BioSettings): Promise<boolean> => {
     if (!store) return false;
     try {
-      const currentMetadata = (store.metadata as Record<string, unknown>) || {};
       const updated = await updateStore(store.id, {
-        metadata: { ...currentMetadata, bio_settings: novo },
+        metadata: { bio_settings: novo },
       });
       setStore(updated);
       return true;

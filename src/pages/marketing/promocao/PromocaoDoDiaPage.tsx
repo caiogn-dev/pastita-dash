@@ -68,7 +68,7 @@ export const PromocaoDoDiaPage: React.FC = () => {
     if (!storeId) return false;
     setSalvando(true);
     try {
-      const salva = await updateStore(storeId, { metadata: { ...(store?.metadata || {}), [CHAVE_PROMO]: nova } });
+      const salva = await updateStore(storeId, { metadata: { [CHAVE_PROMO]: nova } });
       const { stores, setStores } = useRootStore.getState();
       setStores(stores.map((s) => (s.id === salva.id ? { ...s, ...salva } : s)));
       setConfig(nova);

@@ -1,3 +1,4 @@
+import { soOQueMudou } from '../../utils/soOQueMudou';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -316,7 +317,8 @@ export const StoreSettingsPage: React.FC = () => {
       };
       mexeuNoMetadata = true;
     }
-    if (mexeuNoMetadata) payload.metadata = metadata;
+    // Só o que mudou: o servidor mescla por cima do banco (null apaga).
+    if (mexeuNoMetadata) payload.metadata = soOQueMudou(store?.metadata as Record<string, unknown>, metadata);
     // Campo próprio no servidor (mescla no metadata lá), não via metadata.
     if (ocasiaoMudou) payload.perguntar_ocasiao = perguntarOcasiao;
 

@@ -60,7 +60,7 @@ export const FatosDaLojaSecao: React.FC = () => {
     setErro('');
     try {
       const salva = await updateStore(storeId, {
-        metadata: { ...(store?.metadata || {}), [CHAVE_FATOS]: novos },
+        metadata: { [CHAVE_FATOS]: novos },
       });
       const { stores, setStores } = useRootStore.getState();
       setStores(stores.map((s) => (s.id === salva.id ? { ...s, ...salva } : s)));

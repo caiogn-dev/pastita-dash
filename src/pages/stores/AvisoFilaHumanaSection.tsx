@@ -44,7 +44,6 @@ export const AvisoFilaHumanaSection: React.FC<AvisoFilaHumanaSectionProps> = ({ 
     try {
       const salva = await updateStore(loja.id, {
         metadata: {
-          ...(loja.metadata || {}),
           [CHAVE_AVISO_FILA_HUMANA]: { ativo: aviso.ativo, apos_minutos: aviso.apos_minutos, telefone },
         },
       });

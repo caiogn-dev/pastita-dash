@@ -84,8 +84,8 @@ it('pausa programada vai para metadata.pausas sem apagar o resto', async () => {
 
   await waitFor(() => expect(api.updateStore).toHaveBeenCalledTimes(1));
   const [, payload] = (api.updateStore as jest.Mock).mock.calls[0];
+  // Só o que mudou; `outro` fica no banco (o servidor mescla).
   expect(payload.metadata).toEqual({
-    outro: 1,
     pausas: [{ inicio: '2099-10-23T10:00:00-03:00', fim: '2099-10-23T14:00:00-03:00', motivo: 'Inventário' }],
   });
 });

@@ -211,7 +211,8 @@ describe('EnsinarOBotPage — aba O que a loja sabe', () => {
     await waitFor(() => expect(salvarLoja).toHaveBeenCalled());
     expect(salvarLoja.mock.calls[0][0]).toBe('uuid-1');
     const meta = salvouCom();
-    expect(meta.google_review_url).toBe('https://g.page/x');
+    // Só a chave dos fatos; o servidor mescla o resto do banco.
+    expect(meta).not.toHaveProperty('google_review_url');
     expect(meta.bot_fatos).toEqual([{ tema: 'entrega', texto: 'Entregamos em Taquaralto até as 14h.', ativo: true }]);
     expect(await screen.findAllByText('Entregamos em Taquaralto até as 14h.')).not.toHaveLength(0);
   });

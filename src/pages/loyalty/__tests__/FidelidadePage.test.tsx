@@ -237,8 +237,8 @@ describe('FidelidadePage — escolha do programa', () => {
     expect(payload.metadata.cashback_percent).toBe(3);
     expect(payload.metadata.cashback_referral_percent).toBe(5);
     // 16/set: o dono decide rodar os dois. O salvar do cashback não toca na
-    // chave do carimbo — ela segue com o que estava gravado.
-    expect(payload.metadata.loyalty_enabled).toBe(true);
+    // chave do carimbo — nem manda: o servidor mescla e ela fica como estava.
+    expect(payload.metadata).not.toHaveProperty('loyalty_enabled');
   });
 });
 
@@ -271,7 +271,8 @@ describe('FidelidadePage — os dois programas rodam juntos, o dono decide', () 
     await waitFor(() => expect(updateStore).toHaveBeenCalled());
     const [, payload] = (updateStore as jest.Mock).mock.calls.at(-1)!;
     expect(payload.metadata.loyalty_enabled).toBe(true);
-    expect(payload.metadata.cashback_enabled).toBe(true);
+    // Não manda a chave do cashback: o servidor mescla e ela fica como estava.
+    expect(payload.metadata).not.toHaveProperty('cashback_enabled');
   });
 
   it('desligar o carimbo não mexe no cashback', async () => {
@@ -345,6 +346,7 @@ describe('FidelidadePage — os dois programas rodam juntos, o dono decide', () 
     await waitFor(() => expect(updateStore).toHaveBeenCalled());
     const [, payload] = (updateStore as jest.Mock).mock.calls.at(-1)!;
     expect(payload.metadata.loyalty_enabled).toBe(true);
-    expect(payload.metadata.cashback_enabled).toBe(true);
+    // Não manda a chave do cashback: o servidor mescla e ela fica como estava.
+    expect(payload.metadata).not.toHaveProperty('cashback_enabled');
   });
 });

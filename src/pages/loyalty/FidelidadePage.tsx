@@ -209,10 +209,8 @@ const FidelidadePage: React.FC = () => {
     if (!store) return;
     setSalvandoCashback(true);
     try {
-      const atual = (store.metadata as Record<string, unknown>) || {};
       const updated = await updateStore(store.id, {
         metadata: {
-          ...atual,
           cashback_enabled: cbLigado,
           cashback_percent: Number(cbPercent) || 0,
           cashback_referral_percent: Number(cbIndicacao) || 0,
@@ -282,10 +280,8 @@ const FidelidadePage: React.FC = () => {
     if (!store) return;
     setSaving(true);
     try {
-      const currentMetadata = (store.metadata as Record<string, unknown>) || {};
       const updated = await updateStore(store.id, {
         metadata: {
-          ...currentMetadata,
           loyalty_enabled: ligado,
           loyalty_salads_required: Number(threshold),
           loyalty_qualifying_categories: qualifyingCategoryIds,

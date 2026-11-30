@@ -1,8 +1,8 @@
 /**
  * Link de avaliação do Google — o que o cliente recebe para avaliar a loja.
  *
- * Morava em Configurações → Geral → Avaliações (26/10). O backend troca o
- * `metadata` inteiro no PATCH, então o resto vai junto.
+ * Morava em Configurações → Geral → Avaliações (26/10).
+ * Manda só `google_review_url`: o servidor mescla o metadata (30/11).
  */
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -30,7 +30,7 @@ export const LinkDoGoogle: React.FC<{ loja: string; onSalvo?: () => void }> = ({
     if (!metadata) return;
     setSalvando(true);
     try {
-      await updateStore(loja, { metadata: { ...metadata, google_review_url: link.trim() } });
+      await updateStore(loja, { metadata: { google_review_url: link.trim() } });
       toast.success('Link salvo');
       onSalvo?.();
     } catch (e) {

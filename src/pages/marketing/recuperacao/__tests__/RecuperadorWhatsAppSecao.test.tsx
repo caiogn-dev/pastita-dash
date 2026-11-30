@@ -24,7 +24,7 @@ it('quem só perguntou nasce desligado; ligar grava no metadata sem apagar o res
   fireEvent.click(sw);
   await waitFor(() => expect(salvarLoja).toHaveBeenCalled());
   const meta = salvarLoja.mock.calls[0][1].metadata;
-  expect(meta.respostas_rapidas).toEqual([]);
+  expect(meta).not.toHaveProperty('respostas_rapidas'); // o servidor mescla
   expect(meta.recuperador.perguntou.ativo).toBe(true);
   expect(meta.recuperador.perguntou.apos_horas).toBe(3);
   expect(meta.recuperador.carrinho.incluir_oferta).toBe(true);

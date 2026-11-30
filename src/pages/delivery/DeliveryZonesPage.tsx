@@ -1,3 +1,4 @@
+import { soOQueMudou } from '../../utils/soOQueMudou';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ComoOClienteRecebe } from './ComoOClienteRecebe';
 import { Link, useParams } from 'react-router-dom';
@@ -330,8 +331,9 @@ export const DeliveryZonesPage: React.FC = () => {
 
   const salvarMetadata = async (novoMetadata: Record<string, unknown>) => {
     if (!storeId) return;
-    await updateStore(storeId, { metadata: novoMetadata });
-    setStoreMetadata(novoMetadata);
+    // Só o que mudou: o servidor mescla por cima do banco (null apaga).
+    const salva = await updateStore(storeId, { metadata: soOQueMudou(storeMetadata, novoMetadata) });
+    setStoreMetadata((salva?.metadata as Record<string, unknown>) || novoMetadata);
   };
 
   // Faixa ATIVA manda no preço (passa por cima da fórmula): aí ela abre
