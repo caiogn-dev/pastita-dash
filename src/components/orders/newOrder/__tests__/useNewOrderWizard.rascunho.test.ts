@@ -5,6 +5,7 @@ const createOrder = jest.fn();
 jest.mock('../../../../services/orders', () => ({ ordersService: { calculateDeliveryFee: jest.fn(), createOrder: (...a: unknown[]) => createOrder(...a) } }));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 jest.mock('../../../../services/api', () => ({ __esModule: true, getErrorMessage: () => 'Erro' }));
+jest.mock('../../../../services/crmApi', () => ({ crmApi: { searchCustomers: jest.fn().mockResolvedValue({ data: [] }) } }));
 
 import { useNewOrderWizard } from '../useNewOrderWizard';
 import type { RascunhoDePedido } from '../rascunhoDaConversa';

@@ -165,7 +165,7 @@ describe('NovoPedidoPage', () => {
   it('ajustes ficam fechados até serem chamados', () => {
     montar();
     expect(screen.queryByLabelText('Desconto')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '+ Desconto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Desconto' }));
     expect(screen.getByLabelText('Desconto')).toBeInTheDocument();
   });
 
@@ -173,10 +173,10 @@ describe('NovoPedidoPage', () => {
     wiz.cart = [{ product: { id: 'p1', name: 'Coxinha', price: '20.00' }, quantity: 1 }];
     mockValidarCupom.mockResolvedValue({ valido: true, codigo: 'VOLTA10', desconto: 2 });
     montar();
-    fireEvent.click(screen.getByRole('button', { name: '+ Cupom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cupom' }));
     fireEvent.change(screen.getByLabelText('Código do cupom'), { target: { value: 'volta10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
-    await screen.findByRole('button', { name: '+ Cupom' });
+    await screen.findByRole('button', { name: 'Cupom' });
     expect(mockValidarCupom).toHaveBeenCalledWith('ivoneth', 'VOLTA10', 20, undefined);
     expect(wiz.setCupom).toHaveBeenCalledWith({ codigo: 'VOLTA10', desconto: 2 });
   });
@@ -185,7 +185,7 @@ describe('NovoPedidoPage', () => {
     wiz.cart = [{ product: { id: 'p1', name: 'Coxinha', price: '20.00' }, quantity: 1 }];
     mockValidarCupom.mockResolvedValue({ valido: false, erro: 'Cupom expirado' });
     montar();
-    fireEvent.click(screen.getByRole('button', { name: '+ Cupom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cupom' }));
     fireEvent.change(screen.getByLabelText('Código do cupom'), { target: { value: 'X' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     expect(await screen.findByText('Cupom expirado')).toBeInTheDocument();
@@ -214,5 +214,20 @@ describe('NovoPedidoPage', () => {
     passo('Pagamento');
     fireEvent.click(screen.getByRole('radio', { name: 'Alelo' }));
     expect(wiz.setBandeiraDoVale).toHaveBeenCalledWith('alelo');
+  });
+
+  it('a coluna do pedido mostra cliente, entrega, quando e pagamento, e leva ao passo', () => {
+    wiz.customer = { id: 'c1', name: 'Ana', phone_number: '63999990000' };
+    wiz.deliveryMethod = 'delivery';
+    wiz.freeAddressText = 'Alameda 5, 12';
+    wiz.paymentMethod = 'cash';
+    montar();
+    const dados = within(screen.getByRole('list', { name: 'Dados do pedido' }));
+    expect(dados.getByRole('button', { name: /Cliente.*Ana/ })).toBeInTheDocument();
+    expect(dados.getByRole('button', { name: /Quando.*Agora/ })).toBeInTheDocument();
+    fireEvent.click(dados.getByRole('button', { name: /Entrega.*Alameda 5, 12/ }));
+    expect(screen.getByRole('heading', { name: 'Entrega ou retirada?' })).toBeInTheDocument();
+    fireEvent.click(dados.getByRole('button', { name: /Pagamento/ }));
+    expect(screen.getByRole('heading', { name: 'Como vai pagar?' })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,8 @@
 import { copyToClipboard } from '../../../utils/clipboard';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ordersService } from '../../../services/orders';
+import { crmApi } from '../../../services/crmApi';
 import { getErrorMessage } from '../../../services/api';
 import type { Product } from '../../../services/products';
 import type { CustomerSearchResult, UserAddress, DiscountType, RouteQuote } from '../../../types/crm';
@@ -47,6 +48,13 @@ export interface NewOrderWizard {
   bandeiraDoVale: string; setBandeiraDoVale: (v: string) => void;
   aplicarRascunho: (r: RascunhoDePedido) => void;
   reset: () => void; productStoreKey: string; storeSlug: string;
+}
+
+/** Mesmo número com ou sem o 55 (DDI): compara os últimos 10 dígitos (DDD + 8). */
+export function mesmoTelefone(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = (a || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  const y = (b || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  return x.length >= 10 && x === y;
 }
 
 export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
@@ -99,6 +107,7 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
   }, [telefoneDoCliente, storeSlug]);
 
   const reset = () => {
+    rascunhoAtual.current = null;
     setStep(0); setCustomer(null); setDeliveryMethod('delivery'); setSelectedAddress(null);
     setFreeAddressText(''); setRouteQuote(null); setRouteCoords(null); setCart([]); setDiscountType('percent');
     setDiscountValue(''); setDiscountReason(''); setSurchargeValue(''); setSurchargeReason('');
@@ -109,14 +118,25 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
     setCupom(null); setTrocoPara(null); setBandeiraDoVale('');
   };
 
+  // Cada rascunho aplicado ganha um número: a busca do cadastro só vale se,
+  // quando voltar, o cliente na tela ainda for o do rascunho.
+  const rascunhoAtual = useRef<Customer | null>(null);
+  const escolherCliente = (c: Customer | null) => {
+    rascunhoAtual.current = null;
+    setCustomer(c);
+  };
+
   // "Criar pedido desta conversa": o que o bot já juntou vira o estado
   // inicial. O frete NÃO vem pronto — o atendente calcula, como sempre.
   const aplicarRascunho = (r: RascunhoDePedido) => {
     setStep(0);
-    setCustomer({
+    const doRascunho: Customer = {
       id: '', name: r.cliente.nome, phone_number: r.cliente.telefone, phone_number_edited: r.cliente.telefone,
       total_orders: 0, total_spent: 0, addresses: [],
-    });
+    };
+    rascunhoAtual.current = doRascunho;
+    setCustomer(doRascunho);
+    void buscarCadastroDoRascunho(doRascunho);
     setDeliveryMethod(r.entrega);
     setSelectedAddress(null);
     setFreeAddressText(r.endereco);
@@ -124,6 +144,24 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
     setRouteCoords(null);
     setCart(r.itens);
     setObservacoes(r.observacoes);
+  };
+
+  // O rascunho montava o cliente na mão (`id: ''`, sem endereços): a Clara
+  // (Cê, 30/11) tinha 5 endereços com pino e a atendente não viu nenhum — o
+  // pedido saiu sem coordenada. A mesma busca do passo Cliente, pelo telefone;
+  // achou, vale o cadastro inteiro. Não achou ou falhou: fica o rascunho.
+  const buscarCadastroDoRascunho = async (doRascunho: Customer) => {
+    const digitos = (doRascunho.phone_number || '').replace(/\D/g, '');
+    if (digitos.length < 8 || !storeSlug) return;
+    try {
+      const { data } = await crmApi.searchCustomers(storeSlug, digitos);
+      const achado = (Array.isArray(data) ? data : []).find((c) => mesmoTelefone(c.phone_number, digitos));
+      if (!achado || rascunhoAtual.current !== doRascunho) return;
+      rascunhoAtual.current = null;
+      setCustomer({ ...achado, addresses: achado.addresses ?? [] });
+    } catch {
+      // Sem cadastro: segue com o cliente do rascunho.
+    }
   };
 
   const next = () => setStep((s) => Math.min(ULTIMO_PASSO, s + 1));
@@ -330,7 +368,7 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
 
   return {
     step, setStep, next, back, canProceed,
-    customer, setCustomer, deliveryMethod, setDeliveryMethod, selectedAddress, setSelectedAddress,
+    customer, setCustomer: escolherCliente, deliveryMethod, setDeliveryMethod, selectedAddress, setSelectedAddress,
     escolherEnderecoSalvo,
     freeAddressText, setFreeAddressText: updateAddress, routeQuote, calculatingRoute, handleCalculateRoute,
     handleUseSharedLocation,

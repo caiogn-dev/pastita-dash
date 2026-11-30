@@ -14,6 +14,9 @@ export interface UserAddress {
   lat: number | null;
   lng: number | null;
   is_default: boolean;
+  /** Quando foi salvo/usado por último — ordena "mais recente primeiro". */
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface CustomerSearchResult {

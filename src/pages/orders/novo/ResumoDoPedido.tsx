@@ -4,7 +4,10 @@
  * Antes eram seis campos abertos ao mesmo tempo, quase todos vazios.
  */
 import React, { useState } from 'react';
-import { MinusIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import {
+  ChatBubbleBottomCenterTextIcon, MinusIcon, PlusCircleIcon, PlusIcon, ReceiptPercentIcon, ShoppingBagIcon,
+  TicketIcon, XMarkIcon,
+} from '@heroicons/react/24/outline';
 import { Button, Input, Segmentado, Textarea } from '../../../components/ui';
 import { cn } from '../../../utils/cn';
 import { formatCurrency } from '../../../utils/formatters';
@@ -28,6 +31,13 @@ export function contaDoPedido(wiz: Pick<NewOrderWizard,
 }
 
 type Ajuste = 'obs' | 'desconto' | 'acrescimo' | 'cupom';
+
+const AJUSTES: { id: Ajuste; rotulo: string; Icone: typeof PlusIcon }[] = [
+  { id: 'obs', rotulo: 'Observação', Icone: ChatBubbleBottomCenterTextIcon },
+  { id: 'desconto', rotulo: 'Desconto', Icone: ReceiptPercentIcon },
+  { id: 'acrescimo', rotulo: 'Acréscimo', Icone: PlusCircleIcon },
+  { id: 'cupom', rotulo: 'Cupom', Icone: TicketIcon },
+];
 
 function Chip({ children, onRemover, rotulo }: { children: React.ReactNode; onRemover: () => void; rotulo: string }) {
   return (
@@ -73,30 +83,31 @@ export function ResumoDoPedido({ wiz }: { wiz: NewOrderWizard }) {
   return (
     <div className="space-y-4">
       {wiz.cart.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border-token py-6 text-center text-sm text-fg-muted-token">
-          Clique num produto para adicionar
-        </p>
+        <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-token py-6 text-center text-sm text-fg-muted-token">
+          <ShoppingBagIcon aria-hidden className="h-6 w-6" />
+          Nenhum item
+        </div>
       ) : (
         <ul className="divide-y divide-border-token text-sm" aria-label={`Itens (${itens})`}>
           {wiz.cart.map((item) => {
             const unit = precoVigenteDoProduto(item.product);
             return (
               <li key={item.product.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 py-2">
-                <div className="inline-flex items-center rounded-full border border-border-token">
+                <div className="inline-flex h-7 items-center rounded-md bg-surface-2">
                   <button
                     type="button"
                     aria-label={`Diminuir ${item.product.name}`}
                     onClick={() => (item.quantity > 1 ? wiz.changeQty(item.product.id, item.quantity - 1) : wiz.removeFromCart(item.product.id))}
-                    className="p-1 text-fg-muted-token hover:text-fg-token"
+                    className="flex h-7 w-6 items-center justify-center rounded-md text-fg-muted-token hover:bg-surface hover:text-fg-token"
                   >
                     <MinusIcon className="h-3 w-3" />
                   </button>
-                  <span className="w-5 text-center text-xs font-bold tabular-nums">{item.quantity}</span>
+                  <span className="w-5 text-center text-xs font-bold tabular-nums text-fg-token">{item.quantity}</span>
                   <button
                     type="button"
                     aria-label={`Aumentar ${item.product.name}`}
                     onClick={() => wiz.changeQty(item.product.id, item.quantity + 1)}
-                    className="p-1 text-fg-muted-token hover:text-fg-token"
+                    className="flex h-7 w-6 items-center justify-center rounded-md text-fg-muted-token hover:bg-surface hover:text-fg-token"
                   >
                     <PlusIcon className="h-3 w-3" />
                   </button>
@@ -111,7 +122,8 @@ export function ResumoDoPedido({ wiz }: { wiz: NewOrderWizard }) {
                   type="button"
                   aria-label={`Remover ${item.product.name}`}
                   onClick={() => wiz.removeFromCart(item.product.id)}
-                  className="p-1 text-fg-muted-token hover:text-danger-token"
+                  className="rounded-md p-1 text-fg-muted-token hover:bg-danger-soft hover:text-danger-token"
+                  title="Remover"
                 >
                   <XMarkIcon className="h-4 w-4" />
                 </button>
@@ -124,18 +136,20 @@ export function ResumoDoPedido({ wiz }: { wiz: NewOrderWizard }) {
       {/* Ajustes: um botão por ajuste; preenchido, vira etiqueta com X. */}
       <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
-          {([['obs', 'Observação'], ['desconto', 'Desconto'], ['acrescimo', 'Acréscimo'], ['cupom', 'Cupom']] as const).map(([k, r]) => (
+          {AJUSTES.map(({ id, rotulo, Icone }) => (
             <button
-              key={k}
+              key={id}
               type="button"
-              aria-expanded={aberto === k}
-              onClick={() => alternar(k)}
+              aria-expanded={aberto === id}
+              onClick={() => alternar(id)}
               className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                aberto === k ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token text-fg-muted-token hover:text-fg-token',
+                'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                aberto === id ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token text-fg-muted-token hover:bg-surface-2 hover:text-fg-token',
               )}
             >
-              + {r}
+              <Icone aria-hidden className="h-3.5 w-3.5" />
+              {rotulo}
             </button>
           ))}
         </div>
@@ -233,7 +247,7 @@ export function ResumoDoPedido({ wiz }: { wiz: NewOrderWizard }) {
         {conta.acrescimo > 0 && <Linha rotulo="Acréscimo" valor={conta.acrescimo} />}
         {conta.desconto > 0 && <Linha rotulo="Desconto" valor={-conta.desconto} />}
         {conta.cupom > 0 && <Linha rotulo={`Cupom ${wiz.cupom?.codigo ?? ''}`} valor={-conta.cupom} />}
-        <div className="flex items-baseline justify-between pt-1">
+        <div className="mt-1 flex items-baseline justify-between border-t border-border-token pt-2">
           <dt className="font-semibold text-fg-token">Total</dt>
           <dd className="text-xl font-bold tabular-nums text-fg-token" data-testid="total-do-pedido">{formatCurrency(conta.total)}</dd>
         </div>

@@ -13,7 +13,10 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowLeftIcon, ArrowRightIcon, BuildingStorefrontIcon, CheckIcon, ClockIcon, CreditCardIcon,
+  MagnifyingGlassIcon, ShoppingBagIcon, TruckIcon, UserIcon,
+} from '@heroicons/react/24/outline';
 import { PageShell, SearchInput, Button, Switch } from '../../../components/ui';
 import { useStore } from '../../../hooks';
 import { cn } from '../../../utils/cn';
@@ -22,6 +25,7 @@ import { precoVigenteDoProduto } from '../../../utils/precoVigente';
 import { useNewOrderWizard, type NewOrderWizard } from '../../../components/orders/newOrder/useNewOrderWizard';
 import { useProdutosDaLoja } from '../../../components/orders/newOrder/useProdutosDaLoja';
 import { rascunhoDoEstado } from '../../../components/orders/newOrder/rascunhoDaConversa';
+import { PAYMENT_LABELS } from '../../../components/orders/newOrder/types';
 import { categoriasDoCatalogo, filtrarCatalogo, seloDeEstoque } from './catalogoDoPedido';
 import { ClienteDoPedido } from './ClienteDoPedido';
 import { EntregaDoPedido } from './EntregaDoPedido';
@@ -81,15 +85,6 @@ export function passoPendente(wiz: CamposDoQueFalta): Passo | null {
 export function oQueFalta(wiz: CamposDoQueFalta): string | null {
   const passo = passoPendente(wiz);
   return passo ? faltaNoPasso(passo, wiz) : null;
-}
-
-function Cartao({ titulo, children, className }: { titulo: string; children: React.ReactNode; className?: string }) {
-  return (
-    <section aria-label={titulo} className={cn('superficie p-4', className)}>
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-fg-muted-token">{titulo}</h2>
-      {children}
-    </section>
-  );
 }
 
 export const NovoPedidoPage: React.FC = () => {
@@ -185,8 +180,8 @@ export const NovoPedidoPage: React.FC = () => {
   };
 
   const catalogo = (
-    <div className="grid items-start gap-4 lg:grid-cols-[12rem_minmax(0,1fr)]">
-      <aside className="space-y-3 lg:sticky lg:top-4">
+    <div className="grid items-start gap-4 lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <aside className="min-w-0 space-y-2 lg:sticky lg:top-4">
         <SearchInput
           ref={buscaRef}
           value={busca}
@@ -195,7 +190,10 @@ export const NovoPedidoPage: React.FC = () => {
           aria-label="Buscar produto"
           onKeyDown={(e) => { if (e.key === 'Enter' && visiveis[0]) adicionar(visiveis[0].id); }}
         />
-        <nav aria-label="Categorias" className="flex gap-1 overflow-x-auto lg:max-h-[calc(100vh-16rem)] lg:flex-col lg:gap-0.5 lg:overflow-y-auto">
+        <nav
+          aria-label="Categorias"
+          className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:max-h-[calc(100vh-18rem)] lg:flex-col lg:gap-0.5 lg:overflow-y-auto lg:px-0"
+        >
           {opcoesDeCategoria.map((c) => {
             const ativa = categoria === c.nome && !busca;
             return (
@@ -205,25 +203,29 @@ export const NovoPedidoPage: React.FC = () => {
                 aria-pressed={ativa}
                 onClick={() => { setCategoria(c.nome); setBusca(''); }}
                 className={cn(
-                  'flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                  'flex shrink-0 items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                   ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-token hover:bg-surface-2',
                 )}
               >
                 <span className="truncate">{c.rotulo}</span>
-                <span className="text-xs tabular-nums text-fg-muted-token">{c.quantidade}</span>
+                <span className={cn('text-xs tabular-nums', ativa ? 'text-brand-ink' : 'text-fg-muted-token')}>{c.quantidade}</span>
               </button>
             );
           })}
         </nav>
       </aside>
 
-      <section aria-label="Produtos" className="min-w-0">
+      <section aria-label="Produtos" aria-busy={carregando} className="min-w-0">
         {carregando ? (
-          <p className="py-10 text-center text-sm text-fg-muted-token">Carregando produtos…</p>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-4" aria-hidden>
+            {Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton h-[5.5rem] rounded-lg" />)}
+          </div>
         ) : visiveis.length === 0 ? (
-          <p className="py-10 text-center text-sm text-fg-muted-token">
+          <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-2 py-10 text-center text-sm text-fg-muted-token">
+            <MagnifyingGlassIcon aria-hidden className="h-6 w-6" />
             {busca ? `Nada encontrado para "${busca}"` : 'Nenhum produto nesta categoria'}
-          </p>
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-4">
             {visiveis.map((p) => {
@@ -237,25 +239,26 @@ export const NovoPedidoPage: React.FC = () => {
                   aria-label={`Adicionar ${p.name}`}
                   onClick={() => adicionar(p.id)}
                   className={cn(
-                    'relative flex h-24 flex-col justify-between rounded-xl border p-3 text-left transition-colors',
+                    'relative flex h-[5.5rem] flex-col justify-between rounded-lg border p-3 text-left transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     'disabled:cursor-not-allowed disabled:opacity-50',
-                    n > 0 ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-brand',
+                    n > 0 ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-surface-2',
                   )}
                 >
-                  <span className="flex min-h-[1.25rem] items-start justify-end gap-1">
+                  <span className="line-clamp-2 pr-6 text-sm font-medium leading-tight text-fg-token">{p.name}</span>
+                  <span className="flex items-end justify-between gap-2">
+                    <span className="text-sm font-semibold tabular-nums text-fg-token">{formatCurrency(precoVigenteDoProduto(p))}</span>
                     {selo && (
                       <span className={cn('rounded-full px-2 py-0.5 text-badge font-semibold', TOM_DO_SELO[selo.tom])}>
                         {selo.texto}
                       </span>
                     )}
-                    {n > 0 && (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-badge font-bold text-on-brand">
-                        {n}
-                      </span>
-                    )}
                   </span>
-                  <span className="line-clamp-2 text-sm font-medium leading-tight text-fg-token">{p.name}</span>
-                  <span className="text-sm tabular-nums text-fg-muted-token">{formatCurrency(precoVigenteDoProduto(p))}</span>
+                  {n > 0 && (
+                    <span className="absolute right-2 top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-badge font-bold tabular-nums text-on-brand">
+                      {n}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -265,66 +268,97 @@ export const NovoPedidoPage: React.FC = () => {
     </div>
   );
 
+  // O pedido como ficou até aqui, em linhas que levam ao passo que as decide.
+  const contexto: { passo: Passo; icone: React.ReactNode; rotulo: string; valor: string; vazio: boolean }[] = [
+    {
+      passo: 'cliente', icone: <UserIcon className="h-4 w-4" />, rotulo: 'Cliente',
+      valor: wiz.customer ? (wiz.customer.name || wiz.customer.phone_number_edited || 'Cliente novo') : 'Sem cliente',
+      vazio: !wiz.customer,
+    },
+    {
+      passo: 'entrega',
+      icone: wiz.deliveryMethod === 'pickup' ? <BuildingStorefrontIcon className="h-4 w-4" /> : <TruckIcon className="h-4 w-4" />,
+      rotulo: wiz.deliveryMethod === 'pickup' ? 'Retirada' : 'Entrega',
+      valor: wiz.deliveryMethod === 'pickup' ? 'Na loja' : (wiz.freeAddressText.trim() || 'Sem endereço'),
+      vazio: wiz.deliveryMethod === 'delivery' && !wiz.routeQuote,
+    },
+    {
+      passo: 'entrega', icone: <ClockIcon className="h-4 w-4" />, rotulo: 'Quando',
+      valor: wiz.enableScheduling
+        ? [dataCurta(wiz.scheduledDate), wiz.scheduledTime].filter(Boolean).join(' · ') || 'Agendar'
+        : 'Agora',
+      vazio: wiz.enableScheduling && (!wiz.scheduledDate || !wiz.scheduledTime),
+    },
+    {
+      passo: 'pagamento', icone: <CreditCardIcon className="h-4 w-4" />, rotulo: 'Pagamento',
+      valor: PAYMENT_LABELS[wiz.paymentMethod], vazio: false,
+    },
+  ];
+
   return (
     <PageShell
       titulo="Novo pedido"
       variante="quadro"
       acoes={
-        <Button variant="outline" leftIcon={<ArrowLeftIcon className="h-4 w-4" />} onClick={voltar}>
-          Quadro de pedidos
+        <Button variant="outline" size="sm" leftIcon={<ArrowLeftIcon className="h-4 w-4" />} onClick={voltar} title="Voltar ao quadro de pedidos">
+          Pedidos
         </Button>
       }
     >
-      <div className="space-y-4">
-        {/* Trilha: número, nome e o que o passo já decidiu. Volta a qualquer um. */}
-        <nav aria-label="Passos do pedido">
-          <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
-            {PASSOS.map((p, i) => {
-              const ativo = p.id === passo;
-              const feito = !faltaNoPasso(p.id, wiz) && i < indice;
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    aria-current={ativo ? 'step' : undefined}
-                    onClick={() => irPara(p.id)}
-                    className={cn(
-                      'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
-                      ativo ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-brand',
-                    )}
-                  >
-                    <span
-                      aria-hidden
+      <div className="grid items-start gap-4 pb-28 lg:grid-cols-[minmax(0,1fr)_22rem] lg:pb-0 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="superficie min-w-0 overflow-hidden">
+          {/* Trilha: número, nome e o que o passo já decidiu. Volta a qualquer um. */}
+          <nav aria-label="Passos do pedido" className="border-b border-border-token bg-surface-2">
+            <ol className="grid grid-cols-4">
+              {PASSOS.map((p, i) => {
+                const ativo = p.id === passo;
+                const feito = !faltaNoPasso(p.id, wiz) && i < indice;
+                return (
+                  <li key={p.id} className="min-w-0">
+                    <button
+                      type="button"
+                      aria-current={ativo ? 'step' : undefined}
+                      onClick={() => irPara(p.id)}
                       className={cn(
-                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                        ativo ? 'bg-brand text-on-brand' : feito ? 'bg-success-soft text-success-token' : 'bg-surface-2 text-fg-muted-token',
+                        'flex w-full min-w-0 items-center gap-2 px-2 py-2.5 text-left transition-colors sm:gap-2.5 sm:px-4 sm:py-3',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
+                        ativo ? 'bg-surface shadow-inner-primary' : 'hover:bg-surface',
                       )}
                     >
-                      {feito ? <CheckIcon className="h-4 w-4" /> : i + 1}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-fg-token">{p.rotulo}</span>
-                      <span className="block truncate text-xs text-fg-muted-token">{resumoDoPasso[p.id] || '—'}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums',
+                          ativo ? 'bg-brand text-on-brand' : feito ? 'bg-success-soft text-success-token' : 'bg-surface text-fg-muted-token',
+                        )}
+                      >
+                        {feito ? <CheckIcon className="h-3.5 w-3.5" /> : i + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className={cn('block truncate text-sm', ativo ? 'font-semibold text-fg-token' : 'font-medium text-fg-token')}>{p.rotulo}</span>
+                        <span className="block truncate text-xs text-fg-muted-token">{resumoDoPasso[p.id] || '—'}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_27rem]">
-          <section aria-label={PASSOS[indice].rotulo} className="superficie min-w-0 p-5">
-            <h2 className="mb-4 text-lg font-semibold text-fg-token">{PASSOS[indice].pergunta}</h2>
+          <section aria-label={PASSOS[indice].rotulo} className="p-4 sm:p-5">
+            <header className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 className="text-lg font-semibold text-fg-token">{PASSOS[indice].pergunta}</h2>
+              <span className="shrink-0 text-xs tabular-nums text-fg-muted-token">{indice + 1}/{PASSOS.length}</span>
+            </header>
             {passo === 'cliente' && (
               <ClienteDoPedido wiz={wiz} onEscolhido={() => setPasso('itens')} />
             )}
             {passo === 'itens' && catalogo}
             {passo === 'entrega' && <EntregaDoPedido wiz={wiz} />}
             {passo === 'pagamento' && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <PagamentoDoPedido wiz={wiz} total={conta.total} />
-                <div className="flex items-center justify-between gap-3 border-t border-border-token pt-4 text-sm text-fg-token">
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-4 py-3 text-sm text-fg-token">
                   <span>Avisar o cliente no WhatsApp</span>
                   <Switch
                     ligado={!wiz.suppressNotifications}
@@ -335,41 +369,79 @@ export const NovoPedidoPage: React.FC = () => {
               </div>
             )}
           </section>
+        </div>
 
-          <aside aria-label="Pedido" className="space-y-3 lg:sticky lg:top-4">
-            <Cartao titulo="Pedido"><ResumoDoPedido wiz={wiz} /></Cartao>
-            <div className="superficie space-y-2 p-4">
-              <div className="flex gap-2">
-                {indice > 0 && (
-                  <Button variant="outline" size="lg" onClick={() => setPasso(PASSOS[indice - 1].id)} aria-label="Voltar">
-                    <ArrowLeftIcon className="h-4 w-4" />
-                  </Button>
-                )}
-                <Button
-                  className="flex-1 justify-center"
-                  size="lg"
-                  disabled={Boolean(faltaAqui) || (ultimo && Boolean(falta))}
-                  isLoading={wiz.submitting}
-                  onClick={seguir}
-                  title="Ctrl+Enter"
-                >
-                  {ultimo ? `Concluir · ${formatCurrency(conta.total)}` : `Continuar · ${PASSOS[indice + 1].rotulo}`}
-                </Button>
-              </div>
-              {faltaAqui ? (
-                <p className="text-center text-xs text-danger-token">{faltaAqui}</p>
-              ) : ultimo && falta && pendente ? (
+        <aside aria-label="Pedido" className="superficie min-w-0 lg:sticky lg:top-4">
+          <header className="flex items-center justify-between gap-3 border-b border-border-token px-4 py-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-fg-token">
+              <ShoppingBagIcon aria-hidden className="h-5 w-5 text-fg-muted-token" />
+              Pedido
+            </h2>
+            {itensNoPedido > 0 && (
+              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium tabular-nums text-fg-muted-token">
+                {itensNoPedido} {itensNoPedido === 1 ? 'item' : 'itens'}
+              </span>
+            )}
+          </header>
+
+          <ul aria-label="Dados do pedido" className="divide-y divide-border-token border-b border-border-token text-sm">
+            {contexto.map((c) => (
+              <li key={c.rotulo}>
                 <button
                   type="button"
-                  onClick={() => irPara(pendente)}
-                  className="w-full text-center text-xs text-danger-token underline"
+                  onClick={() => irPara(c.passo)}
+                  title={`Ir para ${PASSOS.find((p) => p.id === c.passo)?.rotulo}`}
+                  className="grid w-full grid-cols-[1.25rem_5.5rem_minmax(0,1fr)] items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
                 >
-                  {falta}
+                  <span aria-hidden className="text-fg-muted-token">{c.icone}</span>
+                  <span className="text-fg-muted-token">{c.rotulo}</span>
+                  <span className={cn('truncate text-right', c.vazio ? 'text-fg-muted-token' : 'font-medium text-fg-token')}>{c.valor}</span>
                 </button>
-              ) : null}
+              </li>
+            ))}
+          </ul>
+
+          <div className="px-4 py-3 lg:max-h-[calc(100vh-26rem)] lg:overflow-y-auto">
+            <ResumoDoPedido wiz={wiz} />
+          </div>
+
+          {/* No celular a barra de ação desce para o rodapé da tela, com o total à vista. */}
+          <div className="fixed inset-x-0 bottom-0 z-30 space-y-1.5 border-t border-border-token bg-surface px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-flutuante lg:static lg:z-auto lg:rounded-b-xl lg:bg-surface-2 lg:pb-3 lg:shadow-none">
+            <div className="flex items-center gap-2">
+              {indice > 0 && (
+                <Button variant="outline" size="lg" onClick={() => setPasso(PASSOS[indice - 1].id)} aria-label="Voltar" title="Passo anterior">
+                  <ArrowLeftIcon className="h-4 w-4" />
+                </Button>
+              )}
+              <span className="shrink-0 text-right lg:hidden">
+                <span className="block text-xs text-fg-muted-token">Total</span>
+                <span className="block text-base font-bold tabular-nums text-fg-token">{formatCurrency(conta.total)}</span>
+              </span>
+              <Button
+                className="flex-1 justify-center"
+                size="lg"
+                disabled={Boolean(faltaAqui) || (ultimo && Boolean(falta))}
+                isLoading={wiz.submitting}
+                onClick={seguir}
+                title="Ctrl+Enter"
+                rightIcon={ultimo ? <CheckIcon className="h-4 w-4" /> : <ArrowRightIcon className="h-4 w-4" />}
+              >
+                {ultimo ? `Concluir · ${formatCurrency(conta.total)}` : `Continuar · ${PASSOS[indice + 1].rotulo}`}
+              </Button>
             </div>
-          </aside>
-        </div>
+            {faltaAqui ? (
+              <p role="status" className="text-center text-xs text-danger-token">{faltaAqui}</p>
+            ) : ultimo && falta && pendente ? (
+              <button
+                type="button"
+                onClick={() => irPara(pendente)}
+                className="w-full text-center text-xs text-danger-token underline"
+              >
+                {falta}
+              </button>
+            ) : null}
+          </div>
+        </aside>
       </div>
       {comboAberto && (
         <EscolhasDoCombo
@@ -389,5 +461,11 @@ export const NovoPedidoPage: React.FC = () => {
     </PageShell>
   );
 };
+
+/** "2026-12-01" → "01/12". */
+function dataCurta(iso: string): string {
+  const [, m, d] = (iso || '').split('-');
+  return m && d ? `${d}/${m}` : '';
+}
 
 export default NovoPedidoPage;
