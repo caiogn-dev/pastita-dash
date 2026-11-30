@@ -37,3 +37,17 @@ describe('só para hoje (sobra do dia, 26/11)', () => {
     expect(regrasParaGravar({ so_hoje: false })).toEqual({});
   });
 });
+
+describe('disponível no cardápio até + aviso (30/11)', () => {
+  it('grava a data e o aviso aparado', () => {
+    expect(regrasParaGravar({ ate_dia: '2026-12-24', aviso: '  Encomende até 24/12  ' }))
+      .toEqual({ ate_dia: '2026-12-24', aviso: 'Encomende até 24/12' });
+    expect(regrasParaGravar({ ate_dia: '', aviso: '   ' })).toEqual({});
+  });
+  it('mostra a data no selo da lista', () => {
+    expect(resumoDasRegras({ ate_dia: '2026-12-24' })).toBe('até 24/12');
+  });
+  it('recusa aviso que não cabe no selo', () => {
+    expect(problemaDasRegras({ aviso: 'x'.repeat(81) })).toMatch(/80/);
+  });
+});

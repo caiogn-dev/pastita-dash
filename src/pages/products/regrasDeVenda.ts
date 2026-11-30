@@ -16,7 +16,13 @@ export interface RegrasDeVenda {
   so_hoje?: boolean;
   minimo?: number;
   maximo?: number;
+  /** Último dia no cardápio (YYYY-MM-DD, inclusive). Depois some sozinho. */
+  ate_dia?: string;
+  /** Selo do produto na vitrine ("Só até domingo!"). */
+  aviso?: string;
 }
+
+export const AVISO_MAX = 80;
 
 export const DIAS_CURTOS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -37,6 +43,7 @@ export function problemaDasRegras(r: RegrasDeVenda | undefined): string | null {
     if (v != null && (!Number.isInteger(v) || v < 1 || v > 999)) return 'Quantidade por pedido vai de 1 a 999.';
   }
   if (r.minimo && r.maximo && r.minimo > r.maximo) return 'A quantidade mínima não pode passar da máxima.';
+  if ((r.aviso ?? '').trim().length > AVISO_MAX) return `O aviso cabe em até ${AVISO_MAX} letras.`;
   return null;
 }
 
@@ -53,6 +60,8 @@ export function regrasParaGravar(r: RegrasDeVenda | undefined): RegrasDeVenda {
   if (r.so_hoje) limpo.so_hoje = true;
   if (r.minimo && r.minimo > 1) limpo.minimo = r.minimo;
   if (r.maximo) limpo.maximo = r.maximo;
+  if (r.ate_dia?.trim()) limpo.ate_dia = r.ate_dia.trim();
+  if (r.aviso?.trim()) limpo.aviso = r.aviso.trim();
   return limpo;
 }
 
@@ -73,5 +82,6 @@ export function resumoDasRegras(r: RegrasDeVenda | undefined): string {
   if (g.so_hoje) partes.push('só hoje');
   if (g.minimo) partes.push(`mín. ${g.minimo}`);
   if (g.maximo) partes.push(`máx. ${g.maximo}`);
+  if (g.ate_dia) partes.push(`até ${g.ate_dia.slice(8, 10)}/${g.ate_dia.slice(5, 7)}`);
   return partes.join(' · ');
 }

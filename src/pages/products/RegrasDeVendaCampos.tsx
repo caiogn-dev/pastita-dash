@@ -1,6 +1,6 @@
 import React from 'react';
 import { Campo, Input, Switch } from '../../components/ui';
-import { DIAS_CURTOS, type RegrasDeVenda } from './regrasDeVenda';
+import { AVISO_MAX, DIAS_CURTOS, type RegrasDeVenda } from './regrasDeVenda';
 
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -59,6 +59,18 @@ export const RegrasDeVendaCampos: React.FC<Props> = ({ valor, onChange }) => {
             type="number" inputMode="numeric" min={1} max={999} placeholder="Sem limite"
             className="tabular-nums" value={valor.maximo ?? ''}
             onChange={(e) => mudar({ maximo: numero(e.target.value) })}
+          />
+        </Campo>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[10rem_1fr]">
+        <Campo rotulo="No cardápio até">
+          <Input type="date" value={valor.ate_dia ?? ''} onChange={(e) => mudar({ ate_dia: e.target.value })} />
+        </Campo>
+        <Campo rotulo="Aviso no produto">
+          <Input
+            maxLength={AVISO_MAX} placeholder="Só até domingo!"
+            value={valor.aviso ?? ''} onChange={(e) => mudar({ aviso: e.target.value })}
           />
         </Campo>
       </div>
