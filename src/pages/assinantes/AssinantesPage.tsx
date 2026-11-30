@@ -145,6 +145,8 @@ const ROTULO_DO_AJUSTE: Record<AcaoDoPlano['acao'], string> = {
 };
 
 const comoPaga = (a: Assinante) => {
+  if (a.forma_pagamento === 'cartao') return 'Cartão em análise';
+  if (a.forma_pagamento === 'vale') return 'Vale em análise';
   if (a.forma_pagamento !== 'maquininha') return 'Pix pendente';
   return `Maquininha · ${a.bandeira === 'cartao' ? 'cartão' : a.bandeira || ''}`;
 };

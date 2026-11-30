@@ -100,3 +100,11 @@ it('pendente no Pix não tem botão de confirmar', async () => {
   await screen.findByRole('button', { name: /fechar/i });
   expect(screen.queryByRole('button', { name: /confirmar pagamento/i })).toBeNull();
 });
+
+it('cartão pendente aparece como em análise, não como Pix', async () => {
+  const cartao = { ...ana, id: 'p4', nome: 'Caio', status: 'pendente', forma_pagamento: 'cartao', bandeira: 'visa' };
+  (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [cartao] });
+  abrir();
+  expect(await screen.findByText('Cartão em análise')).toBeInTheDocument();
+  expect(screen.queryByText('Pix pendente')).toBeNull();
+});

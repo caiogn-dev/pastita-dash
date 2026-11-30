@@ -34,7 +34,7 @@ export interface Assinante {
   vence_em: string | null;
   usos: UsoDoPlano[];
   ajustes: AjusteDoPlano[];
-  forma_pagamento?: 'pix' | 'maquininha';
+  forma_pagamento?: 'pix' | 'cartao' | 'vale' | 'maquininha';
   /** 'cartao' ou o nome do vale (Alelo, LeCard…). */
   bandeira?: string;
 }
