@@ -20,6 +20,7 @@ interface PedidoDoQuadro {
   id: string;
   status: string;
   created_at: string;
+  delivered_at?: string | null;
 }
 
 interface ColunaDoQuadro {
@@ -37,6 +38,7 @@ export function pedidosDaColuna<T extends PedidoDoQuadro>(
   return pedidos
     .filter((o) => o.status !== 'cancelled')
     .filter((o) => coluna.statuses.includes(o.status))
-    .filter((o) => !soDeHoje || mesmoDiaNoFuso(new Date(o.created_at), agora))
+    // Pela data da entrega; legado sem delivered_at cai na criação.
+    .filter((o) => !soDeHoje || mesmoDiaNoFuso(new Date(o.delivered_at || o.created_at), agora))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 }

@@ -110,3 +110,17 @@ describe('qual coluna é o passado', () => {
     expect(ENTREGUES_DE_HOJE).toBe('done');
   });
 });
+
+describe('Entregue hoje pela data da ENTREGA (varredura 30/11)', () => {
+  const done = coluna('done', ['delivered', 'completed']);
+  it('criado ontem e entregue hoje aparece; criado hoje e entregue ontem não', () => {
+    const itens = pedidosDaColuna(
+      [
+        { ...pedido('agendado', 'delivered', '2026-08-26T21:00:00-03:00'), delivered_at: '2026-08-27T11:00:00-03:00' },
+        { ...pedido('velho', 'delivered', '2026-08-27T08:00:00-03:00'), delivered_at: '2026-08-26T23:00:00-03:00' },
+      ],
+      done, AGORA,
+    );
+    expect(itens.map((o) => o.id)).toEqual(['agendado']);
+  });
+});
