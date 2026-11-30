@@ -1354,6 +1354,8 @@ export const getOrderStats = async (storeId?: string): Promise<{
   // Mapa cru de contagem por status do pedido (pipeline do dashboard).
   // Vem do /orders/stats/ agregado — evita baixar a lista inteira só p/ contar.
   by_status: Record<string, number>;
+  /** Entregues hoje pela data da entrega (by_status.delivered é desde sempre). */
+  entregues_hoje?: number;
   comparativo?: {
     today?: { variacao_pct: number | null; rotulo: string };
     week?: { variacao_pct: number | null; rotulo: string };
@@ -1365,6 +1367,7 @@ export const getOrderStats = async (storeId?: string): Promise<{
     const data = response.data as {
       total?: number;
       today?: number;
+      entregues_hoje?: number;
       by_status?: Record<string, number>;
       revenue?: {
         total?: number;
@@ -1389,6 +1392,7 @@ export const getOrderStats = async (storeId?: string): Promise<{
       today_revenue: Number(revenue.today ?? 0),
       week_revenue: Number(revenue.week ?? 0),
       by_status: byStatus,
+      entregues_hoje: data?.entregues_hoje,
       comparativo: data?.comparativo,
     };
   } catch (error) {

@@ -173,8 +173,12 @@ export const StoreSettingsPage: React.FC = () => {
       };
       const stored = (data.operating_hours as OperatingHours) || {};
       const horas: OperatingHours = {};
+      // Com grade gravada, dia ausente é FECHADO no servidor (dia_esta_aberto):
+      // mostrar 08–22 aberto fazia o dono achar que vendia (varredura 30/11).
+      // Sem grade nenhuma (loja nova), o padrão segue de seg a sáb.
+      const temGrade = Object.keys(stored).length > 0;
       DAYS.forEach(d => {
-        horas[d.key] = stored[d.key] || { ...DEFAULT_HOURS, is_open: d.key !== 'sunday' };
+        horas[d.key] = stored[d.key] || { ...DEFAULT_HOURS, is_open: !temGrade && d.key !== 'sunday' };
       });
       const rastreio = { ...tracking, meta_capi_access_token: '' };
 

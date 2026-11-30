@@ -171,3 +171,20 @@ describe('Início sem repetição (26/10)', () => {
     expect(screen.queryByText(/pedidos? em preparo/i)).toBeNull();
   });
 });
+
+
+describe('DashboardPage — "Onde estão seus pedidos"', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // Varredura 30/11: "Entregues 622" eram todos desde sempre.
+  it('Entregues conta só os de hoje (entregues_hoje), não o total histórico', async () => {
+    mockedApi.getOrderStats.mockResolvedValue({
+      total_orders: 3, today_revenue: 0, by_status: { delivered: 622 }, entregues_hoje: 9,
+    } as never);
+    mockedApi.getOrders.mockReturnValue(new Promise(() => {}) as never);
+    mockedDash.getOverview.mockReturnValue(new Promise(() => {}) as never);
+    renderPage();
+    expect(await screen.findByLabelText('Entregues hoje: 9')).toBeInTheDocument();
+    expect(screen.queryByText('622')).toBeNull();
+  });
+});

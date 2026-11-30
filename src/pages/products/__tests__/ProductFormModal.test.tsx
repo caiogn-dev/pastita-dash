@@ -349,6 +349,21 @@ describe('ProductFormModal — rascunho', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(api.createProduct).toHaveBeenCalledWith(expect.objectContaining({ name: 'Prato novo', status: 'draft' }));
   });
+
+  // Varredura 30/11: produto novo nascia controlando estoque com 0 → esgotado.
+  it('produto novo nasce SEM controlar estoque (não nasce esgotado)', async () => {
+    const api = storesApi as unknown as Record<string, jest.Mock>;
+    api.createProduct.mockClear();
+    api.createProduct.mockResolvedValue({});
+    render(
+      <ProductFormModal isOpen product={null} categories={[]} flatProducts={[]}
+        onClose={jest.fn()} onSaved={jest.fn()} storeId="store1" />
+    );
+    fireEvent.change(screen.getByPlaceholderText('Ex: Rondelli 4 Queijos'), { target: { value: 'Prato novo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(api.createProduct).toHaveBeenCalledWith(expect.objectContaining({ track_stock: false }));
+  });
 });
 
 // 13/11: "Brinde" era interruptor; "Produto em destaque", "Controlar estoque"

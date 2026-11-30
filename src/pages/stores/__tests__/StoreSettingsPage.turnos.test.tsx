@@ -89,3 +89,13 @@ it('pausa programada vai para metadata.pausas sem apagar o resto', async () => {
     pausas: [{ inicio: '2099-10-23T10:00:00-03:00', fim: '2099-10-23T14:00:00-03:00', motivo: 'Inventário' }],
   });
 });
+
+// Varredura 30/11: dia sem horário gravado aparecia aberto 08–22, mas o
+// servidor trata dia ausente como FECHADO (dia_esta_aberto(None) = False).
+it('dia que não está na grade gravada aparece fechado, como o servidor trata', async () => {
+  const { saturday: _s, ...semSabado } = loja.operating_hours;
+  (api.getStore as jest.Mock).mockResolvedValue({ ...loja, operating_hours: semSabado });
+  await abrir();
+  expect(screen.getByLabelText('Segunda: abre')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Sábado: abre')).toBeNull();
+});

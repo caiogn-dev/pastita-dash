@@ -144,7 +144,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
     product_type: null,
     type_attributes: {},
     attributes: {},
-    track_stock: true,
+    track_stock: false,
     stock_quantity: 0,
     low_stock_threshold: 5,
     allow_backorder: false,
@@ -214,7 +214,8 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
         product_type: null,
         type_attributes: {},
         attributes: {},
-        track_stock: true,
+        // Nascia controlando estoque com 0 = esgotado (varredura 30/11).
+        track_stock: false,
         stock_quantity: 0,
         low_stock_threshold: 5,
         allow_backorder: false,

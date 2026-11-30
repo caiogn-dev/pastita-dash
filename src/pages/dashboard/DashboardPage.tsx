@@ -68,7 +68,7 @@ const PIPELINE = [
   { key: 'confirmed',        label: 'Confirmados' },
   { key: 'preparing',        label: 'Preparando' },
   { key: 'out_for_delivery', label: 'A caminho' },
-  { key: 'delivered',        label: 'Entregues' },
+  { key: 'delivered',        label: 'Entregues hoje' },
 ];
 
 
@@ -214,7 +214,9 @@ export const DashboardPage: React.FC = () => {
         setRevenueToday(Number(stats.today_revenue || 0));
         setCmpHoje(stats.comparativo?.today);
         const byStatus = stats.by_status || {};
-        setPipelineCounts(byStatus);
+        // Em aberto é em aberto, qualquer que seja o dia; "Entregues" é só hoje
+        // (pela data da entrega). by_status.delivered é desde sempre — 622.
+        setPipelineCounts({ ...byStatus, delivered: Number(stats.entregues_hoje ?? 0) });
         const pend = Number(byStatus.pending || 0);
         setPendingCount(pend);
         checkAndNotify(pend);
