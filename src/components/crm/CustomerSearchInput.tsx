@@ -11,6 +11,9 @@ interface CustomerSearchInputProps {
   onClear: () => void;
   /** If provided, shows the selected customer as a badge instead of the input */
   selectedCustomer?: CustomerSearchResult | null;
+  /** Resultados no fluxo da página (passo do novo pedido), não flutuando.
+   *  Flutuando, um cartão com overflow-hidden cortava a lista (30/11). */
+  emLista?: boolean;
 }
 
 
@@ -19,6 +22,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
   onSelect,
   onClear,
   selectedCustomer,
+  emLista = false,
 }) => {
   const { query, results, loading, search, selectCustomer, clear } =
     useCustomerSearch(storeSlug);
@@ -28,6 +32,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (
+        !emLista &&
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
@@ -37,7 +42,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
     };
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
-  }, [search]);
+  }, [search, emLista]);
 
   const handleSelect = (customer: CustomerSearchResult) => {
     selectCustomer(customer);
@@ -48,6 +53,34 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
     clear();
     onClear();
   };
+
+  const novoCliente = (
+    <button
+      type="button"
+      role="option"
+      aria-selected={false}
+      className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-surface-2 transition-colors"
+      onClick={() => {
+        // Cliente novo: o que foi digitado vira nome, ou telefone se for número.
+        const soDigitos = query.replace(/\D/g, '');
+        handleSelect({
+          id: '',
+          name: soDigitos.length >= 8 ? '' : query,
+          phone_number: soDigitos.length >= 8 ? query : '',
+          total_orders: 0,
+          total_spent: 0,
+          addresses: [],
+        });
+      }}
+    >
+      <span className="flex items-center justify-center h-9 w-9 rounded-full bg-surface-2 flex-shrink-0">
+        <UserPlusIcon className="h-4 w-4 text-fg-muted-token" />
+      </span>
+      <span className="font-medium text-fg-token">
+        Novo cliente: <span className="text-brand-ink">{query}</span>
+      </span>
+    </button>
+  );
 
   // If a customer is already selected, show a badge
   if (selectedCustomer) {
@@ -89,6 +122,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
           aria-label="Buscar cliente"
           className="flex-1 border-0 p-0 shadow-none focus:ring-0 bg-transparent text-base text-fg-token placeholder:text-fg-muted-token outline-none min-w-0"
           autoComplete="off"
+          autoFocus={emLista}
         />
         {loading && (
           <span className="text-xs text-fg-muted-token animate-pulse flex-shrink-0">
@@ -109,39 +143,23 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
 
       {/* Dropdown */}
       {(results.length > 0 || (query.length >= 2 && !loading && results.length === 0)) && (
-        <div className="absolute z-50 top-full mt-2 left-0 right-0 max-h-80 overflow-y-auto superficie shadow-xl">
+        <div
+          role="listbox"
+          aria-label="Clientes encontrados"
+          className={emLista
+            ? 'mt-3 overflow-hidden superficie'
+            : 'absolute z-50 top-full mt-2 left-0 right-0 max-h-80 overflow-y-auto superficie shadow-xl'}
+        >
           {results.length === 0 ? (
             // No results — offer "new customer" option
-            <button
-              type="button"
-              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-surface-2 transition-colors"
-              onClick={() => {
-                // Create a placeholder customer with query as name
-                const newCustomer: CustomerSearchResult = {
-                  id: '',
-                  name: query,
-                  phone_number: query.replace(/\D/g, '').length >= 8 ? query : '',
-                  total_orders: 0,
-                  total_spent: 0,
-                  addresses: [],
-                };
-                handleSelect(newCustomer);
-              }}
-            >
-              <span className="flex items-center justify-center h-9 w-9 rounded-full bg-surface-2 flex-shrink-0">
-                <UserPlusIcon className="h-4 w-4 text-fg-muted-token" />
-              </span>
-              <div>
-                <p className="font-medium text-fg-token">
-                  Novo cliente: <span className="text-brand-ink">{query}</span>
-                </p>
-              </div>
-            </button>
+            novoCliente
           ) : (
             results.map((customer) => (
               <button
                 key={customer.id}
                 type="button"
+                role="option"
+                aria-selected={false}
                 onClick={() => handleSelect(customer)}
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-surface-2 transition-colors border-b border-border-token last:border-0"
               >
@@ -172,6 +190,9 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
                 )}
               </button>
             ))
+          )}
+          {emLista && results.length > 0 && query.length >= 2 && (
+            <div className="border-t border-border-token">{novoCliente}</div>
           )}
         </div>
       )}

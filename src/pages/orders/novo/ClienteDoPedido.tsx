@@ -20,6 +20,7 @@ export function ClienteDoPedido({ wiz, onEscolhido }: { wiz: NewOrderWizard; onE
   if (!c) {
     return (
       <CustomerSearchInput
+        emLista
         storeSlug={wiz.storeSlug}
         onSelect={(escolhido) => { wiz.setCustomer(escolhido); if (escolhido?.id) onEscolhido?.(); }}
         onClear={() => wiz.setCustomer(null)}

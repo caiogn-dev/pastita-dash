@@ -180,19 +180,22 @@ export const NovoPedidoPage: React.FC = () => {
   };
 
   const catalogo = (
-    <div className="grid items-start gap-4 lg:grid-cols-[11rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)]">
-      <aside className="min-w-0 space-y-2 lg:sticky lg:top-4">
-        <SearchInput
-          ref={buscaRef}
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar ( / )"
-          aria-label="Buscar produto"
-          onKeyDown={(e) => { if (e.key === 'Enter' && visiveis[0]) adicionar(visiveis[0].id); }}
-        />
+    <div className="space-y-3">
+      {/* Busca e categorias numa faixa só: os produtos ficam com a largura toda. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="sm:w-72 sm:shrink-0">
+          <SearchInput
+            ref={buscaRef}
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar ( / )"
+            aria-label="Buscar produto"
+            onKeyDown={(e) => { if (e.key === 'Enter' && visiveis[0]) adicionar(visiveis[0].id); }}
+          />
+        </div>
         <nav
           aria-label="Categorias"
-          className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:max-h-[calc(100vh-18rem)] lg:flex-col lg:gap-0.5 lg:overflow-y-auto lg:px-0"
+          className="scrollbar-none -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-0.5"
         >
           {opcoesDeCategoria.map((c) => {
             const ativa = categoria === c.nome && !busca;
@@ -203,22 +206,22 @@ export const NovoPedidoPage: React.FC = () => {
                 aria-pressed={ativa}
                 onClick={() => { setCategoria(c.nome); setBusca(''); }}
                 className={cn(
-                  'flex shrink-0 items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
+                  'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                  ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-token hover:bg-surface-2',
+                  ativa ? 'border-brand bg-brand-soft font-semibold text-brand-ink' : 'border-border-token text-fg-token hover:bg-surface-2',
                 )}
               >
-                <span className="truncate">{c.rotulo}</span>
+                <span className="whitespace-nowrap">{c.rotulo}</span>
                 <span className={cn('text-xs tabular-nums', ativa ? 'text-brand-ink' : 'text-fg-muted-token')}>{c.quantidade}</span>
               </button>
             );
           })}
         </nav>
-      </aside>
+      </div>
 
       <section aria-label="Produtos" aria-busy={carregando} className="min-w-0">
         {carregando ? (
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-4" aria-hidden>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-hidden>
             {Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton h-[5.5rem] rounded-lg" />)}
           </div>
         ) : visiveis.length === 0 ? (
@@ -227,7 +230,7 @@ export const NovoPedidoPage: React.FC = () => {
             {busca ? `Nada encontrado para "${busca}"` : 'Nenhum produto nesta categoria'}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {visiveis.map((p) => {
               const selo = seloDeEstoque(p);
               const n = qtd.get(p.id) ?? 0;
@@ -245,7 +248,12 @@ export const NovoPedidoPage: React.FC = () => {
                     n > 0 ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-surface-2',
                   )}
                 >
-                  <span className="line-clamp-2 pr-6 text-sm font-medium leading-tight text-fg-token">{p.name}</span>
+                  <span className="flex min-w-0 items-start gap-2.5 pr-6">
+                    {fotoDoProduto(p) && (
+                      <img src={fotoDoProduto(p)!} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+                    )}
+                    <span className="line-clamp-2 text-sm font-medium leading-tight text-fg-token">{p.name}</span>
+                  </span>
                   <span className="flex items-end justify-between gap-2">
                     <span className="text-sm font-semibold tabular-nums text-fg-token">{formatCurrency(precoVigenteDoProduto(p))}</span>
                     {selo && (
@@ -306,9 +314,9 @@ export const NovoPedidoPage: React.FC = () => {
       }
     >
       <div className="grid items-start gap-4 pb-28 lg:grid-cols-[minmax(0,1fr)_22rem] lg:pb-0 xl:grid-cols-[minmax(0,1fr)_25rem]">
-        <div className="superficie min-w-0 overflow-hidden">
+        <div className="superficie flex min-w-0 flex-col lg:min-h-[calc(100dvh-10rem)]">
           {/* Trilha: número, nome e o que o passo já decidiu. Volta a qualquer um. */}
-          <nav aria-label="Passos do pedido" className="border-b border-border-token bg-surface-2">
+          <nav aria-label="Passos do pedido" className="overflow-hidden rounded-t-xl border-b border-border-token bg-surface-2">
             <ol className="grid grid-cols-4">
               {PASSOS.map((p, i) => {
                 const ativo = p.id === passo;
@@ -345,7 +353,7 @@ export const NovoPedidoPage: React.FC = () => {
             </ol>
           </nav>
 
-          <section aria-label={PASSOS[indice].rotulo} className="p-4 sm:p-5">
+          <section aria-label={PASSOS[indice].rotulo} className="flex-1 p-4 sm:p-5">
             <header className="mb-4 flex items-baseline justify-between gap-3">
               <h2 className="text-lg font-semibold text-fg-token">{PASSOS[indice].pergunta}</h2>
               <span className="shrink-0 text-xs tabular-nums text-fg-muted-token">{indice + 1}/{PASSOS.length}</span>
@@ -461,6 +469,11 @@ export const NovoPedidoPage: React.FC = () => {
     </PageShell>
   );
 };
+
+/** Foto do produto, se houver — ajuda a achar o item no olho. */
+function fotoDoProduto(p: { image_url?: string | null; main_image_url?: string | null; image?: string | null; main_image?: string | null }): string | null {
+  return p.main_image_url || p.image_url || p.main_image || p.image || null;
+}
 
 /** "2026-12-01" → "01/12". */
 function dataCurta(iso: string): string {

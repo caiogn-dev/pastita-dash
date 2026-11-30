@@ -231,3 +231,22 @@ describe('NovoPedidoPage', () => {
     expect(screen.getByRole('heading', { name: 'Como vai pagar?' })).toBeInTheDocument();
   });
 });
+
+describe('disposição (30/11: busca de cliente cortada e passo minúsculo)', () => {
+  it('o cartão do passo não corta o que transborda e tem altura da tela', () => {
+    reset();
+    render(<MemoryRouter><NovoPedidoPage /></MemoryRouter>);
+    const passo = screen.getByRole('region', { name: 'Cliente' }).parentElement as HTMLElement;
+    expect(passo.className).not.toMatch(/overflow-hidden/);
+    expect(passo.className).toMatch(/lg:min-h-/);
+  });
+
+  it('itens: categorias numa barra horizontal, produtos com a largura toda', () => {
+    reset();
+    render(<MemoryRouter><NovoPedidoPage /></MemoryRouter>);
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Passos do pedido' })).getByRole('button', { name: /Itens/ }));
+    const nav = screen.getByRole('navigation', { name: 'Categorias' });
+    expect(nav.className).not.toMatch(/lg:flex-col/);
+    expect(screen.getByRole('region', { name: 'Produtos' }).parentElement?.className).not.toMatch(/grid-cols-\[/);
+  });
+});
