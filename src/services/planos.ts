@@ -11,7 +11,7 @@ export interface UsoDoPlano {
 }
 
 export interface AjusteDoPlano {
-  acao: 'estender' | 'creditar' | 'cancelar';
+  acao: 'estender' | 'creditar' | 'cancelar' | 'confirmar_pagamento';
   motivo: string;
   autor: string;
   em: string;
@@ -34,6 +34,9 @@ export interface Assinante {
   vence_em: string | null;
   usos: UsoDoPlano[];
   ajustes: AjusteDoPlano[];
+  forma_pagamento?: 'pix' | 'maquininha';
+  /** 'cartao' ou o nome do vale (Alelo, LeCard…). */
+  bandeira?: string;
 }
 
 export interface ResumoDeAssinantes {
@@ -51,7 +54,8 @@ export interface ListaDeAssinantes {
 export type AcaoDoPlano =
   | { acao: 'estender'; dias: number; motivo: string }
   | { acao: 'creditar'; saladas: number; motivo: string }
-  | { acao: 'cancelar'; motivo: string };
+  | { acao: 'cancelar'; motivo: string }
+  | { acao: 'confirmar_pagamento' };
 
 export const planosService = {
   async assinantes(storeSlug: string, filtro: FiltroDeAssinantes = 'ativos'): Promise<ListaDeAssinantes> {

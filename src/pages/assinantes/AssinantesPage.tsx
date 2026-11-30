@@ -26,7 +26,7 @@ const FILTROS: { valor: FiltroDeAssinantes; rotulo: string }[] = [
   { valor: 'ativos', rotulo: 'Ativos' },
   { valor: 'vencendo', rotulo: 'Vencendo' },
   { valor: 'vencidos', rotulo: 'Vencidos' },
-  { valor: 'pendentes', rotulo: 'Pix pendente' },
+  { valor: 'pendentes', rotulo: 'Pendentes' },
   { valor: 'cancelados', rotulo: 'Cancelados' },
 ];
 
@@ -103,7 +103,7 @@ const AssinantesPage: React.FC = () => {
                     <span className="block text-xs text-fg-muted-token">{a.plano}</span>
                   </span>
                   <span className="text-right text-sm text-fg-muted-token sm:text-left">
-                    vence {dia(a.vence_em)}
+                    {a.status === 'pendente' ? comoPaga(a) : `vence ${dia(a.vence_em)}`}
                   </span>
                   <span className="col-span-2 flex items-center gap-2 sm:col-span-1">
                     <Progresso pct={a.saladas ? (a.restantes / a.saladas) * 100 : 0} rotulo="Saladas restantes" className="flex-1" />
@@ -131,12 +131,22 @@ const AssinantesPage: React.FC = () => {
   );
 };
 
-type Acao = AcaoDoPlano['acao'];
+type Acao = Exclude<AcaoDoPlano['acao'], 'confirmar_pagamento'>;
 
 const ROTULO_DA_ACAO: Record<Acao, string> = {
   estender: 'Estender validade',
   creditar: 'Creditar saladas',
   cancelar: 'Cancelar plano',
+};
+
+const ROTULO_DO_AJUSTE: Record<AcaoDoPlano['acao'], string> = {
+  ...ROTULO_DA_ACAO,
+  confirmar_pagamento: 'Pagamento confirmado',
+};
+
+const comoPaga = (a: Assinante) => {
+  if (a.forma_pagamento !== 'maquininha') return 'Pix pendente';
+  return `Maquininha · ${a.bandeira === 'cartao' ? 'cartão' : a.bandeira || ''}`;
 };
 
 interface FichaProps {
@@ -154,6 +164,20 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
   const [erro, setErro] = useState('');
 
   const ativo = a.status === 'ativo' || a.status === 'vencido';
+  const aReceber = a.status === 'pendente' && a.forma_pagamento === 'maquininha';
+
+  const confirmarPagamento = async () => {
+    setEnviando(true);
+    setErro('');
+    try {
+      onAjustado(await planosService.ajustar(storeSlug, a.id, { acao: 'confirmar_pagamento' }));
+    } catch (e: unknown) {
+      const msg = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setErro(msg || 'Não foi possível confirmar.');
+    } finally {
+      setEnviando(false);
+    }
+  };
   const qtd = Number(quantidade);
   const pronto = motivo.trim().length > 0 && (acao === 'cancelar' || (Number.isInteger(qtd) && qtd > 0));
 
@@ -201,6 +225,16 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
           <div><dt className="text-fg-muted-token">Assinou</dt><dd className="font-semibold text-fg-token">{dia(a.pago_em)}</dd></div>
           <div><dt className="text-fg-muted-token">Vence</dt><dd className="font-semibold text-fg-token">{dia(a.vence_em)}</dd></div>
         </dl>
+
+        {aReceber && (
+          <div className="space-y-3 rounded-xl border border-border-token bg-surface-2 p-4">
+            <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {formatCurrency(Number(a.valor))}</p>
+            {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
+            <Button variant="primary" onClick={confirmarPagamento} disabled={enviando}>
+              Confirmar pagamento
+            </Button>
+          </div>
+        )}
 
         {ativo && (
           <div className="space-y-3">
@@ -276,7 +310,7 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
             <ul className="space-y-1 text-sm text-fg-muted-token">
               {[...a.ajustes].reverse().map((j) => (
                 <li key={j.em}>
-                  {dia(j.em)} · {ROTULO_DA_ACAO[j.acao]}
+                  {dia(j.em)} · {ROTULO_DO_AJUSTE[j.acao]}
                   {j.dias ? ` +${j.dias} dias` : ''}{j.saladas ? ` +${j.saladas}` : ''} · {j.motivo} · {j.autor}
                 </li>
               ))}

@@ -75,3 +75,28 @@ it('lista vazia', async () => {
   abrir();
   expect(await screen.findByText(/nenhum assinante/i)).toBeInTheDocument();
 });
+
+it('plano da maquininha: mostra a bandeira e confirma o pagamento com um toque', async () => {
+  const yuri = {
+    ...ana, id: 'p2', nome: 'Yuri', status: 'pendente', restantes: 0, pago_em: null, vence_em: null,
+    usos: [], forma_pagamento: 'maquininha', bandeira: 'LeCard',
+  };
+  (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [yuri] });
+  (planosService.ajustar as jest.Mock).mockResolvedValue({ ...yuri, status: 'ativo', restantes: 15 });
+  abrir();
+  expect(await screen.findByText(/maquininha · LeCard/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Yuri'));
+  fireEvent.click(await screen.findByRole('button', { name: /confirmar pagamento/i }));
+  await waitFor(() => expect(planosService.ajustar).toHaveBeenCalledWith(
+    'ce-saladas', 'p2', { acao: 'confirmar_pagamento' },
+  ));
+});
+
+it('pendente no Pix não tem botão de confirmar', async () => {
+  const pix = { ...ana, id: 'p3', nome: 'Bia', status: 'pendente', forma_pagamento: 'pix', bandeira: '' };
+  (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [pix] });
+  abrir();
+  fireEvent.click(await screen.findByText('Bia'));
+  await screen.findByRole('button', { name: /fechar/i });
+  expect(screen.queryByRole('button', { name: /confirmar pagamento/i })).toBeNull();
+});
