@@ -125,6 +125,7 @@ const AssinantesPage: React.FC = () => {
           assinante={aberto}
           onClose={() => setAberto(null)}
           onAjustado={aoAjustar}
+          onExcluido={() => { setAberto(null); carregar(); }}
         />
       )}
     </PageShell>
@@ -156,9 +157,10 @@ interface FichaProps {
   assinante: Assinante;
   onClose: () => void;
   onAjustado: (a: Assinante) => void;
+  onExcluido: () => void;
 }
 
-const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClose, onAjustado }) => {
+const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClose, onAjustado, onExcluido }) => {
   const [acao, setAcao] = useState<Acao | null>(null);
   const [quantidade, setQuantidade] = useState('');
   const [motivo, setMotivo] = useState('');
@@ -166,7 +168,38 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
   const [erro, setErro] = useState('');
 
   const ativo = a.status === 'ativo' || a.status === 'vencido';
-  const aReceber = a.status === 'pendente' && a.forma_pagamento === 'maquininha';
+  const pendente = a.status === 'pendente';
+  const aReceber = pendente && a.forma_pagamento === 'maquininha';
+  // Plano que nunca foi pago some de vez; pago fica como histórico de venda.
+  const excluivel = pendente || (a.status === 'cancelado' && !a.pago_em);
+  const [excluindo, setExcluindo] = useState(false);
+
+  const erroDe = (e: unknown, padrao: string) =>
+    (e as { response?: { data?: { error?: string } } })?.response?.data?.error || padrao;
+
+  const cancelarPendente = async () => {
+    setEnviando(true);
+    setErro('');
+    try {
+      onAjustado(await planosService.ajustar(storeSlug, a.id, { acao: 'cancelar' }));
+    } catch (e: unknown) {
+      setErro(erroDe(e, 'Não foi possível cancelar.'));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const excluirDeVez = async () => {
+    setEnviando(true);
+    setErro('');
+    try {
+      await planosService.excluir(storeSlug, a.id);
+      onExcluido();
+    } catch (e: unknown) {
+      setErro(erroDe(e, 'Não foi possível excluir.'));
+      setEnviando(false);
+    }
+  };
 
   const confirmarPagamento = async () => {
     setEnviando(true);
@@ -228,13 +261,32 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
           <div><dt className="text-fg-muted-token">Vence</dt><dd className="font-semibold text-fg-token">{dia(a.vence_em)}</dd></div>
         </dl>
 
-        {aReceber && (
+        {excluivel && (
           <div className="space-y-3 rounded-xl border border-border-token bg-surface-2 p-4">
-            <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {formatCurrency(Number(a.valor))}</p>
+            {pendente && (
+              <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {formatCurrency(Number(a.valor))}</p>
+            )}
             {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
-            <Button variant="primary" onClick={confirmarPagamento} disabled={enviando}>
-              Confirmar pagamento
-            </Button>
+            {excluindo ? (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="danger" onClick={excluirDeVez} disabled={enviando}>Excluir de vez</Button>
+                <Button variant="outline" onClick={() => setExcluindo(false)} disabled={enviando}>Voltar</Button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {aReceber && (
+                  <Button variant="primary" onClick={confirmarPagamento} disabled={enviando}>
+                    Confirmar pagamento
+                  </Button>
+                )}
+                {pendente && (
+                  <Button variant="outline" onClick={cancelarPendente} disabled={enviando}>Cancelar</Button>
+                )}
+                <Button variant="danger" onClick={() => { setExcluindo(true); setErro(''); }} disabled={enviando}>
+                  Excluir
+                </Button>
+              </div>
+            )}
           </div>
         )}
 

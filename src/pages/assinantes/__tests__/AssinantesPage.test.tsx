@@ -9,7 +9,7 @@ jest.mock('../../../hooks/useStore', () => ({
   useStore: () => ({ storeSlug: 'ce-saladas', storeId: '1', storeName: 'Cê' }),
 }));
 jest.mock('../../../services/planos', () => ({
-  planosService: { assinantes: jest.fn(), ajustar: jest.fn() },
+  planosService: { assinantes: jest.fn(), ajustar: jest.fn(), excluir: jest.fn() },
 }));
 
 import { planosService } from '../../../services/planos';
@@ -107,4 +107,48 @@ it('cartão pendente aparece como em análise, não como Pix', async () => {
   abrir();
   expect(await screen.findByText('Cartão em análise')).toBeInTheDocument();
   expect(screen.queryByText('Pix pendente')).toBeNull();
+});
+
+
+describe('pendentes: cancelar e excluir', () => {
+  const pendente = {
+    ...ana, id: 'p9', nome: 'Wanny', status: 'pendente', forma_pagamento: 'pix',
+    pago_em: null, vence_em: null, restantes: 0, usos: [],
+  };
+  beforeEach(() => {
+    (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [pendente] });
+    (planosService.excluir as jest.Mock).mockReset().mockResolvedValue(undefined);
+  });
+
+  it('cancela pendente sem pedir motivo', async () => {
+    (planosService.ajustar as jest.Mock).mockResolvedValue({ ...pendente, status: 'cancelado' });
+    abrir();
+    fireEvent.click(await screen.findByText('Wanny'));
+    fireEvent.click(await screen.findByRole('button', { name: /^cancelar$/i }));
+    await waitFor(() => expect(planosService.ajustar).toHaveBeenCalledWith('ce-saladas', 'p9', { acao: 'cancelar' }));
+  });
+
+  it('exclui pendente com confirmação e tira da lista', async () => {
+    abrir();
+    fireEvent.click(await screen.findByText('Wanny'));
+    fireEvent.click(await screen.findByRole('button', { name: /^excluir$/i }));
+    expect(planosService.excluir).not.toHaveBeenCalled();
+    (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [] });
+    fireEvent.click(screen.getByRole('button', { name: /excluir de vez/i }));
+    await waitFor(() => expect(planosService.excluir).toHaveBeenCalledWith('ce-saladas', 'p9'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('cancelado nunca pago também se exclui; plano pago não', async () => {
+    const cancelado = { ...pendente, status: 'cancelado' };
+    const pagoCancelado = { ...ana, id: 'p8', nome: 'Pago', status: 'cancelado' };
+    (planosService.assinantes as jest.Mock).mockResolvedValue({ ...lista, assinantes: [cancelado, pagoCancelado] });
+    abrir();
+    fireEvent.click(await screen.findByText('Wanny'));
+    expect(await screen.findByRole('button', { name: /^excluir$/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /fechar/i }));
+    fireEvent.click(await screen.findByText('Pago'));
+    await screen.findByRole('dialog');
+    expect(screen.queryByRole('button', { name: /^excluir$/i })).toBeNull();
+  });
 });

@@ -54,7 +54,7 @@ export interface ListaDeAssinantes {
 export type AcaoDoPlano =
   | { acao: 'estender'; dias: number; motivo: string }
   | { acao: 'creditar'; saladas: number; motivo: string }
-  | { acao: 'cancelar'; motivo: string }
+  | { acao: 'cancelar'; motivo?: string }
   | { acao: 'confirmar_pagamento' };
 
 export const planosService = {
@@ -65,5 +65,9 @@ export const planosService = {
   async ajustar(storeSlug: string, id: string, acao: AcaoDoPlano): Promise<Assinante> {
     const { data } = await api.post(`/stores/${storeSlug}/planos/assinantes/${id}/`, acao);
     return data;
+  },
+  /** Só plano que nunca foi pago (pendente ou cancelado antes de pagar). */
+  async excluir(storeSlug: string, id: string): Promise<void> {
+    await api.delete(`/stores/${storeSlug}/planos/assinantes/${id}/`);
   },
 };
