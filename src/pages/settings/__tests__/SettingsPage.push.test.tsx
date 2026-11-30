@@ -69,3 +69,12 @@ it('navegador bloqueado explica que a permissão está no navegador', async () =
 
   expect(await screen.findByText(/bloqueou os avisos deste site/)).toBeInTheDocument();
 });
+
+// Varredura 30/11: e-mail e "som de notificação" salvavam e nada lia.
+// O som que toca é o de Configurações → Som dos pedidos.
+it('só mostra o que funciona: Push, sem E-mail nem som duplicado', async () => {
+  render(<SettingsPage />);
+  await screen.findByText('Push');
+  expect(screen.queryByText('Alertas enviados para o email cadastrado.')).toBeNull();
+  expect(screen.queryByText('Som de notificação')).toBeNull();
+});

@@ -139,22 +139,11 @@ export const SettingsPage: React.FC = () => {
       if (!prev) return prev;
       const updated = { ...prev, [key]: value };
 
-      if (key === 'email_enabled' && !value) {
-        updated.email_messages = false;
-        updated.email_orders = false;
-        updated.email_payments = false;
-        updated.email_system = false;
-      }
-
       if (key === 'push_enabled' && !value) {
         updated.push_messages = false;
         updated.push_orders = false;
         updated.push_payments = false;
         updated.push_system = false;
-      }
-
-      if (key === 'inapp_enabled' && !value) {
-        updated.inapp_sound = false;
       }
 
       return updated;
@@ -175,35 +164,9 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  // Só Push: e-mail nunca foi enviado e o som do painel mora em
+  // "Som dos pedidos" (varredura 30/11).
   const notificationSections: NotificationSection[] = [
-    {
-      id: 'email',
-      title: 'Email',
-      description: 'Alertas enviados para o email cadastrado.',
-      enabledKey: 'email_enabled',
-      options: [
-        {
-          key: 'email_messages',
-          label: 'Mensagens',
-          description: 'Novas mensagens e respostas do atendimento.',
-        },
-        {
-          key: 'email_orders',
-          label: 'Pedidos',
-          description: 'Mudanças de status e atualizações de pedidos.',
-        },
-        {
-          key: 'email_payments',
-          label: 'Pagamentos',
-          description: 'Confirmações, falhas e reembolsos.',
-        },
-        {
-          key: 'email_system',
-          label: 'Sistema',
-          description: 'Avisos e alertas críticos do painel.',
-        },
-      ],
-    },
     {
       id: 'push',
       title: 'Push',
@@ -229,19 +192,6 @@ export const SettingsPage: React.FC = () => {
           key: 'push_system',
           label: 'Sistema',
           description: 'Alertas do sistema e incidentes.',
-        },
-      ],
-    },
-    {
-      id: 'inapp',
-      title: 'Painel',
-      description: 'Alertas dentro do próprio dashboard.',
-      enabledKey: 'inapp_enabled',
-      options: [
-        {
-          key: 'inapp_sound',
-          label: 'Som de notificação',
-          description: 'Tocar som ao receber um novo alerta.',
         },
       ],
     },
