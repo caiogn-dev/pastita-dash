@@ -96,7 +96,7 @@ export function insightsDeCupons(cupons: Coupon[] | null | undefined): InsightDe
     insights.push({
       chave: 'sem_uso',
       direcao: 'baixa',
-      titulo: `${parados.length} cupom${parados.length > 1 ? 's' : ''} ativo${parados.length > 1 ? 's' : ''} sem nenhum uso`,
+      titulo: `${parados.length} ${parados.length > 1 ? 'cupons' : 'cupom'} ativo${parados.length > 1 ? 's' : ''} sem nenhum uso`,
       valor: `há mais de ${DIAS_MINIMOS_NO_AR} dias`,
       recomendacao: 'divulgue no WhatsApp ou desative para limpar a lista',
     });

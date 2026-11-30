@@ -12,6 +12,7 @@ import { Squares2X2Icon,
 import { getStore, updateStore, updateStoreWithFiles, type Store } from '../../services/storesApi';
 import { getErrorMessage } from '../../services';
 import { useStore } from '../../hooks';
+import { useAuthStore } from '../../stores/authStore';
 import { usePreviaAoVivo, type AreaDaPrevia } from '../../hooks/usePreviaAoVivo';
 import { buildStorefrontUrl, buildStorefrontPreviewUrl } from '../../utils/storefrontUrl';
 import { cn } from '../../utils/cn';
@@ -144,6 +145,10 @@ export const StorefrontPage: React.FC = () => {
   const [dispositivo, setDispositivo] = useState<Dispositivo>('celular');
   const [inspetorLigado, setInspetorLigado] = useState(true);
   const [store, setStore] = useState<Store | null>(null);
+  // O servidor só deixa o DONO organizar marcas; para a equipe o link abria
+  // em "Não deu para carregar" (varredura 30/11).
+  const usuarioId = useAuthStore((s) => s.user?.id);
+  const eDono = store != null && usuarioId != null && String(store.owner) === String(usuarioId);
   // Os templates vêm do backend. Começa no fallback para a tela nunca abrir
   // sem opção nenhuma — aparência vazia é pior que lista de emergência.
   const [templates, setTemplates] = useState<TemplateDoCardapio[]>(TEMPLATES_DE_EMERGENCIA);
@@ -397,14 +402,14 @@ export const StorefrontPage: React.FC = () => {
               Publicado
             </span>
           )}
-          <Link
+          {eDono && <Link
             to="../marcas"
             relative="path"
             className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border-token px-3 text-body font-medium text-fg-token hover:bg-surface-2"
           >
             <Squares2X2Icon className="h-4 w-4" aria-hidden />
             Minhas marcas
-          </Link>
+          </Link>}
           {urlPublica && (
             <a
               href={urlPublica}

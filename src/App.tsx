@@ -64,7 +64,6 @@ const StorefrontPage = lazy(() => import('./pages/stores').then(m => ({ default:
 
 // Marketing Pages
 const WebhookDiagnosticsPage = lazy(() => import('./pages/whatsapp').then(m => ({ default: m.WebhookDiagnosticsPage })));
-const DebugDashboardPage = lazy(() => import('./pages/whatsapp').then(m => ({ default: m.DebugDashboardPage })));
 const NewWhatsAppCampaignPage = lazy(() => import('./pages/marketing/whatsapp').then(m => ({ default: m.NewWhatsAppCampaignPage })));
 const WhatsAppCampaignsPage = lazy(() => import('./pages/marketing/whatsapp').then(m => ({ default: m.WhatsAppCampaignsPage })));
 const WhatsAppTemplatesPage = lazy(() => import('./pages/marketing/whatsapp/WhatsAppTemplatesPage').then(m => ({ default: m.default })));
@@ -261,7 +260,8 @@ const AppContent: React.FC = () => {
           <Route path="aparencia" element={<PageBoundary><StorefrontPage /></PageBoundary>} />
           <Route path="marcas" element={<PageBoundary><MinhasMarcasPage /></PageBoundary>} />
           {/* Endereço antigo: favoritos e links de suporte continuam abrindo. */}
-          <Route path="storefront" element={<PageBoundary><StorefrontPage /></PageBoundary>} />
+          {/* Duplicava Aparência (auditoria 27/10, varredura 30/11). */}
+          <Route path="storefront" element={<Navigate to="../aparencia" relative="path" replace />} />
           <Route path="delivery" element={<PageBoundary><DeliveryZonesPage /></PageBoundary>} />
           <Route path="printing" element={<PageBoundary><PrintSettingsPage /></PageBoundary>} />
           <Route path="printing/comanda" element={<PageBoundary><LayoutDaComandaPage /></PageBoundary>} />
@@ -298,7 +298,8 @@ const AppContent: React.FC = () => {
         <Route path="whatsapp/inbox" element={<Navigate to="/inbox/whatsapp" replace />} />
         <Route path="whatsapp/chat" element={<Navigate to="/inbox/whatsapp" replace />} />
         <Route path="whatsapp/diagnostics" element={<PageBoundary><WebhookDiagnosticsPage /></PageBoundary>} />
-        <Route path="whatsapp/debug" element={<PageBoundary><DebugDashboardPage /></PageBoundary>} />
+        {/* Tela de desenvolvedor: painel é produto do lojista (varredura 30/11). */}
+        <Route path="whatsapp/debug" element={<Navigate to="/connections" replace />} />
         <Route path="whatsapp/handover" element={<PageBoundary><HandoverRequestsPage /></PageBoundary>} />
         <Route path="whatsapp/avisos" element={<Navigate to="/atendimento/avisos-automaticos?aba=enviados" replace />} />
         <Route path="atendimento/avisos-automaticos" element={<PageBoundary><AvisosAutomaticosPage /></PageBoundary>} />

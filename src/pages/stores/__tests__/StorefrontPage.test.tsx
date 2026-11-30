@@ -232,3 +232,26 @@ describe('Aparência da loja — nome e fluxo (20/10)', () => {
     expect(screen.getByRole('link', { name: /ver loja/i })).toHaveAttribute('href', 'https://x');
   });
 });
+
+// Varredura 30/11: "Minhas marcas" aparecia para quem não é o dono e a tela
+// abria em "Não deu para carregar" (o servidor só deixa o dono).
+describe('StorefrontPage — Minhas marcas só para o dono', () => {
+  const { useAuthStore } = jest.requireActual('../../../stores/authStore');
+  afterEach(() => useAuthStore.setState({ user: null }));
+
+  it('quem não é dono não vê o link', async () => {
+    useAuthStore.setState({ user: { id: '2' } });
+    mockedApi.getStore.mockResolvedValue({ ...(lojaFresh as object), owner: 1 } as never);
+    render(<MemoryRouter><StorefrontPage /></MemoryRouter>);
+    await waitFor(() => expect(mockedApi.getStore).toHaveBeenCalled());
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(screen.queryByRole('link', { name: /minhas marcas/i })).toBeNull();
+  });
+
+  it('o dono vê', async () => {
+    useAuthStore.setState({ user: { id: '1' } });
+    mockedApi.getStore.mockResolvedValue({ ...(lojaFresh as object), owner: 1 } as never);
+    render(<MemoryRouter><StorefrontPage /></MemoryRouter>);
+    expect(await screen.findByRole('link', { name: /minhas marcas/i })).toBeInTheDocument();
+  });
+});

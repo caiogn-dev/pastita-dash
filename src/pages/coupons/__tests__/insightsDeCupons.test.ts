@@ -72,6 +72,14 @@ describe('insightsDeCupons', () => {
     expect(r.find((x) => x.chave === 'sem_uso')).toBeTruthy();
   });
 
+  it('plural certo: "2 cupons ativos", não "cupoms" (varredura 30/11)', () => {
+    const r = insightsDeCupons([
+      cupom({ code: 'A', valid_from: dias(-40), used_count: 0 }),
+      cupom({ code: 'B', valid_from: dias(-40), used_count: 0 }),
+    ]);
+    expect(r.find((x) => x.chave === 'sem_uso')?.titulo).toBe('2 cupons ativos sem nenhum uso');
+  });
+
   it('cupom recém-criado sem uso NÃO é acusado', () => {
     // Dois dias no ar é amostra pequena, não diagnóstico. Acusar aqui seria
     // cobrar resultado de algo que mal começou.
