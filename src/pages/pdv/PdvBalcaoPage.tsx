@@ -14,6 +14,8 @@ import { Loading } from '../../components/common';
 import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
 import { GradeDeProdutos } from './GradeDeProdutos';
 import { EstadoDoCaixa } from './EstadoDoCaixa';
+import { useRootStore } from '../../stores/rootStore';
+import { lojaUsaCaixa } from '../../utils/lojaUsaCaixa';
 import {
   getStores, getProducts, updateProduct, getCustomers,
   StoreProduct, StoreCustomer,
@@ -77,6 +79,8 @@ const beep = (ok: boolean) => {
 
 const PdvBalcaoPage: React.FC = () => {
   const { storeId } = useParams<{ storeId: string }>();
+  // Loja sem gaveta (usa_caixa_dinheiro=false) não vê nem consulta o caixa.
+  const usaCaixa = useRootStore((st) => lojaUsaCaixa(st.stores.find((l) => l.slug === storeId || l.id === storeId)));
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<ComandaItem[]>([]);
@@ -403,7 +407,7 @@ const PdvBalcaoPage: React.FC = () => {
         <span className="inline-flex items-center gap-2 text-xs text-fg-muted-token" title="Bipe a qualquer momento: não precisa clicar antes">
           <span className="h-2 w-2 rounded-full bg-success-token" aria-hidden /> Leitor pronto
           <span className="hidden sm:inline">· F2 buscar · F9 finalizar</span>
-          {storeId && <EstadoDoCaixa loja={storeId} />}
+          {storeId && usaCaixa && <EstadoDoCaixa loja={storeId} />}
         </span>
       }
     >

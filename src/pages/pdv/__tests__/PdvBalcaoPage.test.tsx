@@ -277,3 +277,20 @@ describe('PdvBalcaoPage', () => {
     expect(mockedMarkPaid).not.toHaveBeenCalled();
   });
 });
+
+// Varredura 30/11: loja sem caixa (Cê) via "Caixa fechado — abrir" no PDV e
+// uma sessão esquecida de julho somava "esperado R$ 3.188".
+describe('PDV de loja que não usa caixa', () => {
+  const { useRootStore } = jest.requireActual('../../../stores/rootStore');
+  afterEach(() => useRootStore.setState({ stores: [] }));
+
+  it('não consulta nem mostra o caixa', async () => {
+    const cash = jest.requireMock('../../../services/cash') as { getCurrentCashSession: jest.Mock };
+    cash.getCurrentCashSession.mockClear();
+    useRootStore.setState({ stores: [{ id: 'u1', slug: 'loja-1', metadata: { usa_caixa_dinheiro: false } }] });
+    renderPage();
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(cash.getCurrentCashSession).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Caixa (aberto|fechado)/)).toBeNull();
+  });
+});
