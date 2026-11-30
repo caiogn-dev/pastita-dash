@@ -30,7 +30,14 @@ export interface ProximaAcao {
 const ehRetirada = (pedido: Order) =>
   pedido.delivery_method === 'pickup' || pedido.delivery_method === 'digital';
 
+/** Espelha a trava do servidor (order_views: PIX não pago não avança). */
+export const pixNaoPago = (pedido: Order) =>
+  pedido.payment_method === 'pix' && !['paid', 'completed'].includes(String(pedido.payment_status));
+
 export const proximaAcaoDoPedido = (pedido: Order): ProximaAcao | null => {
+  // O botão "Confirmar" em PIX não pago só levava a um erro depois do clique
+  // (varredura 30/11). Sem pagamento, não há próximo passo na tela.
+  if (pixNaoPago(pedido)) return null;
   switch (pedido.status) {
     case 'pending':
     case 'processing':
@@ -59,4 +66,17 @@ export const proximaAcaoDoPedido = (pedido: Order): ProximaAcao | null => {
     default:
       return null;
   }
+};
+
+export type ColunaDoQuadro = 'pending' | 'confirmed' | 'preparing' | 'dispatch' | 'done';
+
+/**
+ * Status gravado ao ARRASTAR o cartão para uma coluna. "Em entrega" numa
+ * retirada é "pronto p/ retirada": gravar out_for_delivery mandava "saiu para
+ * entrega" no WhatsApp de quem vem buscar (auditoria 28/10, varredura 30/11).
+ */
+export const statusDoArrasto = (pedido: Order, coluna: ColunaDoQuadro): string => {
+  if (coluna === 'dispatch') return ehRetirada(pedido) ? 'ready' : 'out_for_delivery';
+  if (coluna === 'done') return 'delivered';
+  return coluna;
 };

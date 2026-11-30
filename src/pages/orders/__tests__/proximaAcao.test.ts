@@ -9,7 +9,8 @@
  * O kanban já ramificava por `delivery_method`; a página de pedido não. Duas
  * cópias da mesma regra, uma delas errada. Agora é uma função só.
  */
-import { proximaAcaoDoPedido } from '../proximaAcao';
+import { proximaAcaoDoPedido, statusDoArrasto } from '../proximaAcao';
+import type { Order } from '../../../types';
 
 const pedido = (status: string, delivery_method?: string) =>
   ({ status, delivery_method } as never);
@@ -99,5 +100,35 @@ describe('uma regra só', () => {
     };
     varrer(raiz);
     expect(suspeitos).toEqual([]);
+  });
+});
+
+describe('PIX não pago (o servidor recusa o avanço — a tela não oferece)', () => {
+  const pix = (extra: Record<string, unknown>) => ({
+    status: 'pending', delivery_method: 'delivery', payment_method: 'pix', payment_status: 'pending', ...extra,
+  }) as unknown as Order;
+
+  it('não mostra Confirmar enquanto o PIX não caiu', () => {
+    expect(proximaAcaoDoPedido(pix({}))).toBeNull();
+  });
+  it('PIX pago segue normal', () => {
+    expect(proximaAcaoDoPedido(pix({ payment_status: 'paid' }))?.status).toBe('confirmed');
+  });
+  it('dinheiro pendente continua confirmando (paga na entrega)', () => {
+    expect(proximaAcaoDoPedido(pix({ payment_method: 'cash' }))?.status).toBe('confirmed');
+  });
+});
+
+describe('statusDoArrasto: a coluna "Em entrega" respeita retirada', () => {
+  const pedido = (delivery_method: string) => ({ status: 'preparing', delivery_method, payment_status: 'paid' }) as unknown as Order;
+  it('entrega vira saiu para entrega', () => {
+    expect(statusDoArrasto(pedido('delivery'), 'dispatch')).toBe('out_for_delivery');
+  });
+  it('retirada vira pronto para retirada (nada de "saiu para entrega")', () => {
+    expect(statusDoArrasto(pedido('pickup'), 'dispatch')).toBe('ready');
+  });
+  it('as outras colunas mapeiam direto', () => {
+    expect(statusDoArrasto(pedido('pickup'), 'done')).toBe('delivered');
+    expect(statusDoArrasto(pedido('pickup'), 'preparing')).toBe('preparing');
   });
 });

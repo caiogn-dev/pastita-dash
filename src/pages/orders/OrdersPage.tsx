@@ -42,6 +42,7 @@ import { PageLoading } from '../../components/common';
 import CreditosDeCarteiraHoje from './CreditosDeCarteiraHoje';
 import {
   Button,
+  ConfirmModal,
   FalhaAoCarregar,
   PageShell,
   SearchInput,
@@ -72,8 +73,8 @@ import { COLUMNS, resolveFocusColumn } from './orderColumns';
 import { pedidosDaColuna, ENTREGUES_DE_HOJE } from './pedidosDoQuadro';
 import { filtrarPedidosDoQuadro } from './buscaNoQuadro';
 import type { ColumnId } from './orderColumns';
+import { pixNaoPago, proximaAcaoDoPedido, statusDoArrasto } from './proximaAcao';
 import { getStageStart, getAvgPrepMinutes, prazoDoAgendado, situacaoDoPreparo } from './orderSla';
-import { proximaAcaoDoPedido } from './proximaAcao';
 import { saldoDoPedido } from './saldoDoPedido';
 import { dadosDoApp } from './pedidoDeApp';
 import { MarcaDoApp, COR_DO_APP } from '../../components/orders/MarcaDoApp';
@@ -618,6 +619,8 @@ export const OrdersPage: React.FC = () => {
     return null;
   }, [columnData]);
 
+  const [entregaAConfirmar, setEntregaAConfirmar] = useState<{ id: string; numero: string; status: string } | null>(null);
+
   const handleDragStart = (e: DragStartEvent) => setActiveId(e.active.id as string);
 
   const handleDragEnd = async (e: DragEndEvent) => {
@@ -633,15 +636,24 @@ export const OrdersPage: React.FC = () => {
 
     if (!srcCol || !destCol || srcCol === destCol) return;
 
-    // Map column id to a canonical status to send to API
-    const colToStatus: Record<ColumnId, string> = {
-      pending:   'pending',
-      confirmed: 'confirmed',
-      preparing: 'preparing',
-      dispatch:  'out_for_delivery',
-      done:      'delivered',
-    };
-    const newStatus = colToStatus[destCol];
+    const order = effectiveOrders.find((o: StoreOrder) => o.id === orderId);
+    if (!order) return;
+    // Retirada arrastada para "Em entrega" vira "pronto p/ retirada".
+    const newStatus = statusDoArrasto(order as never, destCol);
+    if (destCol !== 'pending' && pixNaoPago(order as never)) {
+      toast.error(`#${order.order_number}: o PIX ainda não foi pago`);
+      return;
+    }
+    // "Entregue" fecha o pedido e dá dinheiro/maquininha como recebidos:
+    // um arrasto errado não pode fazer isso sem perguntar.
+    if (destCol === 'done') {
+      setEntregaAConfirmar({ id: orderId, numero: order.order_number, status: newStatus });
+      return;
+    }
+    await moverPedido(orderId, newStatus);
+  };
+
+  const moverPedido = async (orderId: string, newStatus: string) => {
     const order = effectiveOrders.find((o: StoreOrder) => o.id === orderId);
     if (!order) return;
 
@@ -950,6 +962,20 @@ export const OrdersPage: React.FC = () => {
 
       {/* Detalhe do pedido em modal (aberto via ?pedido=<id>) */}
       <OrderDetailModal onOrderChanged={handleModalOrderChanged} siblings={modalSiblings} />
+      <ConfirmModal
+        open={Boolean(entregaAConfirmar)}
+        onClose={() => setEntregaAConfirmar(null)}
+        onConfirm={() => {
+          const alvo = entregaAConfirmar;
+          setEntregaAConfirmar(null);
+          if (alvo) moverPedido(alvo.id, alvo.status);
+        }}
+        title={`Marcar #${entregaAConfirmar?.numero ?? ''} como entregue?`}
+        message="O pedido sai do quadro e o pagamento na entrega conta como recebido."
+        confirmText="Entregue"
+        cancelText="Voltar"
+        variant="warning"
+      />
     </DndContext>
   );
 };

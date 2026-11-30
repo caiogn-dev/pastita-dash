@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import {
-  Button, EmptyState, FalhaAoCarregar, Gaveta, KpiGrid, PageShell, Progresso, Segmentado,
+  Button, EmptyState, FalhaAoCarregar, Gaveta, Input, KpiGrid, PageShell, Progresso, Segmentado,
 } from '../../components/ui';
 import { useStore } from '../../hooks/useStore';
 import {
@@ -90,7 +90,7 @@ const AssinantesPage: React.FC = () => {
         {estado === 'falhou' && <FalhaAoCarregar titulo="Não deu para carregar os assinantes" onTentarDeNovo={carregar} />}
         {estado === 'vazio' && <EmptyState titulo="Nenhum assinante aqui" />}
         {estado === 'lista' && (
-          <ul className="divide-y divide-border-token rounded-xl border border-border-token bg-surface">
+          <ul className="superficie divide-y divide-border-token">
             {lista.map((a) => (
               <li key={a.id}>
                 <button
@@ -262,11 +262,11 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
         </dl>
 
         {excluivel && (
-          <div className="space-y-3 rounded-xl border border-border-token bg-surface-2 p-4">
+          <div className="superficie space-y-3 p-4">
             {pendente && (
               <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {formatCurrency(Number(a.valor))}</p>
             )}
-            {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
+            {erro && <p role="alert" className="text-sm text-danger-token">{erro}</p>}
             {excluindo ? (
               <div className="flex flex-wrap gap-2">
                 <Button variant="danger" onClick={excluirDeVez} disabled={enviando}>Excluir de vez</Button>
@@ -306,28 +306,19 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
             </div>
 
             {acao && (
-              <div className="space-y-3 rounded-xl border border-border-token bg-surface-2 p-4">
+              <div className="superficie space-y-3 p-4">
                 {acao !== 'cancelar' && (
-                  <label className="block text-sm">
-                    <span className="mb-1 block font-medium text-fg-token">{acao === 'estender' ? 'Dias' : 'Saladas'}</span>
-                    <input
-                      type="number" min={1} inputMode="numeric" value={quantidade}
-                      onChange={(e) => setQuantidade(e.target.value)}
-                      className="w-full rounded-lg border border-border-token bg-surface px-3 py-2"
-                    />
-                  </label>
-                )}
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-fg-token">Motivo</span>
-                  <input
-                    type="text" value={motivo} onChange={(e) => setMotivo(e.target.value)}
-                    className="w-full rounded-lg border border-border-token bg-surface px-3 py-2"
+                  <Input
+                    label={acao === 'estender' ? 'Dias' : 'Saladas'}
+                    type="number" min={1} inputMode="numeric" value={quantidade}
+                    onChange={(e) => setQuantidade(e.target.value)}
                   />
-                </label>
+                )}
+                <Input label="Motivo" type="text" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
                 {acao === 'cancelar' && (
                   <p className="text-xs text-fg-muted-token">O estorno do Pix é feito no Mercado Pago.</p>
                 )}
-                {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
+                {erro && <p role="alert" className="text-sm text-danger-token">{erro}</p>}
                 <Button
                   variant={acao === 'cancelar' ? 'danger' : 'primary'}
                   onClick={confirmar}
