@@ -583,7 +583,9 @@ export const ProductsPage: React.FC = () => {
           storeId={sid}
           productTypes={productTypes}
           onClose={() => setModalProduct(undefined)}
-          onSaved={load}
+          // O modal reabre lendo o produto da LISTA — sem rebuscar, o preço
+          // "de/por" salvo voltava velho ao reabrir (01/12).
+          onSaved={() => { void productsQuery.refetch(); void load(); }}
           onExcluir={async () => {
             if (modalProduct && 'id' in (modalProduct as object) && (await excluirProduto(modalProduct as Product))) {
               setModalProduct(undefined);

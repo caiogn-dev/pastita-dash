@@ -52,9 +52,14 @@ jest.mock('../components/ReajusteDePrecoModal', () => ({
   ReajusteDePrecoModal: () => null,
 }));
 
+// Guarda as props do modal para os testes chamarem `onSaved` como o modal real.
+const modalProps: { atual?: { onSaved: () => void } } = {};
 jest.mock('../ProductFormModal', () => ({
   __esModule: true,
-  ProductFormModal: () => null,
+  ProductFormModal: (props: { onSaved: () => void }) => {
+    modalProps.atual = props;
+    return null;
+  },
 }));
 
 // A página usava useToast, cujos toasts iam para um useState local que ninguém
@@ -202,4 +207,19 @@ describe('navegação do cardápio (06/10)', () => {
     // Na lista E no bloco "O que pede atenção".
     expect(screen.getAllByText('Suco').length).toBeGreaterThanOrEqual(2);
   });
+});
+
+// 01/12: dono mudou o preço "de/por" no modal, clicou Salvar e, ao reabrir,
+// o preço velho voltava. O banco gravava; o `onSaved` só recarregava
+// categorias/tipos e o modal reabria com o produto da lista em cache.
+test('salvar no modal de produto rebusca a lista de produtos', async () => {
+  renderPage();
+  await screen.findByText('Arroz');
+  fireEvent.click(screen.getByText('Arroz'));
+  await waitFor(() => expect(modalProps.atual).toBeDefined());
+  const antes = (storesApi.getProducts as jest.Mock).mock.calls.length;
+  modalProps.atual!.onSaved();
+  await waitFor(() =>
+    expect((storesApi.getProducts as jest.Mock).mock.calls.length).toBeGreaterThan(antes),
+  );
 });
