@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShoppingCartIcon,
@@ -116,7 +116,11 @@ export const DashboardPage: React.FC = () => {
           : o,
       ),
     );
+    // Os números do topo (pendentes, receita de hoje, funil) também mudam —
+    // antes ficavam velhos até o F5 (01/12). loadData vem depois: via ref.
+    void recarregarRef.current?.(true);
   }, []);
+  const recarregarRef = useRef<((silencioso?: boolean) => Promise<void>) | null>(null);
 
   // Onboarding wizard: auto-abre 1× no 1º login de loja incompleta (derivado
   // do checklist + flag wizard_seen do backend; markWizardSeen garante 1 vez só).
@@ -177,11 +181,15 @@ export const DashboardPage: React.FC = () => {
   } = useAvaliacoesDaLoja(storeSlug || storeId);
   const leitura = useMemo(() => leituraDeAvaliacoes(avaliacoes), [avaliacoes]);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silencioso = false) => {
     if (!storeId) return;
-    setKpisLoading(true);
-    setOrdersLoading(true);
-    setOverviewLoading(true);
+    // Silencioso = recarga depois de uma ação: os números trocam no lugar, sem
+    // piscar "—" e esqueleto a cada pedido mexido.
+    if (!silencioso) {
+      setKpisLoading(true);
+      setOrdersLoading(true);
+      setOverviewLoading(true);
+    }
     setLoadError(false);
 
     // O card "Saúde do sistema" SÓ é renderizado p/ is_staff (admin). Pra dono de
@@ -271,14 +279,15 @@ export const DashboardPage: React.FC = () => {
     });
   }, [storeId]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  recarregarRef.current = loadData;
+  useEffect(() => { void loadData(); }, [loadData]);
 
   const handleAdvance = useCallback(async (orderId: string, nextStatus: string) => {
     setAdvancing(orderId);
     try {
       await updateOrderStatus(orderId, nextStatus);
       toast.success('Status atualizado ✓');
-      await loadData();
+      await loadData(true);
     } catch {
       toast.error('Erro ao atualizar status');
     } finally {
@@ -321,7 +330,7 @@ export const DashboardPage: React.FC = () => {
             size="sm"
             variant="outline"
             leftIcon={<ArrowPathIcon className="h-4 w-4" />}
-            onClick={loadData}
+            onClick={() => void loadData()}
           >
             Atualizar agora
           </Button>
@@ -341,7 +350,7 @@ export const DashboardPage: React.FC = () => {
       {loadError && (
         <FalhaAoCarregar
           titulo="Não foi possível carregar os dados do dashboard"
-          onTentarDeNovo={loadData}
+          onTentarDeNovo={() => void loadData()}
         />
       )}
 

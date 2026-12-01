@@ -1,4 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { lojaGravada } from '../../stores/rootStore';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Squares2X2Icon,
@@ -185,6 +186,7 @@ export const StorefrontPage: React.FC = () => {
     try {
       const data = await getStore(effectiveStoreId);
       setStore(data);
+      lojaGravada(data);
       setForm(formFromStore(data));
     } catch (err) {
       console.error('[StorefrontPage] loadStore:', err);

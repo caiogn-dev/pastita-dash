@@ -155,3 +155,14 @@ export const useRootStore = create<RootStore>((set) => ({
       return { orders: rest };
     }),
 }));
+
+/**
+ * Loja gravada (editada ou criada) → a cópia do topo passa a ser ela.
+ * Seletor de loja, menu da conta e links do cardápio leem `stores` daqui;
+ * sem isto ficavam com nome/logo/domínio velhos até o F5 (01/12).
+ */
+export const lojaGravada = (loja: Store): void => {
+  const { stores, setStores } = useRootStore.getState();
+  const existe = stores.some((s) => s.id === loja.id);
+  setStores(existe ? stores.map((s) => (s.id === loja.id ? { ...s, ...loja } : s)) : [loja, ...stores]);
+};

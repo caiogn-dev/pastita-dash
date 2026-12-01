@@ -65,6 +65,7 @@ import { getErrorMessage } from '../../services';
 import { useRootStore, resolveStoreKey } from '../../stores/rootStore';
 import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import type { Order } from '../../types';
+import { cartaoDoDetalhe } from './cartaoDoDetalhe';
 
 // ─── Column config ────────────────────────────────────────────────────────────
 // Extraído para orderColumns.ts (fonte única — usado também pelo drill-down dos KPIs)
@@ -574,7 +575,7 @@ export const OrdersPage: React.FC = () => {
   // Ação dentro do modal (avançar status / PIX / edição) reflete no card do board
   // sem reload: aplica o patch otimista no rootStore.
   const handleModalOrderChanged = useCallback((o: Order) => {
-    patchOrder(o.id, { status: o.status, payment_status: o.payment_status });
+    patchOrder(o.id, cartaoDoDetalhe(o));
   }, [patchOrder]);
 
 

@@ -3,6 +3,7 @@
  * Main page for managing all stores in the platform
  */
 import React, { useState, useEffect } from 'react';
+import { lojaGravada } from '../../stores/rootStore';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Store, Settings, Package, ShoppingCart, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -52,6 +53,7 @@ const StoresPage: React.FC = () => {
     try {
       const newStore = await storesApi.createStore(data);
       setStores(prev => [newStore, ...prev]);
+      lojaGravada(newStore);
       setShowCreateModal(false);
       toast.success('Loja criada com sucesso!');
     } catch (error) {

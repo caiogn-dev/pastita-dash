@@ -1,4 +1,5 @@
 import { soOQueMudou } from '../../utils/soOQueMudou';
+import { lojaGravada } from '../../stores/rootStore';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -157,6 +158,7 @@ export const StoreSettingsPage: React.FC = () => {
         getStoreMetaTracking(effectiveStoreId),
       ]);
       setStore(data);
+      lojaGravada(data);
 
       const form: FormDaLoja = {
         name: data.name || '',

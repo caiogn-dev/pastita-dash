@@ -432,3 +432,17 @@ describe('ProductFormModal — dinheiro em R$ (padrão do painel)', () => {
     expect(screen.getByLabelText(/^Custo/i)).toHaveValue('12,50');
   });
 });
+
+// 01/12: toda gravação agora rebusca a lista de produtos. Com o modal aberto,
+// gravar variante/receita trazia uma lista nova e o formulário era recarregado
+// — o que o lojista digitou e ainda não salvou sumia.
+it('lista rebuscada com o modal aberto não apaga o que foi digitado', () => {
+  const props = {
+    isOpen: true, product: flat[0], categories: [], onClose: jest.fn(), onSaved: jest.fn(), storeId: 'store1',
+  };
+  const { rerender } = render(<ProductFormModal {...props} flatProducts={flat} />);
+  fireEvent.change(screen.getByDisplayValue('Arroz'), { target: { value: 'Arroz integral' } });
+  const rebuscada = [makeProduct('p1', 'Arroz'), makeProduct('p2', 'Feijão')];
+  rerender(<ProductFormModal {...props} flatProducts={rebuscada} />);
+  expect(screen.getByDisplayValue('Arroz integral')).toBeInTheDocument();
+});

@@ -329,7 +329,10 @@ export const CouponsPage: React.FC = () => {
       const dataToSave = { ...formData, store: storeId };
 
       if (editingCoupon) {
-        await couponsService.updateCoupon(editingCoupon.id, dataToSave as UpdateCoupon);
+        // O título "Editar cupom X" e o excluir leem esta cópia — sem isto,
+        // trocar o código deixava o nome velho no painel (01/12).
+        const salvo = await couponsService.updateCoupon(editingCoupon.id, dataToSave as UpdateCoupon);
+        if (salvo) setEditingCoupon(salvo);
         toast.success('Cupom salvo');
       } else {
         await couponsService.createCoupon(dataToSave);

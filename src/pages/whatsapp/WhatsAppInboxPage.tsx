@@ -572,7 +572,8 @@ const WhatsAppInboxPage: React.FC = () => {
   // sem resposta também entra na fila desde 06/11):
   // é isso que a chave acompanha (o WebSocket atualiza a lista).
   const chaveDaFila = conversations
-    .map((c) => `${c.id}:${c.last_message_at ?? ''}:${c.last_message_preview ?? ''}`)
+    // modo/situação também: "Devolver ao robô" tira a conversa de "Esperando".
+    .map((c) => `${c.id}:${c.mode ?? ''}:${c.status ?? ''}:${c.last_message_at ?? ''}:${c.last_message_preview ?? ''}`)
     .join('|');
   useEffect(() => {
     let vivo = true;

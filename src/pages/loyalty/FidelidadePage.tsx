@@ -97,6 +97,13 @@ const FidelidadePage: React.FC = () => {
       setAccounts((prev) => prev.map((c) => (
         String(c.user_id) === String(conta.user_id) ? { ...c, ...atualizada } : c
       )));
+      // O resumo do topo ("a resgatar"/"entregues") vinha da 1ª página e
+      // ficava velho até o F5 (01/12).
+      setResumo((r) => r && {
+        ...r,
+        brindes_disponiveis: Math.max(0, r.brindes_disponiveis - quantidade),
+        brindes_resgatados: Math.max(0, r.brindes_resgatados + quantidade),
+      });
       toast.success(quantidade > 0 ? 'Resgate registrado' : 'Resgate desfeito');
     } catch (e) {
       // A mensagem do servidor é a informação útil ("disponível 1, pedido 4").
@@ -109,6 +116,8 @@ const FidelidadePage: React.FC = () => {
   const [resumo, setResumo] = useState<LoyaltyResumo | null>(null);
   /** `undefined` = carregando; `null` = backend sem o endpoint ou falhou. */
   const [impacto, setImpacto] = useState<LoyaltyImpacto | null | undefined>(undefined);
+  // Sobe a cada regra salva: "a um item de ganhar" depende da meta/cashback.
+  const [versaoDaRegra, setVersaoDaRegra] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -190,7 +199,7 @@ const FidelidadePage: React.FC = () => {
   useEffect(() => {
     if (!storeIdentifier) return;
     let active = true;
-    setImpacto(undefined);
+    if (versaoDaRegra === 0) setImpacto(undefined);
     loyaltyImpactoService
       .get(String(storeIdentifier))
       .then((res) => {
@@ -202,7 +211,7 @@ const FidelidadePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [storeIdentifier]);
+  }, [storeIdentifier, versaoDaRegra]);
 
   const handleSalvarCashback = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -223,6 +232,7 @@ const FidelidadePage: React.FC = () => {
       });
       setStore(updated);
       toast.success('Cashback salvo');
+      setVersaoDaRegra((v) => v + 1);
       if (storeIdentifier) {
         setCashback(await cashbackService.get(storeIdentifier));
       }
@@ -291,6 +301,7 @@ const FidelidadePage: React.FC = () => {
       setStore(updated);
       setEnabled(ligado);
       toast.success(aviso);
+      setVersaoDaRegra((v) => v + 1);
     } catch (e) {
       const resposta = (e as { response?: { data?: unknown } })?.response?.data;
       toast.error(mensagemDoServidor(resposta) ?? 'Não foi possível salvar o programa.');

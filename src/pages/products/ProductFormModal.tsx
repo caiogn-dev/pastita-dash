@@ -157,9 +157,15 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
     meta_description: '',
   });
 
-  // Load form from effectiveProduct (re-runs when currentId changes or modal opens)
+  // Load form from effectiveProduct (re-runs when currentId changes or modal opens).
+  // Só recarrega quando muda O PRODUTO: a lista é rebuscada a cada gravação
+  // (lib/gravouAtualiza.ts) e recarregar nela apagava o que estava digitado.
+  const carregadoRef = useRef<{ id: string | undefined; product: unknown } | null>(null);
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { carregadoRef.current = null; return; }
+    const ultimo = carregadoRef.current;
+    if (ultimo && ultimo.id === currentId && (currentId || ultimo.product === product)) return;
+    carregadoRef.current = { id: currentId, product };
 
     if (effectiveProduct && 'id' in effectiveProduct && effectiveProduct.id) {
       const p = effectiveProduct as Product;
