@@ -136,8 +136,9 @@ export const InformativosPage: React.FC = () => {
       botao_link: edicao.botao_link.trim(),
       ...(edicao.id && !edicao.imagem_url && !edicao.arquivo ? { imagem_url: '' } : {}),
     };
+    let salvo: { id: string } | null = null;
     try {
-      const salvo = edicao.id
+      salvo = edicao.id
         ? await informativosService.editar(loja, edicao.id, dados)
         : await informativosService.criar(loja, dados);
       if (edicao.arquivo) await informativosService.enviarImagem(loja, salvo.id, edicao.arquivo);
@@ -145,6 +146,13 @@ export const InformativosPage: React.FC = () => {
       recarregar();
       toast.success('Informativo salvo.');
     } catch (e) {
+      // Criou e a imagem falhou: o informativo JÁ existe. Guardar o id faz o
+      // próximo Salvar editar este em vez de criar outro igual.
+      if (salvo && !edicao.id) {
+        const id = salvo.id;
+        setEdicao((atual) => (atual ? { ...atual, id } : atual));
+        recarregar();
+      }
       setErro((e as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Não consegui salvar.');
     } finally {
       setSalvando(false);

@@ -94,3 +94,32 @@ test('a prévia leva o prato para o servidor devolver a margem contra o preço d
   expect(url).toBe('/nutrition/recipes/previa/');
   expect(corpo.product).toBe('p1');
 });
+
+// 01/12: "Marcar como revisado" dava toast, mas a prévia não era recalculada:
+// o checklist seguia "pendente" e o ingrediente voltava para a lista; a página
+// de Ingredientes também mantinha o aviso de pendência até o F5.
+test('revisar alergênico recalcula a prévia e avisa a página', async () => {
+  const { fireEvent } = await import('@testing-library/react');
+  apiGet.mockImplementation((url: string) => {
+    if (url === '/nutrition/recipes/') return Promise.resolve({ data: { results: [receitaSalva] } });
+    if (url === '/nutrition/alergenicos/') return Promise.resolve({ data: { alergenicos: [] } });
+    if (url.startsWith('/nutrition/ingredients/')) {
+      return Promise.resolve({ data: { id: 'i1', store: 's1', display_name: 'Farinha', allergens: [], may_contain: [] } });
+    }
+    return Promise.resolve({ data: { results: [] } });
+  });
+  const previa = (revisado: boolean) => ({ data: {
+    per_100g: {}, missing_nutrients: [],
+    allergens: revisado ? { revisado: true, texto: 'CONTÉM GLÚTEN' } : { revisado: false, ingredientes_sem_revisao: ['Farinha'] },
+  } });
+  (api.post as jest.Mock).mockResolvedValueOnce(previa(false)).mockResolvedValue(previa(true));
+  (api.patch as jest.Mock).mockResolvedValue({ data: {} });
+  const onRevisado = jest.fn();
+
+  render(<RecipeBuilder productId="p1" ingredients={[]} onRevisado={onRevisado} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Revisar' }, { timeout: 4000 }));
+  fireEvent.click(await screen.findByRole('button', { name: /marcar como revisado/i }));
+
+  await waitFor(() => expect(screen.getByText('CONTÉM GLÚTEN')).toBeInTheDocument(), { timeout: 4000 });
+  expect(onRevisado).toHaveBeenCalled();
+}, 15000);

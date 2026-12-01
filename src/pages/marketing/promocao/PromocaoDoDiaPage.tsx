@@ -87,9 +87,8 @@ export const PromocaoDoDiaPage: React.FC = () => {
     setSubindo(dia);
     try {
       const { media_url } = await campaignsService.uploadCampaignMedia(arquivo);
-      const nova = { ...config, cards: { ...config.cards, [dia]: media_url } };
-      setConfig(nova);
-      await gravar(nova);
+      // Sem setConfig antes: `gravar` só mostra o card se o servidor gravou.
+      await gravar({ ...config, cards: { ...config.cards, [dia]: media_url } });
     } catch {
       toast.error('Não consegui subir a imagem.');
     } finally {

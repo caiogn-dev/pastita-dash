@@ -98,6 +98,17 @@ describe('PromocaoDoDiaPage', () => {
     expect(salvarLoja.mock.calls[0][1].metadata.promo_do_dia.cards['2']).toBe('https://x/quarta.png');
   });
 
+  it('card que não gravou não fica na tela como se estivesse salvo (01/12)', async () => {
+    upload.mockResolvedValue({ media_url: 'https://x/quarta.png', media_type: 'image', filename: 'q.png', mime_type: 'image/png' });
+    salvarLoja.mockRejectedValueOnce(new Error('rede'));
+    renderizar();
+    await screen.findByAltText('Card do dia');
+    const input = screen.getByLabelText('Escolher card de Quarta') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['x'], 'q.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(screen.queryByAltText('Card de Quarta')).not.toBeInTheDocument();
+  });
+
   it('"Enviar agora" explica o motivo do backend', async () => {
     dispararAgora.mockResolvedValue({ motivo: 'sem_promocao', campanha_id: null });
     renderizar();

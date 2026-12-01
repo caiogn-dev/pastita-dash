@@ -198,7 +198,7 @@ function IngredientesDaLoja() {
       {ConfirmDialog}
 
       <div className="space-y-5">
-        <RecipeBuilder storeSlug={storeId} storeUuid={storeUuid} ingredients={items} />
+        <RecipeBuilder storeSlug={storeId} storeUuid={storeUuid} ingredients={items} onRevisado={load} />
 
         {aba === 'loja' && naoRevisados > 0 && (
           <p className="text-sm text-[var(--warning)]">

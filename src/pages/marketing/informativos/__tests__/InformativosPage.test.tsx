@@ -113,3 +113,26 @@ it('imagem escolhida sobe depois de criar, no id novo', async () => {
   fireEvent.click(within(dialogo).getByRole('button', { name: /salvar/i }));
   await waitFor(() => expect(svc.enviarImagem).toHaveBeenCalledWith('ce-saladas', 'n1', arquivo));
 });
+
+// 01/12: criar dava certo, a imagem falhava; o modal ficava em "novo" e o
+// segundo Salvar criava OUTRO informativo igual no cardápio.
+it('imagem falhou depois de criar: tentar de novo edita o mesmo, não duplica', async () => {
+  svc.listar.mockResolvedValue([]);
+  svc.criar.mockResolvedValue({ ...FERIADO, id: 'n1' });
+  svc.editar.mockResolvedValue({ ...FERIADO, id: 'n1' });
+  svc.enviarImagem.mockRejectedValueOnce(new Error('rede')).mockResolvedValue({});
+  renderizar();
+  fireEvent.click(await screen.findByRole('button', { name: /novo informativo/i }));
+  const dialogo = await screen.findByRole('dialog');
+  fireEvent.change(within(dialogo).getByLabelText(/título/i), { target: { value: 'X' } });
+  const arquivo = new File(['x'], 'a.png', { type: 'image/png' });
+  fireEvent.change(within(dialogo).getByLabelText(/imagem/i), { target: { files: [arquivo] } });
+  fireEvent.click(within(dialogo).getByRole('button', { name: /salvar/i }));
+  await waitFor(() => expect(svc.enviarImagem).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(within(dialogo).getByRole('button', { name: /salvar/i })).not.toBeDisabled());
+
+  fireEvent.click(within(dialogo).getByRole('button', { name: /salvar/i }));
+  await waitFor(() => expect(svc.enviarImagem).toHaveBeenCalledTimes(2));
+  expect(svc.criar).toHaveBeenCalledTimes(1);
+  expect(svc.editar).toHaveBeenCalledWith('ce-saladas', 'n1', expect.anything());
+});

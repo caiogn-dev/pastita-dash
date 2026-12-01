@@ -22,7 +22,7 @@
  * O ENVIO NÃO MUDOU. O payload, as validações e a ordem criar → iniciar estão
  * travados por `__tests__/NewWhatsAppCampaignPage.envio.test.tsx`.
  */
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -189,6 +189,12 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
 
   // State
   const [currentStep, setPassoAtual] = useState<PassoDaCampanha>('account');
+  // Campanha já criada numa tentativa de envio cujo início falhou. Voltar a
+  // editar descarta: o rascunho velho não leva o que mudou.
+  const campanhaCriada = useRef<{ id: string } | null>(null);
+  useEffect(() => {
+    if (currentStep !== 'review') campanhaCriada.current = null;
+  }, [currentStep]);
   /**
    * Passos já abertos continuam MONTADOS (só escondidos). O que o dono
    * preencheu na página sobrevivia à troca de passo, mas o que mora dentro do
@@ -771,8 +777,11 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
 
       logger.info('Creating WhatsApp campaign', { payload });
 
-      // Create campaign
-      const campaign = await campaignsService.createCampaign(payload);
+      // Criada numa tentativa anterior cujo início falhou → reusa, não cria
+      // outra igual (cliente recebia 2x quando as duas iniciavam).
+      const campaign = campanhaCriada.current
+        ?? await campaignsService.createCampaign(payload);
+      campanhaCriada.current = campaign;
 
       // O toast repete o nome da ação do botão: "Agendar envio" → "Envio
       // agendado"; "Enviar para 312 clientes" → "Envio para 312 clientes
@@ -789,7 +798,9 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
       navigate('/marketing/whatsapp');
     } catch (error: unknown) {
       logger.error('Failed to create campaign', error);
-      toast.error(getErrorMessage(error) || 'Erro ao criar campanha');
+      toast.error(campanhaCriada.current
+        ? 'A campanha ficou salva como rascunho, mas não começou. Tente de novo ou inicie em Campanhas.'
+        : getErrorMessage(error) || 'Erro ao criar campanha');
     } finally {
       setSending(false);
       setShowScheduleModal(false);

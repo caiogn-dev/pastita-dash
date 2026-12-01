@@ -172,6 +172,27 @@ describe('campanha de WhatsApp — o caminho que gasta dinheiro', () => {
     expect(scheduleCampaign).not.toHaveBeenCalled();
   });
 
+  it('criou mas não iniciou: não deixa clicar de novo e criar outra igual (01/12)', async () => {
+    // Antes: create OK + start falhava → erro, dono na mesma tela, novo clique
+    // criava OUTRA campanha; quando as duas iniciavam, o cliente recebia 2x.
+    startCampaign.mockRejectedValueOnce(new Error('rede'));
+    await escolherConta();
+    await adicionarContato();
+    avancar();
+    await escreverTexto();
+    avancar();
+    fireEvent.click(await screen.findByRole('button', { name: /enviar para 1 cliente/i }));
+
+    const toast = (await import('react-hot-toast')).default as unknown as { error: jest.Mock };
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/rascunho/i)));
+
+    // Tentar de novo INICIA a mesma campanha, não cria outra.
+    fireEvent.click(await screen.findByRole('button', { name: /enviar para 1 cliente/i }));
+    await waitFor(() => expect(startCampaign).toHaveBeenCalledTimes(2));
+    expect(startCampaign).toHaveBeenLastCalledWith('camp-1');
+    expect(createCampaign).toHaveBeenCalledTimes(1);
+  });
+
   it('sem destinatário, não passa para a mensagem', async () => {
     // A trava que impede uma campanha vazia sair.
     await escolherConta();

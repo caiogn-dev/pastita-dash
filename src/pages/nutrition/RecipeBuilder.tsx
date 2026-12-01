@@ -29,7 +29,7 @@ interface Calc {
 interface Recipe { id:string; serving_size_g:string; household_measure:string; status:string; items:Row[]; calculation?: Calc; custo?: FichaDeCusto }
 interface Perfil { id:string; is_print_approved:boolean; physical_form:string }
 
-export default function RecipeBuilder({storeSlug,ingredients,productId,storeUuid}:{storeSlug?:string;ingredients:Ingredient[];productId?:string;storeUuid?:string}) {
+export default function RecipeBuilder({storeSlug,ingredients,productId,storeUuid,onRevisado}:{storeSlug?:string;ingredients:Ingredient[];productId?:string;storeUuid?:string;onRevisado?:()=>void}) {
   const [products,setProducts]=useState<StoreProduct[]>([]); const [product,setProduct]=useState(productId||'');
   // Aberto de dentro do produto, ele É o contexto: escolher produto de novo
   // seria pedir ao dono que confirmasse onde já está.
@@ -47,6 +47,9 @@ export default function RecipeBuilder({storeSlug,ingredients,productId,storeUuid
   const [alergenicos,setAlergenicos]=useState<{valor:string;rotulo:string}[]>([]);
   const [pendentes,setPendentes]=useState<{id:string;store:string|null;display_name:string;allergens:string[];may_contain:string[]}[]>([]);
   const [salvandoAlergenico,setSalvandoAlergenico]=useState('');
+  // Revisou um ingrediente da loja → a prévia precisa ser recalculada no
+  // servidor (é ela que diz "revisado"); sem isto o checklist ficava velho.
+  const [revisoes,setRevisoes]=useState(0);
 
   const [recipe,setRecipe]=useState<Recipe|null>(null); const [rows,setRows]=useState<Row[]>([]);
   const [serving,setServing]=useState('100'); const [measure,setMeasure]=useState('1 unidade'); const [saving,setSaving]=useState(false);
@@ -77,7 +80,7 @@ export default function RecipeBuilder({storeSlug,ingredients,productId,storeUuid
         .then(r=>setPrevia(r.data)).catch(()=>{});
     },450);
     return ()=>clearTimeout(id);
-  },[rows,serving,perfil?.physical_form,product]);
+  },[rows,serving,perfil?.physical_form,product,revisoes]);
   // O salvo manda quando existe; a prévia cobre o que ainda não foi gravado.
   const calc:Calc|undefined=previa??recipe?.calculation;
   const custo=previa?.custo??recipe?.custo;
@@ -101,9 +104,10 @@ export default function RecipeBuilder({storeSlug,ingredients,productId,storeUuid
         setRows(rs=>rs.map(linha=>linha.ingredient===ing.id?{...linha,ingredient:r.id}:linha));
         toast.success('Alimento adotado na sua loja e alergênicos revisados');
       } else {
-        setPrevia(p=>p?{...p}:p);
+        setRevisoes(v=>v+1);
         toast.success('Alergênicos revisados');
       }
+      onRevisado?.();
     }catch(e){ toast.error(getErrorMessage(e)); } finally{ setSalvandoAlergenico(''); }
   };
   const fatias=rows.filter(r=>r.ingredient&&Number(r.quantity_g)>0).map(r=>({id:r.ingredient,nome:nomes[r.ingredient]||ingredients.find(i=>i.id===r.ingredient)?.display_name||'Ingrediente',gramas:Number(r.quantity_g)}));
