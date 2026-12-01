@@ -48,6 +48,7 @@ import { NegociacaoIfood } from '../../components/orders/NegociacaoIfood';
 import { Order, Payment, OrderComboItem } from '../../types';
 import { linhasDasEscolhas } from '../../utils/escolhasDoCombo';
 import { dadosDoApp } from './pedidoDeApp';
+import { SeloDaOrigem } from '../../components/orders/SeloDaOrigem';
 import { MarcaDoApp } from '../../components/orders/MarcaDoApp';
 
 // Linhas de seleção de combo: um sabor por linha, repetidos somados
@@ -626,6 +627,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} />
             <SeloDeEstado tone={estadoDoPedido.tone}>{estadoDoPedido.rotulo}</SeloDeEstado>
             <span className="text-xl font-semibold tracking-[-0.03em] text-fg-token">
               {formatCurrency(order.total)}

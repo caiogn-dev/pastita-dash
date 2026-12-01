@@ -77,6 +77,7 @@ import { pixNaoPago, proximaAcaoDoPedido, statusDoArrasto } from './proximaAcao'
 import { getStageStart, getAvgPrepMinutes, prazoDoAgendado, situacaoDoPreparo } from './orderSla';
 import { saldoDoPedido } from './saldoDoPedido';
 import { dadosDoApp } from './pedidoDeApp';
+import { SeloDaOrigem } from '../../components/orders/SeloDaOrigem';
 import { MarcaDoApp, COR_DO_APP } from '../../components/orders/MarcaDoApp';
 import { formatCurrency } from '../../utils/formatters';
 import { pagoNaEntrega } from '../../utils/rotulosDeEstado';
@@ -283,6 +284,7 @@ const OrderCardBase: React.FC<CardProps> = ({
         <SeloDeEstado tone={pagamento.tone} className="px-1.5 text-badge">
           {pagamento.rotulo}
         </SeloDeEstado>
+        <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} className="gap-0.5 px-1.5 text-badge" />
         {/* Pago a menor: a trava deixa o pedido parado — o card precisa dizer por quê. */}
         {saldo.aMenor && (
           <span title={saldo.texto}>
