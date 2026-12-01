@@ -1,6 +1,8 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../stores/authStore';
 import { buildAuthHeader } from './tokenStorage';
+import { queryClient } from '../lib/queryClient';
+import { aoGravar } from '../lib/gravouAtualiza';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -48,7 +50,11 @@ api.interceptors.request.use(
 
 // Response interceptor to handle errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Gravou → a tela mostra o estado real sem F5 (lib/gravouAtualiza.ts).
+    aoGravar(queryClient, response.config?.method, response.config?.url);
+    return response;
+  },
   (error: AxiosError) => {
     const httpStatus = error.response?.status;
     const errorData = error.response?.data as { code?: string } | undefined;
