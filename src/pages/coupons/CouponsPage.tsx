@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useDebounce } from '../../hooks/useDebounce';
 import { useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import logger from '../../services/logger';
@@ -85,6 +86,11 @@ export const CouponsPage: React.FC = () => {
   // Falhou a última busca: a tabela troca o "nenhum cupom" pelo erro.
   const [falhou, setFalhou] = useState(false);
   const [search, setSearch] = useState('');
+  // Busca vai ao servidor 300 ms depois da última letra, não a cada letra.
+  const busca = useDebounce(search.trim(), 300);
+  // Só a resposta da busca MAIS RECENTE pinta a lista: a de "bem" chegando
+  // depois da de "black" mostrava o resultado errado (01/12).
+  const ultimaBusca = useRef(0);
   const [filterActive, setFilterActive] = useState<boolean | undefined>(undefined);
   const [filterExpired, setFilterExpired] = useState(false);
   const [filterType, setFilterType] = useState<'percentage' | 'fixed' | ''>('');
@@ -151,12 +157,13 @@ export const CouponsPage: React.FC = () => {
       return;
     }
 
+    const minha = ++ultimaBusca.current;
     try {
       setLoading(true);
       const [couponsData, statsData] = await Promise.all([
         couponsService.getCoupons({
           store: storeId,
-          search: search || undefined,
+          search: busca || undefined,
           is_active: filterActive,
           expired: filterExpired || undefined,
           discount_type: filterType || undefined,
@@ -167,18 +174,20 @@ export const CouponsPage: React.FC = () => {
         }),
         couponsService.getStats(storeId),
       ]);
+      if (minha !== ultimaBusca.current) return;
       setCoupons(couponsData.results);
       setTotal(couponsData.count ?? couponsData.results.length);
       setStats(statsData);
       setFalhou(false);
     } catch (err) {
+      if (minha !== ultimaBusca.current) return;
       logger.error('Error loading coupons:', err);
       setFalhou(true);
       toast.error('Erro ao carregar cupons');
     } finally {
-      setLoading(false);
+      if (minha === ultimaBusca.current) setLoading(false);
     }
-  }, [search, filterActive, filterExpired, filterType, storeId, page]);
+  }, [busca, filterActive, filterExpired, filterType, storeId, page]);
 
   // Reload when store changes
   useEffect(() => {
@@ -189,7 +198,7 @@ export const CouponsPage: React.FC = () => {
   // resultado que agora tem uma página só devolveria uma lista vazia.
   useEffect(() => {
     setPage(1);
-  }, [search, filterActive, filterExpired, filterType, storeId]);
+  }, [busca, filterActive, filterExpired, filterType, storeId]);
 
   // Update form data when store changes
   useEffect(() => {
