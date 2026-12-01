@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react';
 import { updateStore } from '../../../../services/storesApi';
+import { lojaGravada } from '../../../../stores/rootStore';
 import { ConnectWhatsAppButton } from '../../../whatsapp/ConnectWhatsAppButton';
 import { Field, TextInput, formatBRPhone } from './fields';
 
@@ -23,7 +24,8 @@ const StepWhatsApp: FC<{ storeId: string; onSaved: () => void }> = ({ storeId, o
 
   async function salvarNumero() {
     setBusy(true); setErr(null);
-    try { await updateStore(storeId, { whatsapp_number: digits }); onSaved(); }
+    // lojaGravada: a comanda lê o telefone da cópia do topo (01/12).
+    try { lojaGravada(await updateStore(storeId, { whatsapp_number: digits })); onSaved(); }
     catch { setErr('Não foi possível salvar.'); } finally { setBusy(false); }
   }
 

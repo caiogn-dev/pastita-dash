@@ -31,6 +31,25 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('Passo B')).toBeTruthy();
   });
 
+  // 01/12: voltar a um passo salvo remontava o formulário vazio e salvar de
+  // novo criava um 2º produto / 2ª zona "Padrão".
+  it('voltar a um passo já salvo não reabre o formulário (não duplica)', () => {
+    render(<OnboardingWizard open steps={steps} onClose={() => {}} />);
+    fireEvent.click(screen.getByText('salvar-a'));
+    fireEvent.click(screen.getByRole('button', { name: /voltar/i }));
+    expect(screen.getByText('Passo A')).toBeTruthy();
+    expect(screen.queryByText('salvar-a')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^continuar$/i }));
+    expect(screen.getByText('Passo B')).toBeTruthy();
+  });
+
+  it('passo só pulado continua com o formulário ao voltar', () => {
+    render(<OnboardingWizard open steps={steps} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /pular/i }));
+    fireEvent.click(screen.getByRole('button', { name: /voltar/i }));
+    expect(screen.getByText('salvar-a')).toBeTruthy();
+  });
+
   it('Pular avança sem salvar', () => {
     render(<OnboardingWizard open steps={steps} onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: /pular/i }));

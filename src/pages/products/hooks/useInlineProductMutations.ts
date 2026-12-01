@@ -10,6 +10,7 @@ interface Args {
 
 export function useInlineProductMutations({ products, setProducts, onError }: Args) {
   const debouncers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const originais = useRef<Record<string, number | undefined>>({});
 
   const patchLocal = useCallback((id: string, patch: Partial<Product>) => {
     setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
@@ -38,12 +39,19 @@ export function useInlineProductMutations({ products, setProducts, onError }: Ar
     // mesmo com o PATCH falhando: a lista mostrava estoque 0, o backend seguia
     // com 12, e o produto continuava vendável no cardápio público — o operador
     // só descobria quando o pedido caía.
-    const before = products.find((p) => p.id === id);
+    //
+    // O "antes" é o de ANTES DA PRIMEIRA tecla da rajada: digitar "1" e "12"
+    // e falhar voltava para "1", valor que nunca foi gravado (01/12).
+    if (!(id in originais.current)) {
+      originais.current[id] = products.find((p) => p.id === id)?.stock_quantity;
+    }
     patchLocal(id, { stock_quantity: qty } as Partial<Product>);
     clearTimeout(debouncers.current[id]);
     debouncers.current[id] = setTimeout(() => {
+      const antes = originais.current[id];
+      delete originais.current[id];
       storesApi.updateProductStock(id, qty, 'set').catch((err) => {
-        if (before) patchLocal(id, before);
+        if (antes !== undefined) patchLocal(id, { stock_quantity: antes } as Partial<Product>);
         onError(err);
       });
     }, 600);

@@ -1,4 +1,4 @@
-import { Fragment, type FC } from 'react';
+import { Fragment, useState, type FC } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowLeft } from 'lucide-react';
@@ -15,9 +15,18 @@ const OnboardingWizard: FC<OnboardingWizardProps> = ({ open, steps, onClose, sta
   const { index, current, total, isFirst, isLast, next, back } = useOnboardingWizard(steps, startKey);
   const pct = total > 0 ? ((index + 1) / total) * 100 : 0;
 
+  // Passos que GRAVARAM. Voltar a um deles não reabre o formulário: o passo
+  // remonta vazio e salvar de novo criava um 2º produto / 2ª zona (01/12).
+  const [salvos, setSalvos] = useState<Set<string>>(() => new Set());
+
   function handleSaved() {
     if (isLast) onClose();
     else next();
+  }
+
+  function handleStepSaved() {
+    if (current) setSalvos((s) => new Set(s).add(current.key));
+    handleSaved();
   }
 
   if (!open || !current) return null;
@@ -55,7 +64,14 @@ const OnboardingWizard: FC<OnboardingWizardProps> = ({ open, steps, onClose, sta
                   exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.2 }}
                 >
-                  {current.render({ onSaved: handleSaved })}
+                  {salvos.has(current.key) ? (
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-success-token">✓ Já salvo</p>
+                      <button onClick={handleSaved} className="text-sm font-medium text-brand">
+                        Continuar
+                      </button>
+                    </div>
+                  ) : current.render({ onSaved: handleStepSaved })}
                 </motion.div>
               </AnimatePresence>
             </div>

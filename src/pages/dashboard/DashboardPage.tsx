@@ -121,6 +121,7 @@ export const DashboardPage: React.FC = () => {
     void recarregarRef.current?.(true);
   }, []);
   const recarregarRef = useRef<((silencioso?: boolean) => Promise<void>) | null>(null);
+  const [versaoDoChecklist, setVersaoDoChecklist] = useState(0);
 
   // Onboarding wizard: auto-abre 1× no 1º login de loja incompleta (derivado
   // do checklist + flag wizard_seen do backend; markWizardSeen garante 1 vez só).
@@ -338,9 +339,15 @@ export const DashboardPage: React.FC = () => {
       }
     >
       {storeId && (
-        <OnboardingWizard open={wizardOpen} steps={buildWizardSteps(storeId)} onClose={() => setWizardOpen(false)} />
+        <OnboardingWizard
+          open={wizardOpen}
+          steps={buildWizardSteps(storeId)}
+          // Remontar o cartão refaz a busca: os passos feitos no assistente
+          // ficavam "pendentes" no Início até o F5 (01/12).
+          onClose={() => { setWizardOpen(false); setVersaoDoChecklist((v) => v + 1); }}
+        />
       )}
-      <OnboardingChecklist onContinue={storeId ? () => setWizardOpen(true) : undefined} />
+      <OnboardingChecklist key={versaoDoChecklist} onContinue={storeId ? () => setWizardOpen(true) : undefined} />
 
       {/* Detalhe do pedido em modal (aberto via ?pedido=<id> ao clicar numa linha) */}
       <OrderDetailModal onOrderChanged={handleOrderChanged} />

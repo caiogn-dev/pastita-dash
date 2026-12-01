@@ -162,6 +162,7 @@ export const useRootStore = create<RootStore>((set) => ({
  * sem isto ficavam com nome/logo/domínio velhos até o F5 (01/12).
  */
 export const lojaGravada = (loja: Store): void => {
+  if (!loja?.id) return;
   const { stores, setStores } = useRootStore.getState();
   const existe = stores.some((s) => s.id === loja.id);
   setStores(existe ? stores.map((s) => (s.id === loja.id ? { ...s, ...loja } : s)) : [loja, ...stores]);

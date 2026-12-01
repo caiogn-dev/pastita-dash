@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react';
 import { updateStoreWithFiles } from '../../../../services/storesApi';
+import { lojaGravada } from '../../../../stores/rootStore';
 import { LogoDropzone } from './fields';
 
 const StepLogo: FC<{ storeId: string; onSaved: () => void }> = ({ storeId, onSaved }) => {
@@ -9,7 +10,8 @@ const StepLogo: FC<{ storeId: string; onSaved: () => void }> = ({ storeId, onSav
   async function save() {
     if (!file) return;
     setBusy(true); setErr(null);
-    try { await updateStoreWithFiles(storeId, { logo: file }); onSaved(); }
+    // lojaGravada: seletor e cabeçalho leem a logo da cópia do topo (01/12).
+    try { lojaGravada(await updateStoreWithFiles(storeId, { logo: file })); onSaved(); }
     catch { setErr('Não foi possível enviar a logo.'); } finally { setBusy(false); }
   }
   return (
