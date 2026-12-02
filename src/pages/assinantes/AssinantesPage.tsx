@@ -453,11 +453,29 @@ const PAGAMENTOS: { valor: PagamentoNoBalcao; rotulo: string }[] = [
   { valor: 'voucher_on_delivery', rotulo: 'Vale' },
 ];
 
-const precoDaFaixa = (precos: Record<string, string>, qtd: number) =>
-  precos.todos != null ? Number(precos.todos) : precos[String(qtd)] != null ? Number(precos[String(qtd)]) : null;
+type Faixa = VitrineDePlanos['faixas'][number];
+type Tamanho = VitrineDePlanos['tamanhos'][number];
 
-const maxSabores = (precos: Record<string, string>) =>
-  Math.max(0, ...Object.keys(precos).filter((k) => /^\d+$/.test(k)).map(Number));
+const escada = (f: Faixa) => Object.keys(f.precos_por_tamanho || {}).length > 0;
+const semEscolhaDa = (f: Faixa) => (escada(f) ? !!f.todos : f.precos.todos != null);
+const limiteDa = (f: Faixa) => (escada(f)
+  ? f.max_sabores || 3
+  : Math.max(0, ...Object.keys(f.precos).filter((k) => /^\d+$/.test(k)).map(Number)));
+
+/** Mesma conta do servidor: escada por tamanho + sabor mais caro (ou tabela antiga por nº de sabores). */
+const precoDaSalada = (f: Faixa, t: Tamanho, sabores: string[]): number | null => {
+  if (escada(f)) {
+    const base = f.precos_por_tamanho?.[t.id];
+    if (base == null) return null;
+    if (f.todos) return Number(base);
+    if (!sabores.length) return null;
+    const extra = Math.max(...sabores.map((s) => Number(f.produtos.find((p) => p.id === s)?.acrescimo || 0)));
+    return Math.round((Number(base) + extra) * 100) / 100;
+  }
+  if (f.precos.todos != null) return Number(f.precos.todos);
+  const p = f.precos[String(sabores.length)];
+  return p != null ? Number(p) : null;
+};
 
 interface LancarProps {
   storeSlug: string;
@@ -483,7 +501,7 @@ const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) =
     planosService.vitrine(storeSlug)
       .then((v) => {
         setVitrine(v);
-        setTamanho(v.tamanhos[0]?.id ?? '');
+        setTamanho(v.tamanhos.find((x) => x.destaque)?.id ?? v.tamanhos[0]?.id ?? '');
         setFaixa(v.faixas[0]?.id ?? '');
       })
       .catch(() => setFalhou(true));
@@ -491,9 +509,10 @@ const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) =
 
   const t = vitrine?.tamanhos.find((x) => x.id === tamanho);
   const f = vitrine?.faixas.find((x) => x.id === faixa);
-  const semEscolha = f?.precos.todos != null;
-  const limite = f ? maxSabores(f.precos) : 0;
-  const unit = f ? precoDaFaixa(f.precos, sabores.length) : null;
+  const semEscolha = f ? semEscolhaDa(f) : false;
+  const limite = f ? limiteDa(f) : 0;
+  const unit = f && t ? precoDaSalada(f, t, sabores) : null;
+  const presente = Math.max(0, t?.bonus || 0);
   const total = t && unit != null ? (t.preco_fixo != null ? Number(t.preco_fixo) : unit * t.saladas) : null;
   const digitos = phone.replace(/\D/g, '');
   const pronto = digitos.length >= 10 && !!t && !!f && (semEscolha || (sabores.length > 0 && unit != null));
@@ -581,7 +600,7 @@ const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) =
             {t && total != null && (
               <p className="text-sm text-fg-token">
                 <span className="font-semibold">{formatCurrency(total)}</span>
-                {' · '}{t.saladas} saladas + {t.entregas} entregas · {t.dias} dias
+                {' · '}{t.saladas + presente} saladas{presente ? ` (${presente} de presente)` : ''} + {t.entregas} entregas · {t.dias} dias
               </p>
             )}
             {erro && <p role="alert" className="text-sm text-danger-token">{erro}</p>}

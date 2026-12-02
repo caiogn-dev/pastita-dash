@@ -77,12 +77,19 @@ export interface PlanoLancado {
 
 export interface VitrineDePlanos {
   ativo: boolean;
-  tamanhos: { id: string; nome: string; saladas: number; entregas: number; dias: number; preco_fixo?: string }[];
+  tamanhos: {
+    id: string; nome: string; saladas: number; entregas: number; dias: number;
+    preco_fixo?: string; bonus?: number; destaque?: boolean;
+  }[];
   faixas: {
     id: string;
     nome: string;
     precos: Record<string, string>;
-    produtos: { id: string; nome: string; premium: boolean }[];
+    /** Escada (02/12): preço da salada por tamanho; vazio = tabela antiga (`precos`). */
+    precos_por_tamanho?: Record<string, string>;
+    todos?: boolean;
+    max_sabores?: number;
+    produtos: { id: string; nome: string; premium: boolean; acrescimo?: string }[];
   }[];
 }
 

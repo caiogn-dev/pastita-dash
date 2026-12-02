@@ -207,4 +207,32 @@ describe('plano vendido ou usado fora do site (dono 02/12)', () => {
       tamanho: 'semanal', faixa: 'classico', sabores: ['f'], pagamento: 'cash',
     })));
   });
+
+  it('lança na escada nova: abre no combo em destaque e cobra pelo sabor mais caro', async () => {
+    (planosService.vitrine as jest.Mock).mockResolvedValue({
+      ativo: true,
+      tamanhos: [
+        { id: 'semanal', nome: 'Combo 5', saladas: 5, entregas: 2, dias: 7 },
+        { id: 'mensal', nome: 'Combo 15', saladas: 15, entregas: 10, dias: 30, bonus: 1, destaque: true },
+      ],
+      faixas: [{
+        id: 'classico', nome: 'Clássico', precos: {}, max_sabores: 3,
+        precos_por_tamanho: { semanal: '35.90', mensal: '31.90' },
+        produtos: [
+          { id: 'q', nome: 'Queridinha', premium: false, acrescimo: '0' },
+          { id: 'f', nome: 'Especial Filé de Frango', premium: false, acrescimo: '2.00' },
+        ],
+      }],
+    });
+    abrir();
+    await screen.findByText('Ana Souza');
+    fireEvent.click(screen.getByRole('button', { name: /lançar plano/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Queridinha' }));
+    expect(screen.getByText(/478,50/)).toBeInTheDocument();
+    expect(screen.getByText(/16 saladas \(1 de presente\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Especial Filé de Frango' }));
+    // 508,50 também é o "vendido no mês" do topo; o que importa é sair do 478,50.
+    expect(screen.queryByText(/478,50/)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/508,50/)).toHaveLength(2);
+  });
 });
