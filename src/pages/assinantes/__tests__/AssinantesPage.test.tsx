@@ -9,7 +9,7 @@ jest.mock('../../../hooks/useStore', () => ({
   useStore: () => ({ storeSlug: 'ce-saladas', storeId: '1', storeName: 'Cê' }),
 }));
 jest.mock('../../../services/planos', () => ({
-  planosService: { assinantes: jest.fn(), ajustar: jest.fn(), excluir: jest.fn() },
+  planosService: { assinantes: jest.fn(), ajustar: jest.fn(), excluir: jest.fn(), lancar: jest.fn(), vitrine: jest.fn() },
 }));
 
 import { planosService } from '../../../services/planos';
@@ -150,5 +150,61 @@ describe('pendentes: cancelar e excluir', () => {
     fireEvent.click(await screen.findByText('Pago'));
     await screen.findByRole('dialog');
     expect(screen.queryByRole('button', { name: /^excluir$/i })).toBeNull();
+  });
+});
+
+
+describe('plano vendido ou usado fora do site (dono 02/12)', () => {
+  it('dá baixa em salada com motivo de um toque', async () => {
+    abrir();
+    fireEvent.click(await screen.findByText('Ana Souza'));
+    fireEvent.click(await screen.findByRole('button', { name: /baixa em saladas/i }));
+    expect(screen.getByLabelText('Saladas')).toHaveValue(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Loja física' }));
+    fireEvent.click(screen.getByRole('button', { name: /confirmar/i }));
+    await waitFor(() => expect(planosService.ajustar).toHaveBeenCalledWith(
+      'ce-saladas', 'p1', { acao: 'baixar_saladas', saladas: 1, motivo: 'Loja física' },
+    ));
+  });
+
+  it('dá baixa em entrega', async () => {
+    abrir();
+    fireEvent.click(await screen.findByText('Ana Souza'));
+    fireEvent.click(await screen.findByRole('button', { name: /baixa em entrega/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
+    fireEvent.click(screen.getByRole('button', { name: /confirmar/i }));
+    await waitFor(() => expect(planosService.ajustar).toHaveBeenCalledWith(
+      'ce-saladas', 'p1', { acao: 'baixar_entregas', entregas: 1, motivo: 'WhatsApp' },
+    ));
+  });
+
+  it('busca pelo telefone', async () => {
+    abrir();
+    await screen.findByText('Ana Souza');
+    fireEvent.change(screen.getByLabelText('Buscar assinante'), { target: { value: '99999' } });
+    await waitFor(() => expect(planosService.assinantes).toHaveBeenLastCalledWith('ce-saladas', 'ativos', '99999'));
+  });
+
+  it('lança plano vendido no balcão', async () => {
+    (planosService.vitrine as jest.Mock).mockResolvedValue({
+      ativo: true,
+      tamanhos: [{ id: 'semanal', nome: 'Combo 5', saladas: 5, entregas: 3, dias: 7 }],
+      faixas: [{
+        id: 'classico', nome: 'Clássico', precos: { 1: '33.90', 2: '34.90' },
+        produtos: [{ id: 'f', nome: 'Especial Filé de Frango', premium: false }],
+      }],
+    });
+    (planosService.lancar as jest.Mock).mockResolvedValue({ ...ana, id: 'p9', nome: 'Carla' });
+    abrir();
+    await screen.findByText('Ana Souza');
+    fireEvent.click(screen.getByRole('button', { name: /lançar plano/i }));
+    fireEvent.change(await screen.findByLabelText(/celular/i), { target: { value: '63999991234' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Especial Filé de Frango' }));
+    expect(screen.getByText(/169,50/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Dinheiro' }));
+    fireEvent.click(screen.getByRole('button', { name: /^lançar$/i }));
+    await waitFor(() => expect(planosService.lancar).toHaveBeenCalledWith('ce-saladas', expect.objectContaining({
+      tamanho: 'semanal', faixa: 'classico', sabores: ['f'], pagamento: 'cash',
+    })));
   });
 });

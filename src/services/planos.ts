@@ -11,12 +11,13 @@ export interface UsoDoPlano {
 }
 
 export interface AjusteDoPlano {
-  acao: 'estender' | 'creditar' | 'cancelar' | 'confirmar_pagamento';
+  acao: 'estender' | 'creditar' | 'cancelar' | 'confirmar_pagamento' | 'baixar_saladas' | 'baixar_entregas' | 'lancar';
   motivo: string;
   autor: string;
   em: string;
   dias?: number;
   saladas?: number;
+  entregas?: number;
 }
 
 export interface Assinante {
@@ -34,7 +35,7 @@ export interface Assinante {
   vence_em: string | null;
   usos: UsoDoPlano[];
   ajustes: AjusteDoPlano[];
-  forma_pagamento?: 'pix' | 'cartao' | 'vale' | 'maquininha';
+  forma_pagamento?: string;
   /** 'cartao' ou o nome do vale (Alelo, LeCard…). */
   bandeira?: string;
 }
@@ -55,11 +56,50 @@ export type AcaoDoPlano =
   | { acao: 'estender'; dias: number; motivo: string }
   | { acao: 'creditar'; saladas: number; motivo: string }
   | { acao: 'cancelar'; motivo?: string }
+  | { acao: 'baixar_saladas'; saladas: number; motivo: string }
+  | { acao: 'baixar_entregas'; entregas: number; motivo: string }
   | { acao: 'confirmar_pagamento' };
 
+/** Como o cliente pagou o plano vendido fora do site. */
+export type PagamentoNoBalcao = 'cash' | 'pix' | 'card_on_delivery' | 'voucher_on_delivery' | 'bank_transfer';
+
+export interface PlanoLancado {
+  phone: string;
+  nome: string;
+  tamanho: string;
+  faixa: string;
+  sabores: string[];
+  pagamento: PagamentoNoBalcao;
+  valor?: string;
+  ja_usadas?: number;
+  entregas_usadas?: number;
+}
+
+export interface VitrineDePlanos {
+  ativo: boolean;
+  tamanhos: { id: string; nome: string; saladas: number; entregas: number; dias: number; preco_fixo?: string }[];
+  faixas: {
+    id: string;
+    nome: string;
+    precos: Record<string, string>;
+    produtos: { id: string; nome: string; premium: boolean }[];
+  }[];
+}
+
 export const planosService = {
-  async assinantes(storeSlug: string, filtro: FiltroDeAssinantes = 'ativos'): Promise<ListaDeAssinantes> {
-    const { data } = await api.get(`/stores/${storeSlug}/planos/assinantes/`, { params: { filtro } });
+  async assinantes(storeSlug: string, filtro: FiltroDeAssinantes = 'ativos', busca = ''): Promise<ListaDeAssinantes> {
+    const params = busca.trim() ? { filtro, busca: busca.trim() } : { filtro };
+    const { data } = await api.get(`/stores/${storeSlug}/planos/assinantes/`, { params });
+    return data;
+  },
+  /** Plano vendido no balcão/WhatsApp: entra pago e ativo. */
+  async lancar(storeSlug: string, plano: PlanoLancado): Promise<Assinante> {
+    const { data } = await api.post(`/stores/${storeSlug}/planos/assinantes/`, plano);
+    return data;
+  },
+  /** Tamanhos e faixas da loja (inclui os da prévia). */
+  async vitrine(storeSlug: string): Promise<VitrineDePlanos> {
+    const { data } = await api.get(`/stores/${storeSlug}/planos/`, { params: { previa: 1 } });
     return data;
   },
   async ajustar(storeSlug: string, id: string, acao: AcaoDoPlano): Promise<Assinante> {
