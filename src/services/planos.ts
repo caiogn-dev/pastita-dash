@@ -89,6 +89,8 @@ export interface VitrineDePlanos {
     precos_por_tamanho?: Record<string, string>;
     todos?: boolean;
     max_sabores?: number;
+    /** Mistura paga a média dos acréscimos (02/12); senão, o sabor mais caro. */
+    preco_pela_media?: boolean;
     produtos: { id: string; nome: string; premium: boolean; acrescimo?: string }[];
   }[];
 }

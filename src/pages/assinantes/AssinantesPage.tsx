@@ -469,7 +469,10 @@ const precoDaSalada = (f: Faixa, t: Tamanho, sabores: string[]): number | null =
     if (base == null) return null;
     if (f.todos) return Number(base);
     if (!sabores.length) return null;
-    const extra = Math.max(...sabores.map((s) => Number(f.produtos.find((p) => p.id === s)?.acrescimo || 0)));
+    const extras = sabores.map((s) => Number(f.produtos.find((p) => p.id === s)?.acrescimo || 0));
+    const extra = f.preco_pela_media
+      ? Math.round((extras.reduce((x, y) => x + y, 0) / extras.length) * 100) / 100
+      : Math.max(...extras);
     return Math.round((Number(base) + extra) * 100) / 100;
   }
   if (f.precos.todos != null) return Number(f.precos.todos);
