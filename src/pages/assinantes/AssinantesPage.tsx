@@ -13,6 +13,8 @@ import {
   SearchInput, Segmentado,
 } from '../../components/ui';
 import { useStore } from '../../hooks/useStore';
+import { CustomerSearchInput } from '../../components/crm/CustomerSearchInput';
+import type { CustomerSearchResult } from '../../types/crm';
 import {
   planosService,
   type AcaoDoPlano,
@@ -490,8 +492,15 @@ interface LancarProps {
 const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) => {
   const [vitrine, setVitrine] = useState<VitrineDePlanos | null>(null);
   const [falhou, setFalhou] = useState(false);
+  // Mesma busca da base de clientes do criador de pedidos (dono, 02/12).
+  const [cliente, setCliente] = useState<CustomerSearchResult | null>(null);
   const [phone, setPhone] = useState('');
   const [nome, setNome] = useState('');
+  const escolherCliente = (c: CustomerSearchResult) => {
+    setCliente(c);
+    setPhone(c.phone_number || '');
+    setNome(c.name || '');
+  };
   const [tamanho, setTamanho] = useState('');
   const [faixa, setFaixa] = useState('');
   const [sabores, setSabores] = useState<string[]>([]);
@@ -556,8 +565,20 @@ const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) =
         {!vitrine && !falhou && <p className="text-sm text-fg-muted-token">Carregando…</p>}
         {vitrine && (
           <>
-            <CampoDeTelefone rotulo="Celular do cliente" valor={phone} onMudar={setPhone} obrigatorio />
-            <Input label="Nome" type="text" value={nome} onChange={(e) => setNome(e.target.value)} />
+            <CustomerSearchInput
+              emLista
+              storeSlug={storeSlug}
+              selectedCustomer={cliente}
+              onSelect={escolherCliente}
+              onClear={() => { setCliente(null); setPhone(''); setNome(''); }}
+            />
+            {/* Cliente novo (ou sem número na base): pede o que falta. */}
+            {cliente && !cliente.phone_number && (
+              <CampoDeTelefone rotulo="Celular do cliente" valor={phone} onMudar={setPhone} obrigatorio />
+            )}
+            {cliente && !cliente.name && (
+              <Input label="Nome" type="text" value={nome} onChange={(e) => setNome(e.target.value)} />
+            )}
 
             <Segmentado
               rotulo="Plano"

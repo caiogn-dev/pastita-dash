@@ -8,6 +8,23 @@ import { MemoryRouter } from 'react-router-dom';
 jest.mock('../../../hooks/useStore', () => ({
   useStore: () => ({ storeSlug: 'ce-saladas', storeId: '1', storeName: 'Cê' }),
 }));
+// A busca da base é a do criador de pedidos; aqui só importa o que ela devolve.
+jest.mock('../../../components/crm/CustomerSearchInput', () => ({
+  CustomerSearchInput: ({ onSelect, selectedCustomer }: {
+    onSelect: (c: unknown) => void; selectedCustomer: { name: string } | null;
+  }) => (selectedCustomer
+    ? <p>{selectedCustomer.name}</p>
+    : (
+      <button
+        type="button"
+        onClick={() => onSelect({
+          id: 'c1', name: 'Carla Base', phone_number: '5563999991234', total_orders: 3, total_spent: 120, addresses: [],
+        })}
+      >
+        Carla da base
+      </button>
+    )),
+}));
 jest.mock('../../../services/planos', () => ({
   planosService: { assinantes: jest.fn(), ajustar: jest.fn(), excluir: jest.fn(), lancar: jest.fn(), vitrine: jest.fn() },
 }));
@@ -198,12 +215,14 @@ describe('plano vendido ou usado fora do site (dono 02/12)', () => {
     abrir();
     await screen.findByText('Ana Souza');
     fireEvent.click(screen.getByRole('button', { name: /lançar plano/i }));
-    fireEvent.change(await screen.findByLabelText(/celular/i), { target: { value: '63999991234' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Carla da base' }));
+    expect(screen.queryByLabelText(/celular/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Especial Filé de Frango' }));
     expect(screen.getByText(/169,50/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Dinheiro' }));
     fireEvent.click(screen.getByRole('button', { name: /^lançar$/i }));
     await waitFor(() => expect(planosService.lancar).toHaveBeenCalledWith('ce-saladas', expect.objectContaining({
+      phone: '5563999991234', nome: 'Carla Base',
       tamanho: 'semanal', faixa: 'classico', sabores: ['f'], pagamento: 'cash',
     })));
   });
@@ -227,6 +246,7 @@ describe('plano vendido ou usado fora do site (dono 02/12)', () => {
     abrir();
     await screen.findByText('Ana Souza');
     fireEvent.click(screen.getByRole('button', { name: /lançar plano/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Carla da base' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Queridinha' }));
     expect(screen.getByText(/478,50/)).toBeInTheDocument();
     expect(screen.getByText(/16 saladas \(1 de presente\)/)).toBeInTheDocument();
