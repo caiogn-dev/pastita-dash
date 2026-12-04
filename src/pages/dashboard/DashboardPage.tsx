@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ShoppingCartIcon,
+  CheckCircleIcon,
   ArrowRightIcon,
   ArrowPathIcon,
   CubeIcon,
@@ -26,7 +26,6 @@ import {
   Secao,
   SeloDeEstado,
   Skeleton,
-  Tabela,
   Verificacao,
   estadoDePedido,
   estadoDeSaude,
@@ -45,6 +44,7 @@ import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import { AiDailySummaryCard } from '../../components/dashboard/AiDailySummaryCard';
 import { VigiasDoDiaCard } from '../../components/dashboard/VigiasDoDiaCard';
 import ForecastPanel from '../../components/dashboard/ForecastPanel';
+import { ProximosDias } from './ProximosDias';
 import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
 import type { Order } from '../../types';
 import type { ProjectHealth } from '../../types/dashboard';
@@ -309,6 +309,10 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
+  const paraVoce = recentOrders
+    .map((o) => ({ o, acao: proximaAcaoDoPedido(o as unknown as Order) }))
+    .filter((x): x is { o: (typeof recentOrders)[number]; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
+    .slice(0, 6);
   const maxPipeline = Math.max(...PIPELINE.map((s) => pipelineCounts[s.key] || 0), 1);
   const saude = estadoDeSaude(projectHealth?.status);
   const perdidas = projectHealth?.automation.pipeline.dropped ?? 0;
@@ -419,129 +423,59 @@ export const DashboardPage: React.FC = () => {
         ]}
       />
 
-      {/* ── Pedidos agora ── os recentes (2/3) e onde eles estão (1/3). */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      {/* ── O dia em três colunas (redesign 04/12) ──
+          Para você agora (o que pede um clique) · Próximos 7 dias (o que já
+          está vendido) · Onde estão os pedidos. Mesma altura, sem a tabela de
+          10 linhas que repetia o quadro. */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
         <Secao
-          titulo="Pedidos agora"
-          descricao="Os dez mais recentes. Clique na linha para abrir o pedido."
-          className="min-w-0 xl:col-span-2"
+          titulo="Para você agora"
           acoes={
-            <>
-              <Button
-                size="sm"
-                variant="ghost"
-                rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-                onClick={() => navigate(`/stores/${storeRoute}/orders`)}
-              >
-                Ver todos
-              </Button>
-              <Button
-                size="sm"
-                leftIcon={<PlusIcon className="h-4 w-4" />}
-                onClick={() => navigate(`/stores/${storeRoute}/orders?novo=1`)}
-              >
-                Novo pedido
-              </Button>
-            </>
+            <Button size="sm" leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => navigate(`/stores/${storeRoute}/orders?novo=1`)}>
+              Novo pedido
+            </Button>
           }
         >
-          <Tabela<(typeof recentOrders)[number]>
-            itens={recentOrders}
-            chave={(o) => String(o.id)}
-            rotuloDaLinha={(o) => `Abrir pedido ${o.order_number}`}
-            onAbrir={(o) => openOrder(o.id)}
-            carregando={ordersLoading}
-            vazio={{
-              titulo: 'Nenhum pedido ainda',
-              descricao: 'Os pedidos do cardápio, do WhatsApp e do balcão aparecem aqui assim que chegam.',
-              icone: <ShoppingCartIcon className="h-8 w-8" />,
-            }}
-            colunas={[
-              {
-                chave: 'pedido',
-                cabecalho: 'Pedido',
-                render: (o) => (
-                  <>
-                    <p className="font-mono text-sm font-semibold text-fg-token">
-                      #{o.order_number}
-                    </p>
-                    <p className="mt-0.5 text-xs text-fg-muted-token">
-                      {new Date(o.created_at).toLocaleString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </p>
-                  </>
-                ),
-              },
-              {
-                chave: 'cliente',
-                cabecalho: 'Cliente',
-                classe: 'max-md:hidden',
-                render: (o) => (
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-fg-token">
-                      {o.customer_name || '—'}
-                    </p>
-                    {o.customer_phone && (
-                      <p className="text-xs text-fg-muted-token">{o.customer_phone}</p>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                chave: 'status',
-                cabecalho: 'Status',
-                render: (o) => {
-                  // Nosso rótulo PRIMEIRO, `status_display` como reserva —
-                  // a regra mora em `estadoDePedido`.
-                  const estado = estadoDePedido(o.status, o.status_display);
-                  return <SeloDeEstado tone={estado.tone}>{estado.rotulo}</SeloDeEstado>;
-                },
-              },
-              {
-                chave: 'total',
-                cabecalho: 'Total',
-                alinhamento: 'direita',
-                render: (o) => (
-                  <span className="text-sm font-semibold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
-                ),
-              },
-              {
-                chave: 'acao',
-                cabecalho: 'Ação rápida',
-                alinhamento: 'direita',
-                render: (o) => {
-                  // Regra única (proximaAcao): retirada vai para "Pronto p/ Retirada",
-                  // não para "Saiu para entrega".
-                  const action = proximaAcaoDoPedido(o as unknown as Order);
-                  if (!action) return null;
-                  return (
-                    <Button
-                      size="xs"
-                      // A linha abre o pedido; avançar o status daqui não pode
-                      // arrastar o dono para o modal junto.
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAdvance(o.id, action.status);
-                      }}
-                      isLoading={advancing === o.id}
-                    >
-                      {action.rotulo}
-                    </Button>
-                  );
-                },
-              },
-            ]}
-          />
+          {ordersLoading ? (
+            <Skeleton count={4} className="h-12" />
+          ) : paraVoce.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-8 text-sm text-fg-muted-token">
+              <CheckCircleIcon className="h-6 w-6 text-success-token" aria-hidden />
+              {recentOrders.length === 0 ? 'Nenhum pedido ainda' : 'Nada esperando você'}
+            </div>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {paraVoce.map(({ o, acao }) => (
+                <li key={o.id} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
+                  <Button variant="ghost" onClick={() => openOrder(o.id)} className="h-auto min-w-0 flex-1 flex-col items-start gap-0 px-0 py-0 text-left font-normal hover:bg-transparent">
+                    <span className="truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
+                    <span className="text-xs text-fg-muted-token tabular-nums">
+                      {new Date(o.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {formatCurrency(o.total)}
+                    </span>
+                  </Button>
+                  <Button size="xs" variant="outline" isLoading={advancing === o.id} onClick={() => handleAdvance(o.id, acao.status)}>
+                    {acao.rotulo}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-2 w-full"
+            rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
+            onClick={() => navigate(`/stores/${storeRoute}/orders`)}
+          >
+            Abrir o quadro
+          </Button>
         </Secao>
+
+        {storeId && <ProximosDias storeId={storeId} onAbrir={openOrder} />}
 
         <Secao
           titulo="Onde estão seus pedidos"
-          descricao="Quantos estão em cada etapa agora."
-          acoes={
+                    acoes={
             <Button
               size="sm"
               variant="ghost"
@@ -599,6 +533,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* ── Resumo IA (ontem) ── */}
       {/* ── Vigias: o que foi avisado no WhatsApp do dono ── */}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
       <VigiasDoDiaCard store={storeSlug || storeId} />
 
       <AiDailySummaryCard store={storeSlug || storeId} />
@@ -699,6 +634,8 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
       </Secao>
+
+      </div>
 
       {/* ── Saúde do sistema (só equipe) ── */}
       {user?.is_staff && (
