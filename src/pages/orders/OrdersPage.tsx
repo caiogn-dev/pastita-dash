@@ -71,6 +71,7 @@ import { pixNaoPago, statusDoArrasto } from './proximaAcao';
 import { getAvgPrepMinutes } from './orderSla';
 import { CartaoDoPedido, proximaAcao, tempoCurto } from './quadro/CartaoDoPedido';
 import type { CartaoDoPedidoProps } from './quadro/CartaoDoPedido';
+import { Expedicao } from './quadro/Expedicao';
 import { ColunaDaAgenda, FaixaRecolhida, ProximosDoDia, usePreferencia } from './quadro/PecasDoQuadro';
 import { separarAgenda, ordenarPorHorario } from './quadroDoDia';
 import { horaNoFuso } from '../../utils/fusoDeNegocio';
@@ -346,6 +347,7 @@ export const OrdersPage: React.FC = () => {
   [doDia, focusColumn]);
 
   const [agendaAberta, alternarAgenda] = usePreferencia('quadro:agenda-aberta', true);
+  const [expedicao, alternarExpedicao] = usePreferencia('quadro:modo-expedicao', false);
   const [entreguesAbertos, alternarEntregues] = usePreferencia('quadro:entregues-abertos', false);
   const totalDoDia = useMemo(
     () => doDia.filter((o) => o.status !== 'cancelled').length,
@@ -490,6 +492,15 @@ export const OrdersPage: React.FC = () => {
           titulo="Pedidos"
           acoes={
             <>
+              <div role="tablist" aria-label="Modo de visualização" className="superficie flex rounded-lg p-0.5">
+                {([['Quadro', false], ['Expedição', true]] as const).map(([rotulo, valor]) => (
+                  <Button key={rotulo} role="tab" aria-selected={expedicao === valor} size="sm"
+                    variant={expedicao === valor ? 'secondary' : 'ghost'}
+                    onClick={() => { if (expedicao !== valor) alternarExpedicao(); }}>
+                    {rotulo}
+                  </Button>
+                ))}
+              </div>
               <SeloDeEstado tone={wsConnected ? 'success' : 'neutral'} ponto>
                 {wsConnected ? <SignalIcon className="h-3 w-3" aria-hidden /> : <SignalSlashIcon className="h-3 w-3" aria-hidden />}
                 {wsConnected ? 'ao vivo' : 'offline'}
@@ -554,6 +565,10 @@ export const OrdersPage: React.FC = () => {
           />
         )}
 
+        {expedicao ? (
+          <Expedicao pedidos={doDia} advancingId={advancingId} onAdvance={handleAdvance} onPay={handlePay} onCancel={handleCancel} onDetail={handleDetail} />
+        ) : (
+        <>
         {/* Agenda | colunas do dia. Coluna vazia vira faixa de 48px; as com
             pedido dividem a largura. Abaixo de xl, rolagem horizontal. */}
         <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto pb-1">
@@ -641,6 +656,8 @@ export const OrdersPage: React.FC = () => {
             );
           })}
         </div>
+        </>
+        )}
         </PageShell>
       </div>
 
