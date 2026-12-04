@@ -132,19 +132,19 @@ export const ProximosDoDia: React.FC<{ pedidos: StoreOrder[]; onAbrirPedido: (o:
   const agora = Date.now();
   const proximos = ordenarPorHorario(
     pedidos.filter((o) => o.scheduled_date && o.scheduled_time && !['delivered', 'completed', 'cancelled'].includes(o.status)),
-  ).slice(0, 6);
-  if (proximos.length === 0) return <span className="text-sm text-fg-muted-token">Nenhum horário marcado para hoje</span>;
+  ).slice(0, 4);
+  if (proximos.length === 0) return null;
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-      <span className="shrink-0 text-sm text-fg-muted-token">Próximos</span>
+    <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+      <span className="shrink-0 text-xs text-fg-muted-token">Próximos</span>
       {proximos.map((o) => {
         const [h] = (o.scheduled_time || '').match(/\d{1,2}:\d{2}/) ?? [''];
         const passou = new Date(`${o.scheduled_date}T${h.padStart(5, '0')}:00-03:00`).getTime() < agora;
         return (
           <button key={o.id} type="button" onClick={() => onAbrirPedido(o)}
-            className="superficie-alta flex shrink-0 items-center gap-2 rounded-pill px-3 py-1.5 text-sm hover:border-border-strong-token">
+            className="superficie-alta flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-xs hover:border-border-strong-token">
             <span className={`font-bold tabular-nums ${passou ? 'text-warning-token' : 'text-brand'}`}>{h}</span>
-            <span className="max-w-[140px] truncate text-fg-token">{(o.customer_name || 'Cliente').split(' ')[0]}</span>
+            <span className="max-w-[110px] truncate text-fg-token">{(o.customer_name || 'Cliente').split(' ')[0]}</span>
           </button>
         );
       })}

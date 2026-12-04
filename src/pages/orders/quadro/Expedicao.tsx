@@ -123,10 +123,10 @@ const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: str
 };
 
 export const Expedicao: React.FC<Props> = (props) => (
-  <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[minmax(420px,1fr)_minmax(0,1.25fr)]">
-    <Bloco grupo={RECEBIDOS} className="xl:h-full" {...props} />
-    <div className="flex min-h-0 flex-col gap-4">
-      {DIREITA.map((g) => <Bloco key={g.id} grupo={g} className="flex-1 xl:min-h-[184px]" {...props} />)}
+  <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(420px,1fr)_minmax(0,1.25fr)] xl:grid-rows-[minmax(0,1fr)]">
+    <Bloco grupo={RECEBIDOS} className="min-h-0" {...props} />
+    <div className="grid min-h-0 grid-rows-3 gap-3">
+      {DIREITA.map((g) => <Bloco key={g.id} grupo={g} className="min-h-0" {...props} />)}
     </div>
   </div>
 );

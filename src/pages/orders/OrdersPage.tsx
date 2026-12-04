@@ -526,8 +526,8 @@ export const OrdersPage: React.FC = () => {
               </Button>
             </>
           }
-          filtros={
-            <div className="flex w-full items-center gap-4">
+          selo={
+            <div className="ml-2 flex min-w-0 items-center gap-3 border-l border-border-token pl-3">
               <div className="flex shrink-0 items-baseline gap-2 leading-tight">
                 <span className="text-sm font-semibold">Hoje <span className="text-brand tabular-nums">{totalDoDia}</span></span>
                 {avgPrepMinutes !== null && (
