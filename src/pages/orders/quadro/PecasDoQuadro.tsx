@@ -77,13 +77,13 @@ export const ColunaDaAgenda: React.FC<{
   const total = dias.reduce((s, d) => s + d.soma, 0);
   const quantidade = dias.reduce((s, d) => s + d.pedidos.length, 0);
   return (
-    <section aria-label={`Agenda: ${quantidade} pedidos`} className="coluna-do-quadro flex w-[300px] shrink-0 flex-col overflow-hidden border-dashed">
-      <header className="flex items-center gap-2 px-4 pb-2 pt-4 text-sm font-semibold">
+    <section aria-label={`Agenda: ${quantidade} pedidos`} className="flex h-full min-h-0 flex-col overflow-hidden">
+      <header className="flex items-center gap-2 px-5 pb-3 pt-5 text-base font-semibold">
         <CalendarDaysIcon className="h-4 w-4 text-fg-muted-token" aria-hidden />
         Agenda
         <span className="font-medium text-fg-muted-token tabular-nums">{quantidade}</span>
         <span className="ml-auto text-xs font-medium text-fg-muted-token tabular-nums">{formatCurrency(total)}</span>
-        <button type="button" onClick={onRecolher} title="Recolher" aria-label="Recolher agenda"
+        <button type="button" onClick={onRecolher} title="Fechar" aria-label="Fechar agenda"
           className="grid h-6 w-6 place-items-center rounded-md border border-border-token text-fg-muted-token hover:text-fg-token">
           <ChevronLeftIcon className="h-3.5 w-3.5" aria-hidden />
         </button>

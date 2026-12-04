@@ -40,6 +40,7 @@ import {
   ConfirmModal,
   FalhaAoCarregar,
   PageShell,
+  Gaveta,
   SearchInput,
   SeloDeEstado,
   estadoDePedido,
@@ -72,7 +73,7 @@ import { getAvgPrepMinutes } from './orderSla';
 import { CartaoDoPedido, proximaAcao, tempoCurto } from './quadro/CartaoDoPedido';
 import type { CartaoDoPedidoProps } from './quadro/CartaoDoPedido';
 import { Expedicao } from './quadro/Expedicao';
-import { ColunaDaAgenda, FaixaRecolhida, ProximosDoDia, usePreferencia } from './quadro/PecasDoQuadro';
+import { ColunaDaAgenda, ProximosDoDia, usePreferencia } from './quadro/PecasDoQuadro';
 import { separarAgenda, ordenarPorHorario } from './quadroDoDia';
 import { horaNoFuso } from '../../utils/fusoDeNegocio';
 import { formatCurrency } from '../../utils/formatters';
@@ -345,10 +346,16 @@ export const OrdersPage: React.FC = () => {
       return { ...col, orders: col.id === ENTREGUES_DE_HOJE ? daColuna : ordenarPorHorario(daColuna) };
     }),
   [doDia, focusColumn]);
+  const entreguesHoje = useMemo(
+    () => pedidosDaColuna(doDia, COLUMNS.find((c) => c.id === ENTREGUES_DE_HOJE)!),
+    [doDia],
+  );
+  const qtdAgenda = agenda.reduce((s, d) => s + d.pedidos.length, 0);
 
-  const [agendaAberta, alternarAgenda] = usePreferencia('quadro:agenda-aberta', true);
   const [expedicao, alternarExpedicao] = usePreferencia('quadro:modo-expedicao', false);
-  const [entreguesAbertos, alternarEntregues] = usePreferencia('quadro:entregues-abertos', false);
+  // Agenda e Entregues saíram do quadro (04/12): o dono não gostou das faixas
+  // recolhidas. Viraram dois botões no topo que abrem uma gaveta lateral.
+  const [painelLateral, setPainelLateral] = useState<'agenda' | 'entregues' | null>(null);
   const totalDoDia = useMemo(
     () => doDia.filter((o) => o.status !== 'cancelled').length,
     [doDia],
@@ -492,6 +499,14 @@ export const OrdersPage: React.FC = () => {
           titulo="Pedidos"
           acoes={
             <>
+              <Button size="sm" variant={painelLateral === 'agenda' ? 'secondary' : 'outline'} onClick={() => setPainelLateral('agenda')}
+                leftIcon={<CalendarDaysIcon className="h-4 w-4" />}>
+                Agenda <span className="tabular-nums text-fg-muted-token">{qtdAgenda}</span>
+              </Button>
+              <Button size="sm" variant={painelLateral === 'entregues' ? 'secondary' : 'outline'} onClick={() => setPainelLateral('entregues')}
+                leftIcon={<CheckIcon className="h-4 w-4 text-success-token" />}>
+                Entregues <span className="tabular-nums text-fg-muted-token">{entreguesHoje.length}</span>
+              </Button>
               <div role="tablist" aria-label="Modo de visualização" className="superficie flex rounded-lg p-0.5">
                 {([['Quadro', false], ['Expedição', true]] as const).map(([rotulo, valor]) => (
                   <Button key={rotulo} role="tab" aria-selected={expedicao === valor} size="sm"
@@ -565,6 +580,40 @@ export const OrdersPage: React.FC = () => {
           />
         )}
 
+        {painelLateral && (
+          <Gaveta onClose={() => setPainelLateral(null)} ariaLabel={painelLateral === 'agenda' ? 'Agenda' : 'Entregues hoje'} className="max-w-md">
+            {painelLateral === 'agenda' ? (
+              <ColunaDaAgenda dias={agenda} onAbrirPedido={(o) => { setPainelLateral(null); handleDetail(o); }} onRecolher={() => setPainelLateral(null)} />
+            ) : (
+              <section aria-label="Entregues hoje" className="flex h-full min-h-0 flex-col">
+                <header className="flex items-center gap-2 px-5 pb-3 pt-5">
+                  <h2 className="text-base font-semibold text-fg-token">Entregues hoje</h2>
+                  <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{entreguesHoje.length}</span>
+                  <span className="ml-auto text-sm font-semibold tabular-nums text-fg-token">
+                    {formatCurrency(entreguesHoje.reduce((t, o) => t + Number(o.total || 0), 0))}
+                  </span>
+                </header>
+                <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4">
+                  {entreguesHoje.length === 0 && <p className="py-10 text-center text-sm text-fg-muted-token">Nenhum entregue ainda</p>}
+                  {entreguesHoje.map((order) => (
+                    <button key={order.id} type="button" onClick={() => { setPainelLateral(null); handleDetail(order); }}
+                      className="cartao-do-quadro grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-left text-sm">
+                      <span className="font-semibold tabular-nums text-fg-muted-token">{horaNoFuso(new Date(order.updated_at || order.created_at))}</span>
+                      <span className="truncate font-semibold text-fg-token">{order.customer_name || 'Cliente'}</span>
+                      <span className="font-semibold tabular-nums text-fg-token">{formatCurrency(order.total)}</span>
+                    </button>
+                  ))}
+                  <Link to={`/stores/${storeSlug}/orders/historico`}
+                    className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-token py-2.5 text-xs text-fg-muted-token hover:border-brand hover:text-brand">
+                    <ClockIcon className="h-3.5 w-3.5" />
+                    Outros dias
+                  </Link>
+                </div>
+              </section>
+            )}
+          </Gaveta>
+        )}
+
         {expedicao ? (
           <Expedicao pedidos={doDia} advancingId={advancingId} onAdvance={handleAdvance} onPay={handlePay} onCancel={handleCancel} onDetail={handleDetail} />
         ) : (
@@ -572,58 +621,25 @@ export const OrdersPage: React.FC = () => {
         {/* Agenda | colunas do dia. Coluna vazia vira faixa de 48px; as com
             pedido dividem a largura. Abaixo de xl, rolagem horizontal. */}
         <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto pb-1">
-          {!focusColumn && (agendaAberta ? (
-            <ColunaDaAgenda dias={agenda} onAbrirPedido={handleDetail} onRecolher={alternarAgenda} />
-          ) : (
-            <FaixaRecolhida
-              rotulo="Agenda"
-              tracejada
-              quantidade={agenda.reduce((s, d) => s + d.pedidos.length, 0)}
-              icone={<CalendarDaysIcon className="h-4 w-4" aria-hidden />}
-              onAbrir={alternarAgenda}
-            />
-          ))}
-          {columnData.map((col) => {
+          {columnData.filter((col) => col.id !== ENTREGUES_DE_HOJE).map((col) => {
             const { tone } = estadoDePedido(col.statuses[0]);
-            const entregues = col.id === ENTREGUES_DE_HOJE;
-            if (entregues && !entreguesAbertos) {
-              return (
-                <FaixaRecolhida key={col.id} id={col.id} rotulo={col.label} quantidade={col.orders.length}
-                  icone={<CheckIcon className="h-4 w-4 text-success-token" aria-hidden />} onAbrir={alternarEntregues} />
-              );
-            }
-            if (col.orders.length === 0 && !entregues && !focusColumn) {
-              return <FaixaRecolhida key={col.id} id={col.id} rotulo={col.label} quantidade={0} />;
-            }
             return (
               <section
                 key={col.id}
                 aria-label={`${col.label}: ${col.orders.length} ${col.orders.length === 1 ? 'pedido' : 'pedidos'}`}
-                className={`coluna-do-quadro flex flex-col overflow-hidden ${entregues ? 'w-[280px] shrink-0' : 'min-w-[300px] flex-1'}`}
+                className="coluna-do-quadro flex min-w-[260px] flex-1 flex-col overflow-hidden"
               >
                 <header className="flex items-center gap-2 px-4 pb-2 pt-4">
                   <SeloDeEstado tone={tone} ponto>{col.label}</SeloDeEstado>
                   <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{col.orders.length}</span>
-                  {entregues && (
-                    <button type="button" onClick={alternarEntregues} title="Recolher" aria-label="Recolher entregues"
-                      className="ml-auto grid h-6 w-6 place-items-center rounded-md border border-border-token text-fg-muted-token hover:text-fg-token">
-                      <CheckIcon className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                  )}
                 </header>
 
                 <SortableContext items={col.orders.map(o => o.id)} strategy={verticalListSortingStrategy}>
                   <DroppableColumn id={col.id}>
-                    {entregues && col.orders.map((order: StoreOrder) => (
-                      // Entregue é passado: uma linha basta (hora que saiu, nome, valor).
-                      <button key={order.id} type="button" onClick={() => handleDetail(order)}
-                        className="cartao-do-quadro grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-2 text-left text-xs hover:border-border-strong-token">
-                        <span className="font-semibold tabular-nums text-fg-muted-token">{horaNoFuso(new Date(order.updated_at || order.created_at))}</span>
-                        <span className="truncate font-semibold text-fg-token">{order.customer_name || 'Cliente'}</span>
-                        <span className="font-semibold tabular-nums text-fg-token">{formatCurrency(order.total)}</span>
-                      </button>
-                    ))}
-                    {!entregues && col.orders.map((order: StoreOrder, i: number) => (
+                    {col.orders.length === 0 && (
+                      <p className="grid flex-1 place-items-center py-6 text-sm text-fg-muted-token">Nenhum pedido</p>
+                    )}
+                    {col.orders.map((order: StoreOrder, i: number) => (
                       <SortableCard
                         key={order.id}
                         id={order.id}
@@ -640,16 +656,6 @@ export const OrdersPage: React.FC = () => {
                       />
                     ))}
 
-                    {/* O quadro mostra só os entregues de HOJE; o resto mora no Histórico. */}
-                    {entregues && (
-                      <Link
-                        to={`/stores/${storeSlug}/orders/historico`}
-                        className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-token py-2.5 text-xs text-fg-muted-token hover:border-brand hover:text-brand"
-                      >
-                        <ClockIcon className="h-3.5 w-3.5" />
-                        Outros dias
-                      </Link>
-                    )}
                   </DroppableColumn>
                 </SortableContext>
               </section>
