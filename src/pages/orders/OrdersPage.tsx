@@ -515,7 +515,7 @@ export const OrdersPage: React.FC = () => {
             </>
           }
           filtros={
-            <div className="superficie flex items-center gap-4 rounded-xl px-3 py-2">
+            <div className="superficie flex w-full items-center gap-4 rounded-xl px-3 py-2">
               <div className="flex shrink-0 flex-col leading-tight">
                 <span className="text-sm font-semibold">Hoje <span className="text-brand tabular-nums">{totalDoDia}</span></span>
                 {avgPrepMinutes !== null && (

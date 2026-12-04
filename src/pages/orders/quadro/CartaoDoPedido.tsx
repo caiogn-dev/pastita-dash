@@ -91,7 +91,10 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
   const agora = new Date();
   const acao = proximaAcao(order);
   const preparo = situacaoDoPreparo(order);
-  const agendado = preparo ? null : prazoDoAgendado(order, agora);
+  // Agendado conta contra a JANELA em qualquer etapa até sair: a encomenda das
+  // 13h em preparo desde as 9h não está "atrasada há 3h" às 12h (Flavia, 04/12).
+  const emAndamento = ['preparing', 'ready', 'out_for_delivery', 'shipped'].includes(order.status);
+  const agendado = preparo ? null : prazoDoAgendado(emAndamento ? { ...order, status: 'confirmed' } : order, agora);
   const desdeEtapa = Math.max(0, Math.floor((agora.getTime() - new Date(getStageStart(order) || order.created_at).getTime()) / 60000));
 
   // Vermelho só quando passou do fim da janela ou da previsão — nunca porque
