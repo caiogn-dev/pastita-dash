@@ -9,8 +9,8 @@ import { useDroppable } from '@dnd-kit/core';
 import type { StoreOrder } from '../../../services/storesApi';
 import { estadoDePagamento } from '../../../components/ui';
 import { formatCurrency } from '../../../utils/formatters';
-import type { DiaDaAgenda, LinhaDoDia } from '../quadroDoDia';
-import { janelaDoPedido, rotuloDoDiaDaAgenda } from '../quadroDoDia';
+import type { DiaDaAgenda } from '../quadroDoDia';
+import { janelaDoPedido, ordenarPorHorario, rotuloDoDiaDaAgenda } from '../quadroDoDia';
 
 /** Aberto/fechado que sobrevive ao F5: cada loja abre o quadro do seu jeito. */
 export function usePreferencia(chave: string, padrao: boolean): [boolean, () => void] {
@@ -77,8 +77,8 @@ export const ColunaDaAgenda: React.FC<{
   const total = dias.reduce((s, d) => s + d.soma, 0);
   const quantidade = dias.reduce((s, d) => s + d.pedidos.length, 0);
   return (
-    <section aria-label={`Agenda: ${quantidade} pedidos`} className="superficie flex w-[290px] shrink-0 flex-col overflow-hidden rounded-xl border-dashed">
-      <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5 text-sm font-semibold">
+    <section aria-label={`Agenda: ${quantidade} pedidos`} className="superficie flex w-[300px] shrink-0 flex-col overflow-hidden rounded-xl border-dashed">
+      <header className="flex items-center gap-2 px-4 pb-2 pt-4 text-sm font-semibold">
         <CalendarDaysIcon className="h-4 w-4 text-fg-muted-token" aria-hidden />
         Agenda
         <span className="font-medium text-fg-muted-token tabular-nums">{quantidade}</span>
@@ -88,7 +88,7 @@ export const ColunaDaAgenda: React.FC<{
           <ChevronLeftIcon className="h-3.5 w-3.5" aria-hidden />
         </button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2.5 [scrollbar-width:thin]">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
         {dias.length === 0 && (
           <div className="grid flex-1 place-items-center text-xs text-fg-muted-token">Nenhuma encomenda futura</div>
         )}
@@ -104,7 +104,7 @@ export const ColunaDaAgenda: React.FC<{
               const retirada = o.delivery_method === 'pickup' || o.delivery_method === 'digital';
               return (
                 <button key={o.id} type="button" onClick={() => onAbrirPedido(o)}
-                  className="superficie-alta grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 rounded-lg border border-border-token px-2.5 py-2 text-left hover:border-border-strong-token">
+                  className="superficie-alta grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-xl border border-border-token px-3 py-2.5 text-left hover:border-border-strong-token">
                   <span className="truncate text-sm font-semibold">{o.customer_name || 'Cliente'}</span>
                   <span className="text-sm font-semibold tabular-nums">{formatCurrency(o.total)}</span>
                   <span className="truncate text-xs text-fg-muted-token">
@@ -123,36 +123,31 @@ export const ColunaDaAgenda: React.FC<{
   );
 };
 
-/** A régua do dia: os agendados de hoje na hora deles, e o traço de agora. */
-export const ReguaDoDia: React.FC<{ linha: LinhaDoDia; onAbrirPedido: (id: string) => void }> = ({ linha, onAbrirPedido }) => {
-  const largura = 100 / (linha.ate - linha.de);
-  const pos = (h: number) => ((h - linha.de) / (linha.ate - linha.de)) * 100;
-  const marcas = [];
-  for (let h = linha.de; h <= linha.ate; h += 2) marcas.push(h);
+/**
+ * Os próximos agendados de hoje, em fila: "13:00 Flavia". A régua de 8h–20h
+ * não dizia nada ao dono (04/12) — a pergunta é "qual é o próximo?", e uma
+ * fila responde sem precisar ler eixo.
+ */
+export const ProximosDoDia: React.FC<{ pedidos: StoreOrder[]; onAbrirPedido: (o: StoreOrder) => void }> = ({ pedidos, onAbrirPedido }) => {
+  const agora = Date.now();
+  const proximos = ordenarPorHorario(
+    pedidos.filter((o) => o.scheduled_date && o.scheduled_time && !['delivered', 'completed', 'cancelled'].includes(o.status)),
+  ).slice(0, 6);
+  if (proximos.length === 0) return <span className="text-sm text-fg-muted-token">Nenhum horário marcado para hoje</span>;
   return (
-    <div className="relative mx-3 h-10 min-w-0 flex-1" aria-label="Linha do dia">
-      <div className="absolute inset-x-0 top-[15px] h-1.5 rounded-full bg-surface-2" />
-      <div className="absolute left-0 top-[15px] h-1.5 rounded-full bg-border-strong-token" style={{ width: `${linha.agoraPct}%` }} />
-      {linha.faixas.map((f) => (
-        <button
-          key={f.hora}
-          type="button"
-          onClick={() => onAbrirPedido(f.pedidos[0].id)}
-          title={`${f.hora}h: ${f.pedidos.map((p) => p.nome).join(', ')}`}
-          className="absolute top-2 h-5 truncate rounded-md border border-info-token bg-surface px-1 text-badge font-bold text-info-token hover:bg-surface-2"
-          style={{ left: `calc(${pos(f.hora)}% + 2px)`, width: `calc(${largura}% - 4px)` }}
-        >
-          {f.hora}h · {f.rotulo}
-        </button>
-      ))}
-      <div className="absolute bottom-3 top-0 w-0.5 rounded bg-brand" style={{ left: `${linha.agoraPct}%` }} aria-hidden />
-      {/* Cada marca na posição exata da hora (justify-between desalinhava). */}
-      <div className="absolute inset-x-0 bottom-0 h-3 text-badge leading-none text-fg-muted-token" aria-hidden>
-        {marcas.map((h) => (
-          <span key={h} className="absolute -translate-x-1/2" style={{ left: `${pos(h)}%` }}>{h}h</span>
-        ))}
-      </div>
+    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+      <span className="shrink-0 text-sm text-fg-muted-token">Próximos</span>
+      {proximos.map((o) => {
+        const [h] = (o.scheduled_time || '').match(/\d{1,2}:\d{2}/) ?? [''];
+        const passou = new Date(`${o.scheduled_date}T${h.padStart(5, '0')}:00-03:00`).getTime() < agora;
+        return (
+          <button key={o.id} type="button" onClick={() => onAbrirPedido(o)}
+            className="superficie-alta flex shrink-0 items-center gap-2 rounded-pill px-3 py-1.5 text-sm hover:border-border-strong-token">
+            <span className={`font-bold tabular-nums ${passou ? 'text-warning-token' : 'text-brand'}`}>{h}</span>
+            <span className="max-w-[140px] truncate text-fg-token">{(o.customer_name || 'Cliente').split(' ')[0]}</span>
+          </button>
+        );
+      })}
     </div>
   );
 };
-

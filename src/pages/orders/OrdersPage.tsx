@@ -71,8 +71,8 @@ import { pixNaoPago, statusDoArrasto } from './proximaAcao';
 import { getAvgPrepMinutes } from './orderSla';
 import { CartaoDoPedido, proximaAcao, tempoCurto } from './quadro/CartaoDoPedido';
 import type { CartaoDoPedidoProps } from './quadro/CartaoDoPedido';
-import { ColunaDaAgenda, FaixaRecolhida, ReguaDoDia, usePreferencia } from './quadro/PecasDoQuadro';
-import { separarAgenda, ordenarPorHorario, linhaDoDia } from './quadroDoDia';
+import { ColunaDaAgenda, FaixaRecolhida, ProximosDoDia, usePreferencia } from './quadro/PecasDoQuadro';
+import { separarAgenda, ordenarPorHorario } from './quadroDoDia';
 import { horaNoFuso } from '../../utils/fusoDeNegocio';
 import { formatCurrency } from '../../utils/formatters';
 
@@ -104,7 +104,7 @@ const DroppableColumn: React.FC<{ id: string; children: React.ReactNode }> = ({ 
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2.5 [scrollbar-width:thin] transition-colors ${isOver ? 'bg-brand-soft' : ''}`}
+      className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 pt-1 [scrollbar-width:thin] transition-colors ${isOver ? 'bg-brand-soft' : ''}`}
     >
       {children}
     </div>
@@ -333,8 +333,7 @@ export const OrdersPage: React.FC = () => {
     () => separarAgenda(filtrarPedidosDoQuadro(effectiveOrders as StoreOrder[], busca)),
     [effectiveOrders, busca],
   );
-  const linha = useMemo(() => linhaDoDia(doDia), [doDia]);
-
+  
   const columnData = useMemo(() =>
     COLUMNS.filter(col => !focusColumn || col.id === focusColumn).map(col => {
       // "Entregue" mostra só o de hoje; o resto vive no Histórico. As colunas
@@ -485,7 +484,7 @@ export const OrdersPage: React.FC = () => {
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       {/* Altura da tela, rolagem DENTRO de cada coluna (pedido do dono, 04/12):
           o quadro não cresce mais até 3 telas de altura. */}
-      <div className="flex h-full min-h-0 flex-col bg-canvas px-3 py-3 text-fg-token sm:px-4">
+      <div className="flex h-full min-h-0 flex-col bg-canvas px-4 py-4 text-fg-token sm:px-6">
         <PageShell
           variante="quadro"
           titulo="Pedidos"
@@ -517,14 +516,14 @@ export const OrdersPage: React.FC = () => {
             </>
           }
           filtros={
-            <div className="superficie flex w-full items-center gap-4 rounded-xl px-3 py-2">
+            <div className="flex w-full items-center gap-5 py-1">
               <div className="flex shrink-0 flex-col leading-tight">
                 <span className="text-sm font-semibold">Hoje <span className="text-brand tabular-nums">{totalDoDia}</span></span>
                 {avgPrepMinutes !== null && (
                   <span className="text-xs text-fg-muted-token" title="Tempo médio entre confirmação e pronto">preparo típico {tempoCurto(avgPrepMinutes)}</span>
                 )}
               </div>
-              <ReguaDoDia linha={linha} onAbrirPedido={openOrder} />
+              <ProximosDoDia pedidos={doDia} onAbrirPedido={handleDetail} />
               {focusColumn && (
                 <button
                   type="button"
@@ -557,7 +556,7 @@ export const OrdersPage: React.FC = () => {
 
         {/* Agenda | colunas do dia. Coluna vazia vira faixa de 48px; as com
             pedido dividem a largura. Abaixo de xl, rolagem horizontal. */}
-        <div className="flex min-h-0 flex-1 gap-2.5 overflow-x-auto pb-1">
+        <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto pb-1">
           {!focusColumn && (agendaAberta ? (
             <ColunaDaAgenda dias={agenda} onAbrirPedido={handleDetail} onRecolher={alternarAgenda} />
           ) : (
@@ -585,9 +584,9 @@ export const OrdersPage: React.FC = () => {
               <section
                 key={col.id}
                 aria-label={`${col.label}: ${col.orders.length} ${col.orders.length === 1 ? 'pedido' : 'pedidos'}`}
-                className={`superficie flex flex-col overflow-hidden rounded-xl ${entregues ? 'w-[260px] shrink-0' : 'min-w-[280px] flex-1'}`}
+                className={`superficie flex flex-col overflow-hidden rounded-xl ${entregues ? 'w-[280px] shrink-0' : 'min-w-[300px] flex-1'}`}
               >
-                <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5">
+                <header className="flex items-center gap-2 px-4 pb-2 pt-4">
                   <SeloDeEstado tone={tone} ponto>{col.label}</SeloDeEstado>
                   <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{col.orders.length}</span>
                   {entregues && (

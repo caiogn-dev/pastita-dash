@@ -140,7 +140,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
       aria-label={`Pedido ${numeroCurto(order.order_number)}, ${order.customer_name || 'Cliente'}`}
       style={doApp ? { borderLeftColor: COR_DO_APP[doApp.app], borderLeftWidth: 4 } : undefined}
       className={[
-        'superficie-alta flex cursor-pointer flex-col gap-1.5 rounded-lg border px-3 py-2.5 text-fg-token transition-colors hover:border-border-strong-token',
+        'superficie-alta flex cursor-pointer flex-col gap-2.5 rounded-xl border p-4 text-fg-token transition-colors hover:border-border-strong-token',
         borda,
         isDragging ? 'shadow-flutuante ring-2 ring-brand' : '',
         isUpdating ? 'opacity-70' : '',
@@ -169,8 +169,8 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
       </div>
 
       <div className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{order.customer_name || 'Cliente'}</span>
-        <span className="shrink-0 text-sm font-bold tabular-nums">{formatCurrency(order.total)}</span>
+        <span className="min-w-0 flex-1 truncate text-base font-semibold">{order.customer_name || 'Cliente'}</span>
+        <span className="shrink-0 text-base font-bold tabular-nums">{formatCurrency(order.total)}</span>
       </div>
 
       <div className="flex items-center gap-2.5 text-xs text-fg-muted-token">
@@ -194,13 +194,13 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
               variant={destaque ? 'primary' : 'outline'}
               onClick={() => onAdvance(order)}
               disabled={advancing || isUpdating}
-              className="min-w-0 flex-1 gap-1 py-1.5 text-xs font-semibold"
+              className="min-w-0 flex-1 gap-1.5 py-2 text-sm font-semibold"
             >
               {advancing ? <ArrowPathIcon className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden /> : <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
               <span className="truncate">{acao.label}</span>
             </Button>
           ) : (
-            <Button size="xs" variant={destaque ? 'primary' : 'outline'} onClick={() => onPay(order)} className="min-w-0 flex-1 py-1.5 text-xs font-semibold">
+            <Button size="xs" variant={destaque ? 'primary' : 'outline'} onClick={() => onPay(order)} className="min-w-0 flex-1 py-2 text-sm font-semibold">
               Lançar pagamento
             </Button>
           )}
