@@ -99,11 +99,11 @@ export const PageShell: React.FC<PageShellProps> = ({
         // O quadro precisa saber até onde pode crescer: sem `h-full` e
         // `min-h-0`, as colunas do kanban ficam com a altura do conteúdo e
         // aparece rolagem dupla, com o rodapé da coluna fora da tela.
-        quadro ? 'h-full min-h-0 gap-3' : 'gap-5',
+        quadro ? 'h-full min-h-0 gap-2' : 'gap-5',
         className,
       )}
     >
-      <header className={cn('flex flex-col', quadro ? 'gap-2' : 'gap-3')}>
+      <header className={cn('flex flex-col', quadro ? 'gap-1' : 'gap-3')}>
         {temTrilha && (
           <nav aria-label="Trilha de navegação">
             <ol className="flex flex-wrap items-center gap-1.5 text-caption text-fg-muted-token">
@@ -164,7 +164,7 @@ export const PageShell: React.FC<PageShellProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">{filtros}</div>
       )}
 
-      <div className={cn('flex flex-col', quadro ? 'min-h-0 flex-1 gap-3' : 'gap-5')}>
+      <div className={cn('flex flex-col', quadro ? 'min-h-0 flex-1 gap-2' : 'gap-5')}>
         {children}
       </div>
     </div>

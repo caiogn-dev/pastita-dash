@@ -486,7 +486,7 @@ export const OrdersPage: React.FC = () => {
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       {/* Altura da tela, rolagem DENTRO de cada coluna (pedido do dono, 04/12):
           o quadro não cresce mais até 3 telas de altura. */}
-      <div className="flex h-full min-h-0 flex-col bg-canvas px-4 py-4 text-fg-token sm:px-6">
+      <div className="flex h-full min-h-0 flex-col bg-canvas px-4 pb-3 pt-2 text-fg-token sm:px-6">
         <PageShell
           variante="quadro"
           titulo="Pedidos"
@@ -527,8 +527,8 @@ export const OrdersPage: React.FC = () => {
             </>
           }
           filtros={
-            <div className="flex w-full items-center gap-5 py-1">
-              <div className="flex shrink-0 flex-col leading-tight">
+            <div className="flex w-full items-center gap-4">
+              <div className="flex shrink-0 items-baseline gap-2 leading-tight">
                 <span className="text-sm font-semibold">Hoje <span className="text-brand tabular-nums">{totalDoDia}</span></span>
                 {avgPrepMinutes !== null && (
                   <span className="text-xs text-fg-muted-token" title="Tempo médio entre confirmação e pronto">preparo típico {tempoCurto(avgPrepMinutes)}</span>
