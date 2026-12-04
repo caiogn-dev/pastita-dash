@@ -38,6 +38,10 @@ const SEPARADORES = [
   { valor: 'linha', rotulo: 'Linha' },
   { valor: 'espaco', rotulo: 'Espaço' },
 ];
+const MODELOS = [
+  { valor: 'limpo', rotulo: 'Limpo' },
+  { valor: 'classico', rotulo: 'Clássico' },
+];
 const PAPEIS = [
   { valor: '48', rotulo: '80 mm' },
   { valor: '32', rotulo: '58 mm' },
@@ -235,7 +239,8 @@ const LayoutDaComandaPage: React.FC = () => {
           </Secao>
 
           <Secao titulo="Papel">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Select rotulo="Modelo" opcoes={MODELOS} valor={layout.modelo ?? 'limpo'} onMudar={(v) => mudar({ modelo: v as Layout['modelo'] })} />
               <Select rotulo="Separador" opcoes={SEPARADORES} valor={layout.separador} onMudar={(v) => mudar({ separador: v as Layout['separador'] })} />
               <Select rotulo="Papel" opcoes={PAPEIS} valor={String(layout.colunas)} onMudar={(v) => mudar({ colunas: Number(v) as Layout['colunas'] })} />
               <Select rotulo="Vias" opcoes={VIAS} valor={String(layout.vias)} onMudar={(v) => mudar({ vias: Number(v) as Layout['vias'] })} />

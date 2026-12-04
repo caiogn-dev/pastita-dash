@@ -276,6 +276,8 @@ export interface LayoutDaComanda {
   itens_grandes: boolean;
   precos_nos_itens: boolean;
   mensagem: string;
+  /** 'limpo' (padrão desde 03/12, estilo 99Food) ou 'classico'. */
+  modelo?: 'limpo' | 'classico';
 }
 
 export interface LinhaDaComanda {
