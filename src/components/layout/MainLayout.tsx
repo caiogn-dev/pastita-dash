@@ -112,8 +112,8 @@ const ConteudoDoLayout: React.FC = () => {
   // padding), mas ganha a coluna lateral — a saída.
   if (isDedicatedOrderRoute) {
     return (
-      <Casca comBanner={false}>
-        <div className="flex-1 overflow-auto bg-canvas text-fg-token">
+      <Casca comBanner={false} alturaFixa>
+        <div className="min-h-0 flex-1 overflow-hidden bg-canvas text-fg-token">
           <Outlet />
         </div>
       </Casca>

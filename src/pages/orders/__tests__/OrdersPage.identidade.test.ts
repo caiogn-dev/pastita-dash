@@ -12,7 +12,9 @@ import { describe, expect, it } from '@jest/globals';
 
 import { COR_CRUA } from '../../../styles/__tests__/coresCruas.test';
 
-const pagina = readFileSync(join(__dirname, '..', 'OrdersPage.tsx'), 'utf8');
+// O cartão saiu para quadro/ em 04/12: a identidade vale para a página e as peças.
+const pagina = ['OrdersPage.tsx', 'quadro/CartaoDoPedido.tsx', 'quadro/PecasDoQuadro.tsx']
+  .map((f) => readFileSync(join(__dirname, '..', f), 'utf8')).join('\n');
 const colunas = readFileSync(join(__dirname, '..', 'orderColumns.ts'), 'utf8');
 
 describe('OrdersPage — identidade única', () => {

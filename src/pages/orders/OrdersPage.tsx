@@ -1,5 +1,4 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { rotuloDoAgendamento } from '../../utils/rotuloDoAgendamento';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { rascunhoDoEstado } from '../../components/orders/newOrder/rascunhoDaConversa';
 import {
@@ -22,18 +21,14 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  CheckIcon,
-  CurrencyDollarIcon,
-  XMarkIcon,
   ArrowPathIcon,
   SignalIcon,
   SignalSlashIcon,
   ShoppingCartIcon,
-  TruckIcon,
-  HomeIcon,
   ClockIcon,
-  PhoneIcon,
   CalendarDaysIcon,
+  ComputerDesktopIcon,
+  CheckIcon,
 } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -47,9 +42,7 @@ import {
   PageShell,
   SearchInput,
   SeloDeEstado,
-  estadoDePagamento,
   estadoDePedido,
-  tomDoPrazo,
 } from '../../components/ui';
 import {
   getOrders,
@@ -74,280 +67,16 @@ import { COLUMNS, resolveFocusColumn } from './orderColumns';
 import { pedidosDaColuna, ENTREGUES_DE_HOJE } from './pedidosDoQuadro';
 import { filtrarPedidosDoQuadro } from './buscaNoQuadro';
 import type { ColumnId } from './orderColumns';
-import { pixNaoPago, proximaAcaoDoPedido, statusDoArrasto } from './proximaAcao';
-import { getStageStart, getAvgPrepMinutes, prazoDoAgendado, situacaoDoPreparo } from './orderSla';
-import { saldoDoPedido } from './saldoDoPedido';
-import { dadosDoApp } from './pedidoDeApp';
-import { SeloDaOrigem } from '../../components/orders/SeloDaOrigem';
-import { MarcaDoApp, COR_DO_APP } from '../../components/orders/MarcaDoApp';
-import { formatCurrency } from '../../utils/formatters';
-import { pagoNaEntrega } from '../../utils/rotulosDeEstado';
+import { pixNaoPago, statusDoArrasto } from './proximaAcao';
+import { getAvgPrepMinutes } from './orderSla';
+import { CartaoDoPedido, proximaAcao, tempoCurto } from './quadro/CartaoDoPedido';
+import type { CartaoDoPedidoProps } from './quadro/CartaoDoPedido';
+import { ColunaDaAgenda, FaixaRecolhida, ReguaDoDia, usePreferencia } from './quadro/PecasDoQuadro';
+import { separarAgenda, ordenarPorHorario, linhaDoDia } from './quadroDoDia';
 
-// Next status for advance button
-/**
- * Adaptador para a função única de `proximaAcao.ts`.
- *
- * A regra morava aqui e uma SEGUNDA cópia morava no detalhe do pedido — e foi
- * a cópia de lá que mandou "pronto para retirada" numa entrega. Uma fonte só.
- */
-const getNextAction = (order: StoreOrder): { status: string; label: string } | null => {
-  const acao = proximaAcaoDoPedido(order as unknown as Order);
-  // A cor do botão sai do kit (Button primário), não da máquina de estados:
-  // cor no painel é só para estado, e o botão é ação.
-  return acao ? { status: acao.status, label: acao.rotulo } : null;
-};
-
-// Recebe na entrega/retirada (dinheiro ou maquininha) e ainda não recebeu.
-// `money`, `pagar_na_retirada`, `pay_on_pickup` e `pix_on_delivery` saíram:
-// nenhum caminho do backend grava esses códigos.
-const needsPayment = (order: StoreOrder) =>
-  order.payment_status !== 'paid' && pagoNaEntrega(order.payment_method);
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const getElapsedMinutes = (createdAt?: string | null): number => {
-  if (!createdAt) return 0;
-  return Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000);
-};
-
-type ElapsedUrgency = 'ok' | 'warning' | 'critical';
-const getElapsedUrgency = (minutes: number, status: string): ElapsedUrgency => {
-  if (['delivered', 'completed', 'cancelled'].includes(status)) return 'ok';
-  if (minutes >= 40) return 'critical';
-  if (minutes >= 20) return 'warning';
-  return 'ok';
-};
-
-const formatElapsed = (minutes: number): string => {
-  if (minutes < 1) return 'agora';
-  if (minutes < 60) return `${minutes}min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h >= 48) return `${Math.floor(h / 24)} dias`;
-  return m > 0 ? `${h}h ${m}min` : `${h}h`;
-};
-
-// Rótulo curto de agendamento p/ o card ("15/01 14:30"). Vazio se não houver agendamento.
-const formatScheduledShort = (order: { scheduled_date?: string | null; scheduled_time?: string | null }): string =>
-  rotuloDoAgendamento(order.scheduled_date, order.scheduled_time);
-
-// ─── OrderCard ────────────────────────────────────────────────────────────────
-
-// Botão de ícone do cartão (lançar pagamento, cancelar): neutro. A cor
-// do cartão é do estado do pedido, não das ações.
-const BOTAO_ICONE =
-  'flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border-token ' +
-  'bg-surface text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token ' +
-  'disabled:opacity-60';
-
-interface CardProps {
-  order: StoreOrder;
-  advancing: boolean;
-  cancelling: boolean;
-  isUpdating?: boolean;
-  isSuccess?: boolean;
-  isDragging?: boolean;
-  onAdvance: (o: StoreOrder) => void;
-  onPay: (o: StoreOrder) => void;
-  onCancel: (o: StoreOrder) => void;
-  onDetail: (o: StoreOrder) => void;
-}
-
-const OrderCardBase: React.FC<CardProps> = ({
-  order, advancing, cancelling, isUpdating, isSuccess, isDragging,
-  onAdvance, onPay, onCancel, onDetail,
-}) => {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setTick(n => n + 1), 60000);
-    return () => clearInterval(t);
-  }, []);
-
-  const action = getNextAction(order);
-  const hasPendingPayment = needsPayment(order);
-  // Elapsed por etapa (SLA): em preparo conta desde preparing_at, não da criação
-  const elapsed = getElapsedMinutes(getStageStart(order));
-  // Com previsão de preparo, o atraso é contra a PREVISÃO da loja, não contra
-  // os 20/40min fixos. Sem previsão, fica a régua antiga do tempo decorrido.
-  const preparo = situacaoDoPreparo(order);
-  // Agendado que ainda não entrou em preparo: prazo é o horário marcado.
-  const agendado = preparo ? null : prazoDoAgendado(order);
-  const urgency: ElapsedUrgency = preparo
-    ? (preparo.atrasadoMin > 0 ? 'critical' : preparo.faltamMin <= 5 ? 'warning' : 'ok')
-    : agendado
-      ? (agendado.atrasadoMin > 0 ? 'critical' : agendado.faltamMin <= 30 ? 'warning' : 'ok')
-      : getElapsedUrgency(elapsed, order.status);
-  const isPickup = order.delivery_method === 'pickup' || order.delivery_method === 'digital';
-
-  // A borda é o único lugar em que o prazo pinta o cartão inteiro: atrasado
-  // precisa ser visto de longe, no quadro cheio.
-  const urgencyBorder =
-    isSuccess   ? 'border-success-token' :
-    isUpdating  ? 'border-brand' :
-    urgency === 'critical' ? 'border-danger-token' :
-    urgency === 'warning'  ? 'border-warning-token' :
-    'border-border-token';
-  const pagamento = estadoDePagamento(order.payment_status, order.payment_method);
-  const saldo = saldoDoPedido(order);
-  const doApp = dadosDoApp(order as Parameters<typeof dadosDoApp>[0]);
-
-  return (
-    <div
-      onClick={() => !isUpdating && onDetail(order)}
-      style={doApp ? { borderLeftColor: COR_DO_APP[doApp.app], borderLeftWidth: 5 } : undefined}
-      className={`
-        superficie-alta cursor-pointer border-2 text-fg-token p-2.5
-        ${isDragging ? 'shadow-flutuante ring-2 ring-brand' : ''}
-        ${isUpdating ? 'opacity-70' : ''}
-        ${urgencyBorder}
-      `}
-    >
-      {/* Row 1: order number + elapsed + delivery badge */}
-      <div className="flex items-center justify-between gap-1 mb-1.5">
-        {doApp ? (
-          // Em pedido de app o número que vale é o dele: é o que o entregador fala no balcão.
-          <span className="flex min-w-0 items-center gap-1.5" data-testid="selo-app" title={`Pedido ${order.order_number}`}>
-            <MarcaDoApp app={doApp.app} numero={doApp.numero} tamanho="md" />
-            {!doApp.numero && <span className="text-badge font-bold text-fg-token">{doApp.nome}</span>}
-            {doApp.marca && <span className="truncate text-badge font-semibold text-fg-muted-token">{doApp.marca}</span>}
-          </span>
-        ) : (
-          <span className="font-mono text-badge font-bold text-fg-muted-token">
-            #{order.order_number}
-          </span>
-        )}
-        <div className="flex items-center gap-1">
-          {isUpdating && <ArrowPathIcon className="h-3 w-3 text-brand-ink animate-spin" />}
-          {isSuccess && <SeloDeEstado tone="success" className="px-1.5 text-badge">Movido</SeloDeEstado>}
-          {!isUpdating && !isSuccess && agendado && (
-            <SeloDeEstado tone={tomDoPrazo(urgency)} className="gap-0.5 px-1.5 text-badge" data-testid="prazo-agendado">
-              <ClockIcon className="h-2.5 w-2.5" aria-hidden />
-              {agendado.atrasadoMin > 0 ? `Atrasado ${formatElapsed(agendado.atrasadoMin)}` : agendado.faltamMin > 0 ? `em ${formatElapsed(agendado.faltamMin)}` : 'Na janela agora'}
-            </SeloDeEstado>
-          )}
-          {!isUpdating && !isSuccess && !agendado && elapsed > 0 && (
-            <SeloDeEstado tone={tomDoPrazo(urgency)} className="gap-0.5 px-1.5 text-badge">
-              <ClockIcon className="h-2.5 w-2.5" aria-hidden />
-              {formatElapsed(elapsed)}
-            </SeloDeEstado>
-          )}
-          {/* Entrega × retirada é tipo, não estado: sem cor. */}
-          <SeloDeEstado tone="neutral" className="gap-0.5 px-1.5 text-badge">
-            {isPickup ? <HomeIcon className="h-2.5 w-2.5" aria-hidden /> : <TruckIcon className="h-2.5 w-2.5" aria-hidden />}
-            {isPickup ? 'Retirada' : 'Delivery'}
-          </SeloDeEstado>
-        </div>
-      </div>
-
-      {/* Previsão de preparo: atrasado grita, no prazo só informa a hora */}
-      {preparo && !isUpdating && !isSuccess && (
-        <div data-testid="previsao-preparo" className="mb-1.5 w-fit">
-          <SeloDeEstado
-            tone={preparo.atrasadoMin > 0 ? 'danger' : 'neutral'}
-            className="gap-1 px-1.5 text-badge"
-          >
-            <ClockIcon className="h-2.5 w-2.5" aria-hidden />
-            {preparo.atrasadoMin > 0
-              ? `Atrasado ${formatElapsed(preparo.atrasadoMin)}`
-              : `Pronto às ${format(new Date(preparo.previstoPara), 'HH:mm', { locale: ptBR })}`}
-          </SeloDeEstado>
-        </div>
-      )}
-
-      {/* Agendamento — destaque quando o cliente agendou data/hora */}
-      {formatScheduledShort(order) && (
-        <div className="mb-1.5 w-fit">
-          <SeloDeEstado tone="info" className="gap-1 px-1.5 text-badge">
-            <CalendarDaysIcon className="h-2.5 w-2.5" aria-hidden />
-            Agendado {formatScheduledShort(order)}
-          </SeloDeEstado>
-        </div>
-      )}
-
-      {/* Row 2: customer name + value */}
-      <div className="flex items-start justify-between gap-2 mb-1.5">
-        <p className="truncate text-caption font-semibold leading-tight text-fg-token">
-          {order.customer_name || 'Cliente'}
-        </p>
-        <p className="shrink-0 text-body font-bold tracking-tight text-fg-token">
-          {formatCurrency(order.total)}
-        </p>
-      </div>
-
-      {/* Row 3: phone + payment + items */}
-      <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-        {order.customer_phone && (
-          <span className="flex items-center gap-0.5 text-badge text-fg-muted-token">
-            <PhoneIcon className="h-2.5 w-2.5" />
-            {order.customer_phone}
-          </span>
-        )}
-        <SeloDeEstado tone={pagamento.tone} className="px-1.5 text-badge">
-          {pagamento.rotulo}
-        </SeloDeEstado>
-        <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} className="gap-0.5 px-1.5 text-badge" />
-        {/* Pago a menor: a trava deixa o pedido parado — o card precisa dizer por quê. */}
-        {saldo.aMenor && (
-          <span title={saldo.texto}>
-            <SeloDeEstado tone="danger" className="px-1.5 text-badge">
-              Falta {formatCurrency(saldo.falta)}
-            </SeloDeEstado>
-          </span>
-        )}
-        {order.items?.length > 0 && (
-          <span className="text-badge text-fg-muted-token">
-            {/* "1 item(ns)" denuncia a máquina no quadro que o dono olha o dia
-                inteiro. Mesma regra que já valia no detalhe do pedido. */}
-            {order.items.length} {order.items.length === 1 ? 'item' : 'itens'}
-          </span>
-        )}
-      </div>
-
-      {/* Action buttons — stopPropagation so card click (→ detail) doesn't trigger */}
-      <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
-        {hasPendingPayment && (
-          <button
-            onClick={() => onPay(order)}
-            disabled={isUpdating}
-            title="Lançar pagamento"
-            aria-label="Lançar pagamento"
-            className={BOTAO_ICONE}
-          >
-            <CurrencyDollarIcon className="h-3.5 w-3.5" aria-hidden />
-          </button>
-        )}
-
-        {action && (
-          <Button
-            size="xs"
-            onClick={() => onAdvance(order)}
-            disabled={advancing || isUpdating}
-            className="min-w-0 flex-1 gap-1 px-1.5 text-badge"
-          >
-            {advancing ? <ArrowPathIcon className="h-3 w-3 shrink-0 animate-spin" aria-hidden /> : <CheckIcon className="h-3 w-3 shrink-0" aria-hidden />}
-            <span className="truncate">{action.label}</span>
-          </Button>
-        )}
-
-        <button
-          onClick={() => onCancel(order)}
-          disabled={cancelling || isUpdating}
-          title="Cancelar pedido"
-          aria-label="Cancelar pedido"
-          className={`${BOTAO_ICONE} hover:border-danger-token hover:bg-danger-soft hover:text-danger-token`}
-        >
-          <XMarkIcon className="h-3.5 w-3.5" aria-hidden />
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// Memoizado: o tick de 60s vive DENTRO de cada card (atualiza só o próprio label
-// de tempo). Com React.memo, um re-render do board (ex.: WebSocket de outro
-// pedido, mudança de selectedIds) não re-renderiza cards cujas props não mudaram.
-// Pré-requisito: os handlers passados precisam ter referência estável (useCallback).
-const OrderCard = memo(OrderCardBase);
+const getNextAction = proximaAcao;
+type CardProps = CartaoDoPedidoProps;
+const OrderCard = CartaoDoPedido;
 
 // Sortable wrapper for DnD
 interface SortableCardProps extends CardProps {
@@ -373,7 +102,7 @@ const DroppableColumn: React.FC<{ id: string; children: React.ReactNode }> = ({ 
   return (
     <div
       ref={setNodeRef}
-      className={`flex-1 overflow-y-auto p-2 space-y-1.5 transition-colors ${isOver ? 'bg-brand-soft' : ''}`}
+      className={`flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2.5 [scrollbar-width:thin] transition-colors ${isOver ? 'bg-brand-soft' : ''}`}
     >
       {children}
     </div>
@@ -597,15 +326,30 @@ export const OrdersPage: React.FC = () => {
   }, [searchParams, setSearchParams]);
 
   // Column → order map (newest first)
+  // Encomenda de amanhã em diante sai do quadro e vai para a agenda (04/12).
+  const { doDia, agenda } = useMemo(
+    () => separarAgenda(filtrarPedidosDoQuadro(effectiveOrders as StoreOrder[], busca)),
+    [effectiveOrders, busca],
+  );
+  const linha = useMemo(() => linhaDoDia(doDia), [doDia]);
+
   const columnData = useMemo(() =>
-    COLUMNS.filter(col => !focusColumn || col.id === focusColumn).map(col => ({
-      ...col,
+    COLUMNS.filter(col => !focusColumn || col.id === focusColumn).map(col => {
       // "Entregue" mostra só o de hoje; o resto vive no Histórico. As colunas
       // de trabalho em aberto continuam mostrando tudo — pedido parado de
       // ontem é justamente o que precisa aparecer.
-      orders: pedidosDaColuna(filtrarPedidosDoQuadro(effectiveOrders as StoreOrder[], busca), col),
-    })),
-  [effectiveOrders, focusColumn, busca]);
+      const daColuna = pedidosDaColuna(doDia, col);
+      // Trabalho em aberto: o próximo a sair primeiro. Entregues: o último no topo.
+      return { ...col, orders: col.id === ENTREGUES_DE_HOJE ? daColuna : ordenarPorHorario(daColuna) };
+    }),
+  [doDia, focusColumn]);
+
+  const [agendaAberta, alternarAgenda] = usePreferencia('quadro:agenda-aberta', true);
+  const [entreguesAbertos, alternarEntregues] = usePreferencia('quadro:entregues-abertos', false);
+  const totalDoDia = useMemo(
+    () => doDia.filter((o) => o.status !== 'cancelled').length,
+    [doDia],
+  );
 
   // Fila do modal: os pedidos da MESMA coluna do pedido aberto, na ordem do
   // board — habilita a navegação anterior/próximo dentro do OrderDetailModal.
@@ -733,93 +477,57 @@ export const OrdersPage: React.FC = () => {
     );
   }
 
+  const iconeDaAcao = 'superficie-alta grid h-9 w-9 place-items-center rounded-lg text-fg-muted-token transition-colors hover:border-border-strong-token hover:text-fg-token';
+
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="flex min-h-screen flex-col bg-canvas px-2 py-2 text-fg-token sm:px-3 sm:py-3">
+      {/* Altura da tela, rolagem DENTRO de cada coluna (pedido do dono, 04/12):
+          o quadro não cresce mais até 3 telas de altura. */}
+      <div className="flex h-full min-h-0 flex-col bg-canvas px-3 py-3 text-fg-token sm:px-4">
         <PageShell
           variante="quadro"
           titulo="Pedidos"
           acoes={
             <>
-              {/* O kanban só mostra a operação de agora. Quem chega aqui
-                  procurando um pedido de semana passada precisava saber que a
-                  outra tela existe. */}
-              {storeQuery && (
-                <Button
-                  variant="outline"
-                  className="py-1.5"
-                  onClick={() => navigate(`/stores/${storeQuery}/orders/historico`)}
-                  leftIcon={<ClockIcon className="h-4 w-4" />}
-                >
-                  Histórico
-                </Button>
-              )}
-              {storeQuery && (
-                <a
-                  href={`/stores/${storeQuery}/kds`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Abrir tela de cozinha em nova aba"
-                >
-                  <Button variant="outline" className="py-1.5">
-                    Tela da cozinha
-                  </Button>
-                </a>
-              )}
-              {storeQuery && (
-                <Button
-                  onClick={() => abrirNovoPedido()}
-                  className="py-1.5"
-                  leftIcon={<ShoppingCartIcon className="h-4 w-4" />}
-                  title="Atalho: tecla N"
-                >
-                  Novo pedido (N)
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                onClick={() => loadOrders(true)}
-                className="py-1.5"
-                leftIcon={<ArrowPathIcon className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />}
-              >
-                Atualizar
-              </Button>
-            </>
-          }
-          filtros={
-            // O ESTADO DO QUADRO, na faixa que o chassi reserva para o que é
-            // sobre os dados: a conexão ao vivo, o último sinal, o preparo
-            // médio e o filtro de coluna ativo.
-            <div className="flex flex-wrap items-center gap-2">
+              <SeloDeEstado tone={wsConnected ? 'success' : 'neutral'} ponto>
+                {wsConnected ? <SignalIcon className="h-3 w-3" aria-hidden /> : <SignalSlashIcon className="h-3 w-3" aria-hidden />}
+                {wsConnected ? 'ao vivo' : 'offline'}
+              </SeloDeEstado>
               <SearchInput
-                className="w-full sm:w-64"
-                placeholder="Nº do pedido, nome ou telefone"
+                className="w-64"
+                placeholder="Nº, nome ou telefone"
                 aria-label="Buscar pedido no quadro"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
-              <SeloDeEstado tone={wsConnected ? 'success' : 'neutral'}>
-                {wsConnected ? <SignalIcon className="h-3 w-3" aria-hidden /> : <SignalSlashIcon className="h-3 w-3" aria-hidden />}
-                {wsConnected ? 'Ao vivo' : 'Offline'}
-              </SeloDeEstado>
-              {lastSync && (
-                <span className="text-xs text-fg-muted-token hidden sm:block">
-                  {format(lastSync, 'HH:mm:ss', { locale: ptBR })}
-                </span>
-              )}
-              {avgPrepMinutes !== null && (
-                <span
-                  className="max-md:hidden"
-                  title="Tempo médio entre confirmação e pronto (pedidos carregados)"
-                >
-                  <SeloDeEstado tone="neutral">Preparo típico: {formatElapsed(avgPrepMinutes)}</SeloDeEstado>
-                </span>
-              )}
+              <button type="button" className={iconeDaAcao} title={lastSync ? `Atualizar (último: ${format(lastSync, 'HH:mm:ss', { locale: ptBR })})` : 'Atualizar'} aria-label="Atualizar" onClick={() => loadOrders(true)}>
+                <ArrowPathIcon className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+              </button>
+              <button type="button" className={iconeDaAcao} title="Histórico" aria-label="Histórico" onClick={() => navigate(`/stores/${storeQuery}/orders/historico`)}>
+                <ClockIcon className="h-4 w-4" aria-hidden />
+              </button>
+              <a href={`/stores/${storeQuery}/kds`} target="_blank" rel="noopener noreferrer" className={iconeDaAcao} title="Tela da cozinha (nova aba)" aria-label="Tela da cozinha">
+                <ComputerDesktopIcon className="h-4 w-4" aria-hidden />
+              </a>
+              <Button onClick={() => abrirNovoPedido()} leftIcon={<ShoppingCartIcon className="h-4 w-4" />} title="Atalho: tecla N">
+                Novo pedido
+              </Button>
+            </>
+          }
+          filtros={
+            <div className="superficie flex items-center gap-4 rounded-xl px-3 py-2">
+              <div className="flex shrink-0 flex-col leading-tight">
+                <span className="text-sm font-semibold">Hoje <span className="text-brand tabular-nums">{totalDoDia}</span></span>
+                {avgPrepMinutes !== null && (
+                  <span className="text-xs text-fg-muted-token" title="Tempo médio entre confirmação e pronto">preparo típico {tempoCurto(avgPrepMinutes)}</span>
+                )}
+              </div>
+              <ReguaDoDia linha={linha} onAbrirPedido={openOrder} />
               {focusColumn && (
                 <button
                   type="button"
                   onClick={clearFocus}
-                  className="inline-flex items-center gap-1.5 rounded-pill border border-border-token bg-surface px-2.5 py-0.5 text-xs font-semibold text-fg-token transition-colors hover:bg-surface-2"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-pill border border-border-token bg-surface px-2.5 py-0.5 text-xs font-semibold text-fg-token transition-colors hover:bg-surface-2"
                   title="Limpar filtro"
                   aria-label={`Limpar filtro: ${COLUMNS.find((c) => c.id === focusColumn)?.label}`}
                 >
@@ -845,68 +553,76 @@ export const OrdersPage: React.FC = () => {
           />
         )}
 
-        {/* Kanban columns — <xl: scroll horizontal (kanban-standard); xl+: 5 colunas na grade.
-            Altura das colunas vem do flex-1 do container (não há Navbar nesta rota dedicada). */}
-        <div className="min-h-0 flex-1 gap-2 max-xl:flex max-xl:snap-x max-xl:overflow-x-auto max-xl:pb-1 xl:grid xl:grid-cols-5">
+        {/* Agenda | colunas do dia. Coluna vazia vira faixa de 48px; as com
+            pedido dividem a largura. Abaixo de xl, rolagem horizontal. */}
+        <div className="flex min-h-0 flex-1 gap-2.5 overflow-x-auto pb-1">
+          {!focusColumn && (agendaAberta ? (
+            <ColunaDaAgenda dias={agenda} onAbrirPedido={handleDetail} onRecolher={alternarAgenda} />
+          ) : (
+            <FaixaRecolhida
+              rotulo="Agenda"
+              tracejada
+              quantidade={agenda.reduce((s, d) => s + d.pedidos.length, 0)}
+              icone={<CalendarDaysIcon className="h-4 w-4" aria-hidden />}
+              onAbrir={alternarAgenda}
+            />
+          ))}
           {columnData.map((col) => {
-            // O tom da etapa vem do mapa único de status do pedido — o mesmo
-            // que pinta o status em qualquer outra tela do painel.
             const { tone } = estadoDePedido(col.statuses[0]);
+            const entregues = col.id === ENTREGUES_DE_HOJE;
+            if (entregues && !entreguesAbertos) {
+              return (
+                <FaixaRecolhida key={col.id} id={col.id} rotulo={col.label} quantidade={col.orders.length}
+                  icone={<CheckIcon className="h-4 w-4 text-success-token" aria-hidden />} onAbrir={alternarEntregues} />
+              );
+            }
+            if (col.orders.length === 0 && !entregues && !focusColumn) {
+              return <FaixaRecolhida key={col.id} id={col.id} rotulo={col.label} quantidade={0} />;
+            }
             return (
               <section
                 key={col.id}
                 aria-label={`${col.label}: ${col.orders.length} ${col.orders.length === 1 ? 'pedido' : 'pedidos'}`}
-                className="superficie flex min-h-[220px] flex-col overflow-hidden max-xl:w-[300px] max-xl:min-w-[280px] max-xl:shrink-0 max-xl:snap-start"
+                className={`superficie flex min-w-[280px] flex-col overflow-hidden rounded-xl ${entregues ? 'w-[240px] min-w-[240px] shrink-0' : 'flex-1'}`}
               >
-                {/* Cabeçalho da coluna: a cor fica no selo da etapa, o resto é neutro. */}
-                <header className="border-b border-border-token px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <SeloDeEstado tone={tone} ponto>
-                      {col.label}
-                    </SeloDeEstado>
-                    <span className="min-w-[22px] text-center text-sm font-semibold tabular-nums text-fg-token">
-                      {col.orders.length}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-badge text-fg-muted-token">{col.description}</p>
+                <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5">
+                  <SeloDeEstado tone={tone} ponto>{col.label}</SeloDeEstado>
+                  <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{col.orders.length}</span>
+                  {entregues && (
+                    <button type="button" onClick={alternarEntregues} title="Recolher" aria-label="Recolher entregues"
+                      className="ml-auto grid h-6 w-6 place-items-center rounded-md border border-border-token text-fg-muted-token hover:text-fg-token">
+                      <CheckIcon className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  )}
                 </header>
 
-                {/* Droppable area */}
                 <SortableContext items={col.orders.map(o => o.id)} strategy={verticalListSortingStrategy}>
                   <DroppableColumn id={col.id}>
-                    {col.orders.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-border-token rounded">
-                        <ShoppingCartIcon className="h-6 w-6 text-fg-muted-token opacity-50 mb-1.5" />
-                        <p className="text-xs text-fg-muted-token">Arraste aqui</p>
-                      </div>
-                    ) : (
-                      col.orders.map((order: StoreOrder) => (
-                        <SortableCard
-                          key={order.id}
-                          id={order.id}
-                          order={order}
-                          advancing={advancingId === order.id}
-                          cancelling={cancellingId === order.id}
-                          isUpdating={localStates.get(order.id)?.isPending}
-                          isSuccess={successIds.has(order.id)}
-                          onAdvance={handleAdvance}
-                          onPay={handlePay}
-                          onCancel={handleCancel}
-                          onDetail={handleDetail}
-                        />
-                      ))
-                    )}
+                    {col.orders.map((order: StoreOrder, i: number) => (
+                      <SortableCard
+                        key={order.id}
+                        id={order.id}
+                        order={order}
+                        destaque={i === 0 && !entregues}
+                        advancing={advancingId === order.id}
+                        cancelling={cancellingId === order.id}
+                        isUpdating={localStates.get(order.id)?.isPending}
+                        isSuccess={successIds.has(order.id)}
+                        onAdvance={handleAdvance}
+                        onPay={handlePay}
+                        onCancel={handleCancel}
+                        onDetail={handleDetail}
+                      />
+                    ))}
 
-                    {/* O quadro passou a mostrar só os entregues de HOJE. Sem
-                        dizer para onde foi o resto, some pedido aos olhos do
-                        dono — que é pior do que a pilha que havia antes. */}
-                    {col.id === ENTREGUES_DE_HOJE && (
+                    {/* O quadro mostra só os entregues de HOJE; o resto mora no Histórico. */}
+                    {entregues && (
                       <Link
                         to={`/stores/${storeSlug}/orders/historico`}
-                        className="mt-2 flex items-center justify-center gap-1.5 rounded border border-dashed border-border-token py-2.5 text-xs text-fg-muted-token hover:border-brand hover:text-brand"
+                        className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-token py-2.5 text-xs text-fg-muted-token hover:border-brand hover:text-brand"
                       >
                         <ClockIcon className="h-3.5 w-3.5" />
-                        Ver pedidos de outros dias
+                        Outros dias
                       </Link>
                     )}
                   </DroppableColumn>
