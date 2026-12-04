@@ -90,6 +90,22 @@ describe('LayoutDaComanda', () => {
     expect(screen.getByTestId('previa-barras')).toBeInTheDocument();
   });
 
+  it('fonte própria: a prévia é a imagem do papel que o servidor desenhou', async () => {
+    previa.mockResolvedValue({ data: { ...PREVIA, imagem: 'data:image/png;base64,AAAA' } });
+    abrir();
+    const img = await screen.findByTestId('previa-imagem', {}, { timeout: 2000 });
+    expect(img).toHaveAttribute('src', 'data:image/png;base64,AAAA');
+    expect(screen.queryByTestId('previa-papel')).not.toBeInTheDocument();
+  });
+
+  it('trocar a fonte vai para a prévia', async () => {
+    abrir();
+    await userEvent.selectOptions(await screen.findByLabelText('Fonte'), 'impressora');
+    await waitFor(() => {
+      expect(previa.mock.calls[previa.mock.calls.length - 1][1]).toEqual(expect.objectContaining({ fonte: 'impressora' }));
+    }, { timeout: 2000 });
+  });
+
   it('Salvar faz PUT com o layout em edição', async () => {
     abrir();
     await userEvent.click(await screen.findByRole('switch', { name: 'Itens grandes' }));

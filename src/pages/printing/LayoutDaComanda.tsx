@@ -42,6 +42,10 @@ const MODELOS = [
   { valor: 'limpo', rotulo: 'Limpo' },
   { valor: 'classico', rotulo: 'Clássico' },
 ];
+const FONTES = [
+  { valor: 'propria', rotulo: 'Própria' },
+  { valor: 'impressora', rotulo: 'Da impressora' },
+];
 const PAPEIS = [
   { valor: '48', rotulo: '80 mm' },
   { valor: '32', rotulo: '58 mm' },
@@ -104,6 +108,8 @@ const LayoutDaComandaPage: React.FC = () => {
   const [falhou, setFalhou] = useState(false);
   const [linhas, setLinhas] = useState<LinhaDaComanda[]>([]);
   const [colunas, setColunas] = useState(48);
+  // Fonte própria: o papel sai como imagem e a prévia mostra a mesma imagem.
+  const [imagem, setImagem] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [imprimindo, setImprimindo] = useState(false);
   const seq = useRef(0);
@@ -130,6 +136,7 @@ const LayoutDaComandaPage: React.FC = () => {
         const { data } = await previaDaComanda(slug, layout);
         if (minha !== seq.current) return;
         setLinhas(data.linhas ?? []);
+        setImagem(data.imagem ?? null);
         setColunas(data.colunas || layout.colunas);
       } catch {
         /* a prévia some sozinha; o Salvar continua valendo */
@@ -239,8 +246,9 @@ const LayoutDaComandaPage: React.FC = () => {
           </Secao>
 
           <Secao titulo="Papel">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Select rotulo="Modelo" opcoes={MODELOS} valor={layout.modelo ?? 'limpo'} onMudar={(v) => mudar({ modelo: v as Layout['modelo'] })} />
+              <Select rotulo="Fonte" opcoes={FONTES} valor={layout.fonte ?? 'propria'} onMudar={(v) => mudar({ fonte: v as Layout['fonte'] })} />
               <Select rotulo="Separador" opcoes={SEPARADORES} valor={layout.separador} onMudar={(v) => mudar({ separador: v as Layout['separador'] })} />
               <Select rotulo="Papel" opcoes={PAPEIS} valor={String(layout.colunas)} onMudar={(v) => mudar({ colunas: Number(v) as Layout['colunas'] })} />
               <Select rotulo="Vias" opcoes={VIAS} valor={String(layout.vias)} onMudar={(v) => mudar({ vias: Number(v) as Layout['vias'] })} />
@@ -267,15 +275,25 @@ const LayoutDaComandaPage: React.FC = () => {
 
         <div className="lg:sticky lg:top-4 lg:self-start">
           <div className="overflow-x-auto bg-surface-sunken rounded-lg border border-border-token p-4">
-            <div
-              data-testid="previa-papel"
-              className="mx-auto bg-white p-3 font-mono text-xs text-black shadow"
-              style={{ width: `${colunas}ch`, boxSizing: 'content-box' }}
-            >
-              {linhas.map((l, i) => (
-                <Linha key={i} linha={l} />
-              ))}
-            </div>
+            {imagem ? (
+              <img
+                data-testid="previa-imagem"
+                src={imagem}
+                alt="Prévia da comanda"
+                className="mx-auto block w-full bg-white p-3 shadow"
+                style={{ maxWidth: colunas === 32 ? '18rem' : '24rem', imageRendering: 'pixelated' }}
+              />
+            ) : (
+              <div
+                data-testid="previa-papel"
+                className="mx-auto bg-white p-3 font-mono text-xs text-black shadow"
+                style={{ width: `${colunas}ch`, boxSizing: 'content-box' }}
+              >
+                {linhas.map((l, i) => (
+                  <Linha key={i} linha={l} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

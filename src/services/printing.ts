@@ -278,6 +278,8 @@ export interface LayoutDaComanda {
   mensagem: string;
   /** 'limpo' (padrão desde 03/12, estilo 99Food) ou 'classico'. */
   modelo?: 'limpo' | 'classico';
+  /** propria = o papel sai como imagem com a fonte do Cardapidex; impressora = letra embutida. */
+  fonte?: 'propria' | 'impressora';
 }
 
 export interface LinhaDaComanda {
@@ -290,7 +292,7 @@ export interface LinhaDaComanda {
   tipo?: 'texto' | 'separador' | 'codigo_barras' | 'corte' | 'espaco';
 }
 
-export interface PreviaDaComanda { linhas: LinhaDaComanda[]; colunas: number; pedido?: string }
+export interface PreviaDaComanda { linhas: LinhaDaComanda[]; colunas: number; pedido?: string; imagem?: string }
 
 export const getLayoutDaComanda = (storeSlug: string) =>
   api.get<LayoutDaComanda>(`/stores/${storeSlug}/comanda/layout/`);
