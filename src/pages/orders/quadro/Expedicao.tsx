@@ -62,17 +62,18 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   const troco = num(o.change_due);
   return (
     <li onClick={() => onDetail(o)}
-      className="superficie-alta flex cursor-pointer flex-col gap-2 rounded-xl border border-border-token p-3 hover:border-border-strong-token">
+      className="superficie-alta flex cursor-pointer flex-col gap-1.5 rounded-xl border border-border-token px-3 py-2.5 hover:border-border-strong-token">
       <span className="flex items-center gap-2 text-xs">
         <span className="font-mono font-semibold tabular-nums text-fg-token">#{numeroCurto(o.order_number)}</span>
         <span className="tabular-nums text-fg-muted-token">{janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))}</span>
-        <span className={`ml-auto shrink-0 font-semibold ${cobrar ? 'text-warning-token' : 'text-success-token'}`}>
-          {cobrar ? 'Cobrar' : 'Pago'}
-        </span>
+        <span className="ml-auto shrink-0 text-sm font-bold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
       </span>
       <span className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
-        <span className="shrink-0 text-sm font-bold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
+        <span className={`shrink-0 text-xs font-semibold ${cobrar ? 'text-warning-token' : 'text-success-token'}`}
+          title={cobrar ? `${pag.rotulo}${troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}` : undefined}>
+          {cobrar ? (troco > 0 ? `Cobrar · troco ${formatCurrency(troco)}` : 'Cobrar') : 'Pago'}
+        </span>
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted-token">
         {o.delivery_method === 'delivery'
@@ -80,14 +81,9 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
           : <BuildingStorefrontIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
         <span className="truncate" title={d.sub ? `${d.titulo} · ${d.sub}` : d.titulo}>{d.titulo}{d.sub ? ` · ${d.sub}` : ''}</span>
       </span>
-      {cobrar && (
-        <span className="truncate text-xs font-semibold text-warning-token">
-          {pag.rotulo}{troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}
-        </span>
-      )}
-      <span className="flex items-center gap-1 pt-0.5" onClick={(e) => e.stopPropagation()}>
+      <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
         {acao && (
-          <Button size="xs" variant={cheio ? 'primary' : 'outline'} disabled={advancingId === o.id} onClick={() => onAdvance(o)} className="min-w-0 flex-1 gap-1.5 py-2 text-sm font-semibold">
+          <Button size="xs" variant={cheio ? 'primary' : 'outline'} disabled={advancingId === o.id} onClick={() => onAdvance(o)} className="min-w-0 flex-1 gap-1.5 py-1.5 text-sm font-semibold">
             {advancingId === o.id ? <ArrowPathIcon className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden /> : <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
             <span className="truncate">{acao.label}</span>
           </Button>
@@ -107,7 +103,7 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   );
 };
 
-const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: string[] }; className?: string }> = ({ grupo, className = '', ...props }) => {
+const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: string[] }; className?: string; colunas?: string }> = ({ grupo, className = '', colunas = 'sm:grid-cols-3', ...props }) => {
   const lista = ordenarPorHorario(props.pedidos.filter((o) => grupo.status.includes(o.status)));
   return (
     <section aria-label={`${grupo.rotulo}: ${lista.length}`} className={`superficie flex min-h-0 flex-col overflow-hidden rounded-xl ${className}`}>
@@ -118,7 +114,7 @@ const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: str
       {lista.length === 0 ? (
         <p className="grid flex-1 place-items-center px-4 py-4 text-sm text-fg-muted-token">Nenhum pedido</p>
       ) : (
-        <ul className="grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start gap-3 overflow-y-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
+        <ul className={`grid min-h-0 flex-1 auto-rows-max grid-cols-1 ${colunas} content-start gap-3 overflow-y-auto px-3 pb-3 pt-1 [scrollbar-width:thin]`}>
           {lista.map((o, i) => <Linha key={o.id} o={o} cheio={i === 0} {...props} />)}
         </ul>
       )}
@@ -130,7 +126,7 @@ export const Expedicao: React.FC<Props> = (props) => (
   <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[minmax(420px,1fr)_minmax(0,1.25fr)]">
     <Bloco grupo={RECEBIDOS} className="xl:h-full" {...props} />
     <div className="flex min-h-0 flex-col gap-4">
-      {DIREITA.map((g) => <Bloco key={g.id} grupo={g} className="flex-1" {...props} />)}
+      {DIREITA.map((g) => <Bloco key={g.id} grupo={g} className="flex-1 xl:min-h-[184px]" {...props} />)}
     </div>
   </div>
 );
