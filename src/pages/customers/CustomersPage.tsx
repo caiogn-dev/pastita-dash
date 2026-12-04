@@ -28,7 +28,7 @@ import {
 } from '../../components/ui';
 import { insightsDeClientes } from './insightsDeClientes';
 import { abasDeSegmento, regraDoSegmento, segmentoDaUrl, type Segmento } from './abasDeSegmento';
-import { rotuloDeDias, rotuloDePerfil, type TomDeCrm } from './rotulosDeCrm';
+import { ritmoDoCliente, rotuloDeDias, rotuloDePerfil, type TomDeCrm } from './rotulosDeCrm';
 import { getErrorMessage } from '../../services';
 import { StoreCustomer, StoreCustomerAddress, createCustomer, deleteCustomer, exportarClientes, getCustomer, updateCustomer } from '../../services/storesApi';
 import { downloadBlob } from '../../services/reports';
@@ -1394,61 +1394,65 @@ export const CustomersPage: React.FC = () => {
             render: (c) => (
               <div className="flex items-center gap-3">
                 <div
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ backgroundColor: getAvatarColor(c.user_name || c.user_email || '') }}
                 >
                   {getInitials(c.user_name, c.whatsapp || c.phone)}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-fg-token">{c.user_name || '—'}</p>
-                  <p className="truncate text-xs text-fg-muted-token">
-                    {publicEmail(c.user_email) || ''}
+                  <p className="flex items-center gap-2 truncate font-semibold text-fg-token">
+                    <span className="truncate">{c.user_name || '—'}</span>
+                    {!c.is_active && (
+                      <SeloDeEstado tone={estadoDeCliente(c.is_active).tone}>{estadoDeCliente(c.is_active).rotulo}</SeloDeEstado>
+                    )}
+                  </p>
+                  <p className="flex items-center gap-1.5 truncate text-xs text-fg-muted-token tabular-nums">
+                    {(c.whatsapp || c.phone) && <PhoneIcon className="h-3 w-3 shrink-0" aria-hidden />}
+                    {c.whatsapp || c.phone ? formatPhone(c.whatsapp || c.phone) : (c.email || publicEmail(c.user_email) || '')}
+                    {c.tipo_pessoa === 'pj' && c.documento && (
+                      <span className="flex items-center gap-1"><BuildingOffice2Icon className="h-3 w-3 shrink-0" aria-hidden />{formatarDocumento(c.documento)}</span>
+                    )}
                   </p>
                 </div>
               </div>
             ),
           },
           {
-            chave: 'contato',
-            cabecalho: 'Contato',
-            classe: 'max-md:hidden',
-            render: (c) => (
-              <div className="flex flex-col gap-1">
-                {(c.phone || c.whatsapp) && (
-                  <div className="flex items-center gap-1.5 text-xs text-fg-muted-token">
-                    <PhoneIcon className="h-3 w-3 shrink-0" />
-                    {formatPhone(c.whatsapp || c.phone)}
-                  </div>
-                )}
-                {(c.email || publicEmail(c.user_email)) && (
-                  <div className="flex items-center gap-1.5 text-xs text-fg-muted-token">
-                    <EnvelopeIcon className="h-3 w-3 shrink-0" />
-                    {c.email || publicEmail(c.user_email)}
-                  </div>
-                )}
-                {c.tipo_pessoa === 'pj' && c.documento && (
-                  <div className="flex items-center gap-1.5 text-xs text-fg-muted-token tabular-nums">
-                    <BuildingOffice2Icon className="h-3 w-3 shrink-0" />
-                    {formatarDocumento(c.documento)}
-                  </div>
-                )}
-              </div>
-            ),
+            // Ritmo: a distância do último pedido, em barra. Quem está no
+            // vermelho é quem recebe mensagem hoje — a barra acha em um olhar.
+            chave: 'sem_comprar',
+            cabecalho: 'Ritmo',
+            classe: 'max-md:hidden w-[220px]',
+            render: (c) => {
+              const ritmo = ritmoDoCliente(c.dias_sem_comprar, c.intervalo_de_costume);
+              if (!ritmo) return <span className="text-xs text-fg-muted-token">Nunca comprou</span>;
+              const cor = ritmo.tom === 'perigo' ? 'bg-danger-token' : ritmo.tom === 'atencao' ? 'bg-warning-token' : 'bg-success-token';
+              const texto = ritmo.tom === 'perigo' ? 'text-danger-token' : ritmo.tom === 'atencao' ? 'text-warning-token' : 'text-success-token';
+              return (
+                <div className="flex flex-col gap-1" title={`Último pedido: ${formatDate(c.last_order_at)}`}>
+                  <span className="flex items-baseline gap-2 text-xs">
+                    <span className={`font-semibold ${texto}`}>{ritmo.rotulo}</span>
+                    <span className="text-fg-muted-token tabular-nums">
+                      {c.dias_sem_comprar}d{c.intervalo_de_costume ? ` · pede a cada ${c.intervalo_de_costume}d` : ''}
+                    </span>
+                  </span>
+                  {/* O traço no meio é o dia em que ele costuma pedir. */}
+                  <span className="relative h-1.5 w-full overflow-hidden rounded-pill bg-surface-2" aria-hidden>
+                    <span className={`block h-full rounded-pill ${cor}`} style={{ width: `${ritmo.pct}%` }} />
+                    {c.intervalo_de_costume ? <span className="absolute inset-y-0 left-1/2 w-px bg-fg-muted-token" /> : null}
+                  </span>
+                </div>
+              );
+            },
           },
           {
             chave: 'pedidos',
             cabecalho: 'Pedidos',
-            alinhamento: 'centro',
+            alinhamento: 'direita',
             classe: 'max-lg:hidden',
-            render: (c) => (
-              <Badge tone="neutral" className="gap-1.5">
-                <ShoppingBagIcon className="h-3 w-3" />
-                {/* Campos derivados dos pedidos: os contadores gravados por
-                    signal divergiram em 12 dos 78 clientes da Cê Saladas.
-                    `??` e não `||` — zero real é resposta válida. */}
-                {c.pedidos_reais ?? c.total_orders ?? 0}
-              </Badge>
-            ),
+            // Campos derivados dos pedidos: os contadores gravados por signal
+            // divergiram em 12 dos 78 clientes da Cê Saladas. `??` e não `||`.
+            render: (c) => <span className="tabular-nums text-fg-token">{c.pedidos_reais ?? c.total_orders ?? 0}</span>,
           },
           {
             chave: 'gasto',
@@ -1457,34 +1461,10 @@ export const CustomersPage: React.FC = () => {
             classe: 'max-lg:hidden',
             render: (c) => {
               const gasto = c.gasto_real ?? Number(c.total_spent ?? 0);
-              // O destaque acima de R$ 500 escapava do `formatCurrency` e caía
-              // num `toFixed(2)` cru: "R$ 1152.33". Quem cruza o corte é o
-              // cliente mais valioso — é a última linha que pode sair torta.
-              //
-              // Destaque em ouro, não em verde: verde é estado ("pago",
-              // "ativo"), e gasto alto não é estado — é o cliente que vale mais.
+              // Ouro, não verde: gasto alto não é estado, é o cliente que vale mais.
               return (
                 <span className={`font-bold tabular-nums ${Number(gasto) > 500 ? 'text-brand-ink' : 'text-fg-token'}`}>
                   {formatCurrency(gasto)}
-                </span>
-              );
-            },
-          },
-          {
-            // "Último pedido" virou "Sem comprar": a data crua obriga cada
-            // linha a uma subtração mental, e é a distância — não a data —
-            // que decide quem recebe mensagem hoje.
-            chave: 'sem_comprar',
-            cabecalho: 'Sem comprar',
-            classe: 'max-xl:hidden',
-            render: (c) => {
-              const dias = rotuloDeDias(c.dias_sem_comprar);
-              return (
-                <span
-                  className={`text-xs font-semibold ${TOM_CRM[dias.tom]}`}
-                  title={formatDate(c.last_order_at)}
-                >
-                  {dias.texto}
                 </span>
               );
             },
@@ -1496,8 +1476,6 @@ export const CustomersPage: React.FC = () => {
             classe: 'max-lg:hidden',
             render: (c) => {
               const perfil = rotuloDePerfil(c.perfil);
-              // A régua no `title`: "VIP" sem critério é magia, e quem atende
-              // precisa saber explicar por que aquele cliente é VIP.
               return (
                 <Badge tone={c.perfil === 'vip' ? 'success' : 'neutral'} title={perfil.definicao}>
                   {perfil.texto}
@@ -1506,46 +1484,32 @@ export const CustomersPage: React.FC = () => {
             },
           },
           {
-            chave: 'status',
-            cabecalho: 'Status',
-            alinhamento: 'centro',
-            render: (c) => {
-              const estado = estadoDeCliente(c.is_active);
-              return <SeloDeEstado tone={estado.tone} ponto>{estado.rotulo}</SeloDeEstado>;
-            },
-          },
-          {
             chave: 'acoes',
-            cabecalho: 'Ações',
+            cabecalho: '',
             alinhamento: 'direita',
-            render: (c) => (
-              // As três coisas que se faz com um cliente sem abrir o detalhe.
-              // Falar no WhatsApp era o caso mais frequente e exigia abrir a
-              // gaveta, copiar o número e ir para o inbox — três telas para
-              // uma mensagem.
-              <RowActions
-                rotulo={`Ações de ${c.user_name || 'cliente'}`}
-                acoes={[
-                  { rotulo: 'Ver detalhes', onClick: () => abrirFicha(c) },
-                  {
-                    rotulo: 'Editar',
-                    onClick: () => {
-                      setEditingCustomer(c);
-                      setFormOpen(true);
-                    },
-                  },
-                  {
-                    rotulo: 'Falar no WhatsApp',
-                    desabilitada: !(c.whatsapp || c.phone),
-                    onClick: () =>
-                      navigate(
-                        `/inbox/whatsapp?search=${(c.whatsapp || c.phone || '').replace(/\D/g, '')}`,
-                      ),
-                  },
-                  { rotulo: 'Excluir', onClick: () => excluirCliente(c) },
-                ]}
-              />
-            ),
+            render: (c) => {
+              const tel = (c.whatsapp || c.phone || '').replace(/\D/g, '');
+              return (
+                // Uma ação na linha: chamar. O resto fica no ⋯.
+                <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                  {tel && (
+                    <Button size="xs" variant="outline" leftIcon={<ChatBubbleLeftRightIcon className="h-3.5 w-3.5" />}
+                      onClick={() => navigate(`/inbox/whatsapp?search=${tel}`)}>
+                      Chamar
+                    </Button>
+                  )}
+                  <RowActions
+                    rotulo={`Ações de ${c.user_name || 'cliente'}`}
+                    acoes={[
+                      { rotulo: 'Ver detalhes', onClick: () => abrirFicha(c) },
+                      { rotulo: 'Editar', onClick: () => { setEditingCustomer(c); setFormOpen(true); } },
+                      { rotulo: 'Falar no WhatsApp', desabilitada: !tel, onClick: () => navigate(`/inbox/whatsapp?search=${tel}`) },
+                      { rotulo: 'Excluir', onClick: () => excluirCliente(c) },
+                    ]}
+                  />
+                </div>
+              );
+            },
           },
         ]}
       />

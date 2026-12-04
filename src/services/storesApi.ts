@@ -534,6 +534,8 @@ export interface StoreCustomer {
   pedidos_reais?: number;
   /** `null` = nunca comprou. NÃO é zero — zero lê como "comprou hoje". */
   dias_sem_comprar?: number | null;
+  /** De quantos em quantos dias costuma pedir; `null` com menos de 2 pedidos. */
+  intervalo_de_costume?: number | null;
   perfil?: 'novo' | 'ocasional' | 'vip';
   tags: string[];
   notes: string;

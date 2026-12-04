@@ -50,3 +50,17 @@ describe('rotuloDePerfil', () => {
     expect(rotuloDePerfil('outro-qualquer' as never).texto).toBe('—');
   });
 });
+
+describe('ritmoDoCliente', () => {
+  const { ritmoDoCliente } = jest.requireActual('../rotulosDeCrm') as typeof import('../rotulosDeCrm');
+  it('mede pelo costume do próprio cliente', () => {
+    expect(ritmoDoCliente(5, 7)?.rotulo).toBe('No ritmo');
+    expect(ritmoDoCliente(9, 7)?.rotulo).toBe('Hora de pedir');
+    expect(ritmoDoCliente(20, 7)?.rotulo).toBe('Parando');
+    expect(ritmoDoCliente(20, 30)?.rotulo).toBe('No ritmo');
+    expect(ritmoDoCliente(60, 7)?.rotulo).toBe('Sumiu');
+  });
+  it('nunca comprou não tem ritmo', () => {
+    expect(ritmoDoCliente(null, null)).toBeNull();
+  });
+});
