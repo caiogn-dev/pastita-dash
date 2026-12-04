@@ -49,7 +49,11 @@ type Props = {
   onDetail: (o: StoreOrder) => void;
 };
 
-/** Uma linha: hora e número | quem e para onde | o que cobrar | o próximo passo. */
+/**
+ * Um cartão por pedido, com borda e largura de cartão (não a faixa inteira):
+ * o desenho da Expedição do iFood. De cima para baixo: número e hora | quem e
+ * quanto | para onde | o que cobrar | o próximo passo.
+ */
 const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, advancingId, onAdvance, onPay, onCancel, onDetail }) => {
   const d = destino(o);
   const acao = proximaAcao(o);
@@ -58,41 +62,46 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   const troco = num(o.change_due);
   return (
     <li onClick={() => onDetail(o)}
-      className="grid cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-surface-2">
-      <span className="flex flex-col leading-tight">
-        <span className="text-sm font-bold tabular-nums text-fg-token">{(janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))).split('–')[0]}</span>
-        <span className="font-mono text-xs tabular-nums text-fg-muted-token">#{numeroCurto(o.order_number)}</span>
-      </span>
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="flex items-baseline gap-2">
-          <span className="truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
-          <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
-        </span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-fg-muted-token">
-          {o.delivery_method === 'delivery'
-            ? <MapPinIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            : <BuildingStorefrontIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
-          <span className="truncate">{d.titulo}{d.sub ? ` · ${d.sub}` : ''}</span>
-          <span className={`ml-auto shrink-0 font-semibold ${cobrar ? 'text-warning-token' : 'text-success-token'}`}>
-            {cobrar ? `Cobrar · ${pag.rotulo}${troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}` : 'Pago'}
-          </span>
+      className="superficie-alta flex cursor-pointer flex-col gap-2 rounded-xl border border-border-token p-3 hover:border-border-strong-token">
+      <span className="flex items-center gap-2 text-xs">
+        <span className="font-mono font-semibold tabular-nums text-fg-token">#{numeroCurto(o.order_number)}</span>
+        <span className="tabular-nums text-fg-muted-token">{janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))}</span>
+        <span className={`ml-auto shrink-0 font-semibold ${cobrar ? 'text-warning-token' : 'text-success-token'}`}>
+          {cobrar ? 'Cobrar' : 'Pago'}
         </span>
       </span>
-      <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+      <span className="flex items-baseline gap-2">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
+        <span className="shrink-0 text-sm font-bold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
+      </span>
+      <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted-token">
+        {o.delivery_method === 'delivery'
+          ? <MapPinIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          : <BuildingStorefrontIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+        <span className="truncate" title={d.sub ? `${d.titulo} · ${d.sub}` : d.titulo}>{d.titulo}{d.sub ? ` · ${d.sub}` : ''}</span>
+      </span>
+      {cobrar && (
+        <span className="truncate text-xs font-semibold text-warning-token">
+          {pag.rotulo}{troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}
+        </span>
+      )}
+      <span className="flex items-center gap-1 pt-0.5" onClick={(e) => e.stopPropagation()}>
         {acao && (
-          <Button size="sm" variant={cheio ? 'primary' : 'outline'} disabled={advancingId === o.id} onClick={() => onAdvance(o)} className="gap-1.5">
-            {advancingId === o.id ? <ArrowPathIcon className="h-4 w-4 animate-spin" aria-hidden /> : <CheckIcon className="h-4 w-4" aria-hidden />}
-            {acao.label}
+          <Button size="xs" variant={cheio ? 'primary' : 'outline'} disabled={advancingId === o.id} onClick={() => onAdvance(o)} className="min-w-0 flex-1 gap-1.5 py-2 text-sm font-semibold">
+            {advancingId === o.id ? <ArrowPathIcon className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden /> : <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+            <span className="truncate">{acao.label}</span>
           </Button>
         )}
-        <RowActions
-          rotulo={`Ações do pedido ${numeroCurto(o.order_number)}`}
-          acoes={[
-            { rotulo: 'Abrir pedido', onClick: () => onDetail(o) },
-            ...(cobrar ? [{ rotulo: 'Lançar pagamento', onClick: () => onPay(o) }] : []),
-            { rotulo: 'Cancelar pedido', onClick: () => onCancel(o), destrutiva: true },
-          ]}
-        />
+        <span className={acao ? '' : 'ml-auto'}>
+          <RowActions
+            rotulo={`Ações do pedido ${numeroCurto(o.order_number)}`}
+            acoes={[
+              { rotulo: 'Abrir pedido', onClick: () => onDetail(o) },
+              ...(cobrar ? [{ rotulo: 'Lançar pagamento', onClick: () => onPay(o) }] : []),
+              { rotulo: 'Cancelar pedido', onClick: () => onCancel(o), destrutiva: true },
+            ]}
+          />
+        </span>
       </span>
     </li>
   );
@@ -102,14 +111,14 @@ const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: str
   const lista = ordenarPorHorario(props.pedidos.filter((o) => grupo.status.includes(o.status)));
   return (
     <section aria-label={`${grupo.rotulo}: ${lista.length}`} className={`superficie flex min-h-0 flex-col overflow-hidden rounded-xl ${className}`}>
-      <header className="flex items-center gap-2 px-4 pb-1 pt-3.5">
+      <header className="flex items-center gap-2 px-4 pb-2 pt-3.5">
         <h2 className="text-sm font-semibold text-fg-token">{grupo.rotulo}</h2>
         <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{lista.length}</span>
       </header>
       {lista.length === 0 ? (
         <p className="grid flex-1 place-items-center px-4 py-4 text-sm text-fg-muted-token">Nenhum pedido</p>
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5 pb-2 [scrollbar-width:thin]">
+        <ul className="grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start gap-3 overflow-y-auto px-3 pb-3 pt-1 [scrollbar-width:thin]">
           {lista.map((o, i) => <Linha key={o.id} o={o} cheio={i === 0} {...props} />)}
         </ul>
       )}
