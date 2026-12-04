@@ -8,7 +8,6 @@ import {
   BoltIcon,
   BellAlertIcon,
   ExclamationTriangleIcon,
-  PlusIcon,
   ShoppingBagIcon,
   BanknotesIcon,
   ChatBubbleLeftRightIcon,
@@ -429,12 +428,14 @@ export const DashboardPage: React.FC = () => {
           Para você agora (o que pede um clique) · Próximos 7 dias (o que já
           está vendido) · Onde estão os pedidos. Mesma altura, sem a tabela de
           10 linhas que repetia o quadro. */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Secao
           titulo="Para você agora"
+          contador={ordersLoading ? undefined : paraVoce.length}
+          className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2"
           acoes={
-            <Button size="sm" leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => navigate(`/stores/${storeRoute}/orders?novo=1`)}>
-              Novo pedido
+            <Button size="sm" variant="ghost" rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />} onClick={() => navigate(`/stores/${storeRoute}/orders`)}>
+              Quadro
             </Button>
           }
         >
@@ -446,11 +447,11 @@ export const DashboardPage: React.FC = () => {
               {recentOrders.length === 0 ? 'Nenhum pedido ainda' : 'Nada esperando você'}
             </div>
           ) : (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col">
               {paraVoce.map(({ o, acao }) => (
-                <li key={o.id} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
+                <li key={o.id} className="flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2">
                   <Button variant="ghost" onClick={() => openOrder(o.id)} className="h-auto min-w-0 flex-1 flex-col items-start gap-0 px-0 py-0 text-left font-normal hover:bg-transparent">
-                    <span className="truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
+                    <span className="w-full truncate text-sm font-medium text-fg-token">{o.customer_name || 'Cliente'}</span>
                     <span className="text-xs text-fg-muted-token tabular-nums">
                       {new Date(o.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {formatCurrency(o.total)}
                     </span>
@@ -462,21 +463,13 @@ export const DashboardPage: React.FC = () => {
               ))}
             </ul>
           )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="mt-2 w-full"
-            rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-            onClick={() => navigate(`/stores/${storeRoute}/orders`)}
-          >
-            Abrir o quadro
-          </Button>
         </Secao>
 
-        {storeId && <ProximosDias storeId={storeId} onAbrir={openOrder} />}
+        {storeId && <ProximosDias storeId={storeId} onAbrir={openOrder} className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2" />}
 
         <Secao
           titulo="Onde estão seus pedidos"
+          className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2"
                     acoes={
             <Button
               size="sm"
@@ -535,7 +528,9 @@ export const DashboardPage: React.FC = () => {
 
       {/* ── Resumo IA (ontem) ── */}
       {/* ── Vigias: o que foi avisado no WhatsApp do dono ── */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      {/* Um embaixo do outro, largura cheia: lado a lado, um cartão vazio ficava
+          menor que o vizinho (dono, 04/12). */}
+      <div className="flex flex-col gap-5">
       <VigiasDoDiaCard store={storeSlug || storeId} />
 
       <AiDailySummaryCard store={storeSlug || storeId} />

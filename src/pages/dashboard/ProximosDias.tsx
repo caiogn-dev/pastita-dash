@@ -41,19 +41,19 @@ export const ProximosDias: React.FC<{ storeId: string; onAbrir: (id: string) => 
           Nenhuma encomenda marcada
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
           {dias.map((d) => (
             <div key={d.dia} className="flex flex-col gap-1">
-              <div className="flex text-xs font-bold text-fg-muted-token">
+              <div className="flex px-2 pt-2 text-xs font-semibold text-fg-muted-token">
                 <span>{rotuloDoDiaDaAgenda(d.dia)}</span>
                 <span className="ml-auto tabular-nums">{formatCurrency(d.soma)}</span>
               </div>
               {d.pedidos.map((o) => (
                 <button key={o.id} type="button" onClick={() => onAbrir(o.id)}
-                  className="flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-surface-2">
-                  <span className="w-[92px] shrink-0 font-semibold tabular-nums text-brand">{janelaDoPedido(o) || 'dia todo'}</span>
-                  <span className="min-w-0 flex-1 truncate text-fg-token">{o.customer_name || 'Cliente'}</span>
-                  <span className="shrink-0 font-semibold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
+                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-surface-2">
+                  <span className="w-[84px] shrink-0 text-xs font-semibold tabular-nums text-brand">{janelaDoPedido(o) || 'dia todo'}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-fg-token">{o.customer_name || 'Cliente'}</span>
+                  <span className="shrink-0 tabular-nums text-fg-muted-token">{formatCurrency(o.total)}</span>
                 </button>
               ))}
             </div>
