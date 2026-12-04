@@ -132,7 +132,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
     : isUpdating ? 'border-brand'
       : urgencia === 'critical' ? 'border-danger-token'
         : urgencia === 'warning' && destaque ? 'border-warning-token'
-          : 'border-border-token';
+          : 'border-border-strong-token';
 
   return (
     <article
@@ -140,7 +140,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
       aria-label={`Pedido ${numeroCurto(order.order_number)}, ${order.customer_name || 'Cliente'}`}
       style={doApp ? { borderLeftColor: COR_DO_APP[doApp.app], borderLeftWidth: 4 } : undefined}
       className={[
-        'superficie-alta flex cursor-pointer flex-col gap-2.5 rounded-xl border p-4 text-fg-token transition-colors hover:border-border-strong-token',
+        'cartao-do-quadro flex cursor-pointer flex-col gap-2.5 p-4 text-fg-token',
         borda,
         isDragging ? 'shadow-flutuante ring-2 ring-brand' : '',
         isUpdating ? 'opacity-70' : '',

@@ -62,7 +62,7 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   const troco = num(o.change_due);
   return (
     <li onClick={() => onDetail(o)}
-      className="superficie-alta flex cursor-pointer flex-col gap-1.5 rounded-xl border border-border-token px-3 py-2.5 hover:border-border-strong-token">
+      className="cartao-do-quadro flex cursor-pointer flex-col gap-1.5 px-3 py-2.5">
       <span className="flex items-center gap-2 text-xs">
         <span className="font-mono font-semibold tabular-nums text-fg-token">#{numeroCurto(o.order_number)}</span>
         <span className="tabular-nums text-fg-muted-token">{janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))}</span>
@@ -106,7 +106,7 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
 const Bloco: React.FC<Props & { grupo: { id: string; rotulo: string; status: string[] }; className?: string; colunas?: string }> = ({ grupo, className = '', colunas = 'sm:grid-cols-3', ...props }) => {
   const lista = ordenarPorHorario(props.pedidos.filter((o) => grupo.status.includes(o.status)));
   return (
-    <section aria-label={`${grupo.rotulo}: ${lista.length}`} className={`superficie flex min-h-0 flex-col overflow-hidden rounded-xl ${className}`}>
+    <section aria-label={`${grupo.rotulo}: ${lista.length}`} className={`coluna-do-quadro flex min-h-0 flex-col overflow-hidden ${className}`}>
       <header className="flex items-center gap-2 px-4 pb-2 pt-3.5">
         <h2 className="text-sm font-semibold text-fg-token">{grupo.rotulo}</h2>
         <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{lista.length}</span>

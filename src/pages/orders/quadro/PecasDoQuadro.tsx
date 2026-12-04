@@ -77,7 +77,7 @@ export const ColunaDaAgenda: React.FC<{
   const total = dias.reduce((s, d) => s + d.soma, 0);
   const quantidade = dias.reduce((s, d) => s + d.pedidos.length, 0);
   return (
-    <section aria-label={`Agenda: ${quantidade} pedidos`} className="superficie flex w-[300px] shrink-0 flex-col overflow-hidden rounded-xl border-dashed">
+    <section aria-label={`Agenda: ${quantidade} pedidos`} className="coluna-do-quadro flex w-[300px] shrink-0 flex-col overflow-hidden border-dashed">
       <header className="flex items-center gap-2 px-4 pb-2 pt-4 text-sm font-semibold">
         <CalendarDaysIcon className="h-4 w-4 text-fg-muted-token" aria-hidden />
         Agenda
@@ -104,7 +104,7 @@ export const ColunaDaAgenda: React.FC<{
               const retirada = o.delivery_method === 'pickup' || o.delivery_method === 'digital';
               return (
                 <button key={o.id} type="button" onClick={() => onAbrirPedido(o)}
-                  className="superficie-alta grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-xl border border-border-token px-3 py-2.5 text-left hover:border-border-strong-token">
+                  className="cartao-do-quadro grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 px-3 py-2.5 text-left">
                   <span className="truncate text-sm font-semibold">{o.customer_name || 'Cliente'}</span>
                   <span className="text-sm font-semibold tabular-nums">{formatCurrency(o.total)}</span>
                   <span className="truncate text-xs text-fg-muted-token">

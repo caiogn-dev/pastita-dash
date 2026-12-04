@@ -599,7 +599,7 @@ export const OrdersPage: React.FC = () => {
               <section
                 key={col.id}
                 aria-label={`${col.label}: ${col.orders.length} ${col.orders.length === 1 ? 'pedido' : 'pedidos'}`}
-                className={`superficie flex flex-col overflow-hidden rounded-xl ${entregues ? 'w-[280px] shrink-0' : 'min-w-[300px] flex-1'}`}
+                className={`coluna-do-quadro flex flex-col overflow-hidden ${entregues ? 'w-[280px] shrink-0' : 'min-w-[300px] flex-1'}`}
               >
                 <header className="flex items-center gap-2 px-4 pb-2 pt-4">
                   <SeloDeEstado tone={tone} ponto>{col.label}</SeloDeEstado>
@@ -617,7 +617,7 @@ export const OrdersPage: React.FC = () => {
                     {entregues && col.orders.map((order: StoreOrder) => (
                       // Entregue é passado: uma linha basta (hora que saiu, nome, valor).
                       <button key={order.id} type="button" onClick={() => handleDetail(order)}
-                        className="superficie-alta grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:border-border-strong-token">
+                        className="cartao-do-quadro grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-2 text-left text-xs hover:border-border-strong-token">
                         <span className="font-semibold tabular-nums text-fg-muted-token">{horaNoFuso(new Date(order.updated_at || order.created_at))}</span>
                         <span className="truncate font-semibold text-fg-token">{order.customer_name || 'Cliente'}</span>
                         <span className="font-semibold tabular-nums text-fg-token">{formatCurrency(order.total)}</span>

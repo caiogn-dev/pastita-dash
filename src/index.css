@@ -294,6 +294,19 @@ textarea::placeholder {
     @apply superficie transition-shadow hover:shadow-hover;
   }
 
+  /* Quadro de pedidos (04/12): a coluna é REBAIXADA e o cartão se levanta.
+     Com os dois em bg-surface o cartão sumia na coluna — "texto jogado na
+     página", nas palavras do dono. */
+  .coluna-do-quadro {
+    @apply rounded-xl border border-border-token bg-surface-2;
+  }
+  .cartao-do-quadro {
+    @apply rounded-xl border border-border-strong-token bg-surface shadow-repouso transition-shadow hover:shadow-hover;
+  }
+  .dark .cartao-do-quadro {
+    background-color: #241D17;
+  }
+
   /* Cards - CORRIGIDO: shadow valido */
   .card {
     @apply bg-white rounded-xl shadow-md border border-gray-100 p-6 transition-all duration-200;
