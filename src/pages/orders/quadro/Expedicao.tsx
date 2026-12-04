@@ -7,7 +7,7 @@
 import React from 'react';
 import { ArrowPathIcon, CheckIcon, MapPinIcon, BuildingStorefrontIcon } from '@heroicons/react/24/outline';
 
-import { Button, RowActions, estadoDePagamento } from '../../../components/ui';
+import { Button, estadoDePagamento } from '../../../components/ui';
 import type { StoreOrder } from '../../../services/storesApi';
 import { formatCurrency } from '../../../utils/formatters';
 import { horaNoFuso } from '../../../utils/fusoDeNegocio';
@@ -54,7 +54,7 @@ type Props = {
  * o desenho da Expedição do iFood. De cima para baixo: número e hora | quem e
  * quanto | para onde | o que cobrar | o próximo passo.
  */
-const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, advancingId, onAdvance, onPay, onCancel, onDetail }) => {
+const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, advancingId, onAdvance, onDetail }) => {
   const d = destino(o);
   const acao = proximaAcao(o);
   const cobrar = precisaCobrar(o);
@@ -81,24 +81,14 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
           : <BuildingStorefrontIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
         <span className="truncate" title={d.sub ? `${d.titulo} · ${d.sub}` : d.titulo}>{d.titulo}{d.sub ? ` · ${d.sub}` : ''}</span>
       </span>
-      <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-        {acao && (
+      {acao && (
+        <span className="flex" onClick={(e) => e.stopPropagation()}>
           <Button size="xs" variant={cheio ? 'primary' : 'outline'} disabled={advancingId === o.id} onClick={() => onAdvance(o)} className="min-w-0 flex-1 gap-1.5 py-1.5 text-sm font-semibold">
             {advancingId === o.id ? <ArrowPathIcon className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden /> : <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
             <span className="truncate">{acao.label}</span>
           </Button>
-        )}
-        <span className={acao ? '' : 'ml-auto'}>
-          <RowActions
-            rotulo={`Ações do pedido ${numeroCurto(o.order_number)}`}
-            acoes={[
-              { rotulo: 'Abrir pedido', onClick: () => onDetail(o) },
-              ...(cobrar ? [{ rotulo: 'Lançar pagamento', onClick: () => onPay(o) }] : []),
-              { rotulo: 'Cancelar pedido', onClick: () => onCancel(o), destrutiva: true },
-            ]}
-          />
         </span>
-      </span>
+      )}
     </li>
   );
 };
