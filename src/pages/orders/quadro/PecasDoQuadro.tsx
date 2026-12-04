@@ -77,7 +77,7 @@ export const ColunaDaAgenda: React.FC<{
   const total = dias.reduce((s, d) => s + d.soma, 0);
   const quantidade = dias.reduce((s, d) => s + d.pedidos.length, 0);
   return (
-    <section aria-label={`Agenda: ${quantidade} pedidos`} className="superficie flex w-[264px] shrink-0 flex-col overflow-hidden rounded-xl border-dashed">
+    <section aria-label={`Agenda: ${quantidade} pedidos`} className="superficie flex w-[290px] shrink-0 flex-col overflow-hidden rounded-xl border-dashed">
       <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5 text-sm font-semibold">
         <CalendarDaysIcon className="h-4 w-4 text-fg-muted-token" aria-hidden />
         Agenda
@@ -108,9 +108,11 @@ export const ColunaDaAgenda: React.FC<{
                   <span className="truncate text-sm font-semibold">{o.customer_name || 'Cliente'}</span>
                   <span className="text-sm font-semibold tabular-nums">{formatCurrency(o.total)}</span>
                   <span className="truncate text-xs text-fg-muted-token">
-                    <b className="font-bold text-brand">{janelaDoPedido(o) || 'dia todo'}</b> · {retirada ? 'Retirada' : 'Entrega'} · {o.items?.length ?? 0} {(o.items?.length ?? 0) === 1 ? 'item' : 'itens'}
+                    <b className="font-bold text-brand">{janelaDoPedido(o) || 'dia todo'}</b> · {retirada ? 'Retirada' : 'Entrega'}
                   </span>
-                  <span className={`text-xs font-semibold ${pendente ? 'text-warning-token' : 'text-transparent'}`}>{pendente ? pag.rotulo : '·'}</span>
+                  <span className={`whitespace-nowrap text-xs ${pendente ? 'font-semibold text-warning-token' : 'text-fg-muted-token'}`}>
+                    {pendente ? pag.rotulo : `${o.items?.length ?? 0} ${(o.items?.length ?? 0) === 1 ? 'item' : 'itens'}`}
+                  </span>
                 </button>
               );
             })}
@@ -128,7 +130,7 @@ export const ReguaDoDia: React.FC<{ linha: LinhaDoDia; onAbrirPedido: (id: strin
   const marcas = [];
   for (let h = linha.de; h <= linha.ate; h += 2) marcas.push(h);
   return (
-    <div className="relative h-10 min-w-0 flex-1" aria-label="Linha do dia">
+    <div className="relative mx-3 h-10 min-w-0 flex-1" aria-label="Linha do dia">
       <div className="absolute inset-x-0 top-[15px] h-1.5 rounded-full bg-surface-2" />
       <div className="absolute left-0 top-[15px] h-1.5 rounded-full bg-border-strong-token" style={{ width: `${linha.agoraPct}%` }} />
       {linha.faixas.map((f) => (
@@ -140,12 +142,15 @@ export const ReguaDoDia: React.FC<{ linha: LinhaDoDia; onAbrirPedido: (id: strin
           className="absolute top-2 h-5 truncate rounded-md border border-info-token bg-surface px-1 text-badge font-bold text-info-token hover:bg-surface-2"
           style={{ left: `calc(${pos(f.hora)}% + 2px)`, width: `calc(${largura}% - 4px)` }}
         >
-          {f.rotulo}
+          {f.hora}h · {f.rotulo}
         </button>
       ))}
       <div className="absolute bottom-3 top-0 w-0.5 rounded bg-brand" style={{ left: `${linha.agoraPct}%` }} aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 flex justify-between text-badge text-fg-muted-token" aria-hidden>
-        {marcas.map((h) => <span key={h}>{h}h</span>)}
+      {/* Cada marca na posição exata da hora (justify-between desalinhava). */}
+      <div className="absolute inset-x-0 bottom-0 h-3 text-badge leading-none text-fg-muted-token" aria-hidden>
+        {marcas.map((h) => (
+          <span key={h} className="absolute -translate-x-1/2" style={{ left: `${pos(h)}%` }}>{h}h</span>
+        ))}
       </div>
     </div>
   );

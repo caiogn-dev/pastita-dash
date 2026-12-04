@@ -73,6 +73,8 @@ import { CartaoDoPedido, proximaAcao, tempoCurto } from './quadro/CartaoDoPedido
 import type { CartaoDoPedidoProps } from './quadro/CartaoDoPedido';
 import { ColunaDaAgenda, FaixaRecolhida, ReguaDoDia, usePreferencia } from './quadro/PecasDoQuadro';
 import { separarAgenda, ordenarPorHorario, linhaDoDia } from './quadroDoDia';
+import { horaNoFuso } from '../../utils/fusoDeNegocio';
+import { formatCurrency } from '../../utils/formatters';
 
 const getNextAction = proximaAcao;
 type CardProps = CartaoDoPedidoProps;
@@ -583,7 +585,7 @@ export const OrdersPage: React.FC = () => {
               <section
                 key={col.id}
                 aria-label={`${col.label}: ${col.orders.length} ${col.orders.length === 1 ? 'pedido' : 'pedidos'}`}
-                className={`superficie flex min-w-[280px] flex-col overflow-hidden rounded-xl ${entregues ? 'w-[240px] min-w-[240px] shrink-0' : 'flex-1'}`}
+                className={`superficie flex flex-col overflow-hidden rounded-xl ${entregues ? 'w-[260px] shrink-0' : 'min-w-[280px] flex-1'}`}
               >
                 <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5">
                   <SeloDeEstado tone={tone} ponto>{col.label}</SeloDeEstado>
@@ -598,12 +600,21 @@ export const OrdersPage: React.FC = () => {
 
                 <SortableContext items={col.orders.map(o => o.id)} strategy={verticalListSortingStrategy}>
                   <DroppableColumn id={col.id}>
-                    {col.orders.map((order: StoreOrder, i: number) => (
+                    {entregues && col.orders.map((order: StoreOrder) => (
+                      // Entregue é passado: uma linha basta (hora que saiu, nome, valor).
+                      <button key={order.id} type="button" onClick={() => handleDetail(order)}
+                        className="superficie-alta grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:border-border-strong-token">
+                        <span className="font-semibold tabular-nums text-fg-muted-token">{horaNoFuso(new Date(order.updated_at || order.created_at))}</span>
+                        <span className="truncate font-semibold text-fg-token">{order.customer_name || 'Cliente'}</span>
+                        <span className="font-semibold tabular-nums text-fg-token">{formatCurrency(order.total)}</span>
+                      </button>
+                    ))}
+                    {!entregues && col.orders.map((order: StoreOrder, i: number) => (
                       <SortableCard
                         key={order.id}
                         id={order.id}
                         order={order}
-                        destaque={i === 0 && !entregues}
+                        destaque={i === 0}
                         advancing={advancingId === order.id}
                         cancelling={cancellingId === order.id}
                         isUpdating={localStates.get(order.id)?.isPending}
