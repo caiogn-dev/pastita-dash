@@ -45,6 +45,7 @@ import { AiDailySummaryCard } from '../../components/dashboard/AiDailySummaryCar
 import { VigiasDoDiaCard } from '../../components/dashboard/VigiasDoDiaCard';
 import ForecastPanel from '../../components/dashboard/ForecastPanel';
 import { ProximosDias } from './ProximosDias';
+import { separarAgenda } from '../orders/quadroDoDia';
 import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
 import type { Order } from '../../types';
 import type { ProjectHealth } from '../../types/dashboard';
@@ -309,9 +310,10 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  const paraVoce = recentOrders
+  // Encomenda de outro dia não pede "Preparar" hoje: ela mora em Próximos 7 dias.
+  const paraVoce = separarAgenda(recentOrders as unknown as StoreOrder[]).doDia
     .map((o) => ({ o, acao: proximaAcaoDoPedido(o as unknown as Order) }))
-    .filter((x): x is { o: (typeof recentOrders)[number]; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
+    .filter((x): x is { o: StoreOrder; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
     .slice(0, 6);
   const maxPipeline = Math.max(...PIPELINE.map((s) => pipelineCounts[s.key] || 0), 1);
   const saude = estadoDeSaude(projectHealth?.status);
