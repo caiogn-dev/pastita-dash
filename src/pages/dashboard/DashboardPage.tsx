@@ -283,6 +283,16 @@ export const DashboardPage: React.FC = () => {
   recarregarRef.current = loadData;
   useEffect(() => { void loadData(); }, [loadData]);
 
+  const [abertos, setAbertos] = useState<StoreOrder[]>([]);
+  useEffect(() => {
+    if (!storeId) return;
+    let vivo = true;
+    getOrders({ store: storeId, quadro: 1 })
+      .then((r) => { if (vivo) setAbertos(r.results.filter((o) => !['delivered', 'completed', 'cancelled'].includes(o.status))); })
+      .catch(() => undefined);
+    return () => { vivo = false; };
+  }, [storeId, refreshedAt]);
+
   const handleAdvance = useCallback(async (orderId: string, nextStatus: string) => {
     setAdvancing(orderId);
     try {
@@ -310,10 +320,13 @@ export const DashboardPage: React.FC = () => {
   }
 
   // Encomenda de outro dia não pede "Preparar" hoje: ela mora em Próximos 7 dias.
-  const paraVoce = separarAgenda(recentOrders as unknown as StoreOrder[]).doDia
+  // Fonte = o quadro (em aberto de qualquer hora), não os 10 mais recentes: com
+  // 14 entregues no dia, os 10 recentes eram todos entregues e a coluna dizia
+  // "nada esperando" com 6 confirmados parados (Cê, 04/12).
+  const paraVoce = separarAgenda(abertos).doDia
     .map((o) => ({ o, acao: proximaAcaoDoPedido(o as unknown as Order) }))
     .filter((x): x is { o: StoreOrder; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
-    .slice(0, 6);
+    .slice(0, 12);
   const maxPipeline = Math.max(...PIPELINE.map((s) => pipelineCounts[s.key] || 0), 1);
   const saude = estadoDeSaude(projectHealth?.status);
   const perdidas = projectHealth?.automation.pipeline.dropped ?? 0;
