@@ -32,6 +32,9 @@ import { EntregaDoPedido } from './EntregaDoPedido';
 import { ResumoDoPedido, contaDoPedido } from './ResumoDoPedido';
 import { PagamentoDoPedido } from './PagamentoDoPedido';
 import { EscolhasDoCombo } from './EscolhasDoCombo';
+import { EscolhaDoTamanho } from './EscolhaDoTamanho';
+import { variantesAtivas, linhaDaVariante } from './variantesDoPedido';
+import type { Product } from '../../../services/products';
 import { chaveDoCombo, comboComoProduto, comboDoProduto, precoDoCombo, resumoDasEscolhas } from './combosDoPedido';
 import type { StoreCombo } from '../../../services/storesApi';
 
@@ -110,6 +113,7 @@ export const NovoPedidoPage: React.FC = () => {
   // Combos entram no catálogo como cartões da categoria "Combos", na frente.
   const produtos = useMemo(() => [...combos.map(comboComoProduto), ...soProdutos], [combos, soProdutos]);
   const [comboAberto, setComboAberto] = useState<StoreCombo | null>(null);
+  const [tamanhoAberto, setTamanhoAberto] = useState<Product | null>(null);
   const [categoria, setCategoria] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
   const buscaRef = useRef<HTMLInputElement>(null);
@@ -120,7 +124,7 @@ export const NovoPedidoPage: React.FC = () => {
   const qtd = new Map<string, number>();
   for (const c of wiz.cart) {
     // Linhas do mesmo combo (escolhas diferentes) somam no cartão dele.
-    const chave = c.combo ? `combo:${c.combo.id}` : c.product.id;
+    const chave = c.combo ? `combo:${c.combo.id}` : c.variant ? c.variant.produtoId : c.product.id;
     qtd.set(chave, (qtd.get(chave) ?? 0) + c.quantity);
   }
   const itensNoPedido = wiz.cart.reduce((n, c) => n + c.quantity, 0);
@@ -161,6 +165,8 @@ export const NovoPedidoPage: React.FC = () => {
     if (!p) return;
     const combo = comboDoProduto(p);
     if (combo) { setComboAberto(combo); return; }
+    // Com tamanhos (5/10 pessoas), escolhe o tamanho antes de entrar.
+    if (variantesAtivas(p).length > 0) { setTamanhoAberto(p); return; }
     const atual = qtd.get(id) ?? 0;
     if (atual > 0) wiz.changeQty(id, atual + 1);
     else wiz.addToCart(p);
@@ -451,6 +457,16 @@ export const NovoPedidoPage: React.FC = () => {
           </div>
         </aside>
       </div>
+      {tamanhoAberto && (
+        <EscolhaDoTamanho
+          produto={tamanhoAberto}
+          onFechar={() => setTamanhoAberto(null)}
+          onEscolher={(v) => {
+            wiz.addComboToCart(linhaDaVariante(tamanhoAberto, v));
+            setTamanhoAberto(null);
+          }}
+        />
+      )}
       {comboAberto && (
         <EscolhasDoCombo
           combo={comboAberto}

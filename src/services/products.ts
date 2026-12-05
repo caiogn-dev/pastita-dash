@@ -28,8 +28,21 @@ export interface Product {
   store?: string;
   metadata?: Record<string, unknown>;
   attributes?: Record<string, unknown>;
+  /** Tamanhos/porções (ex.: 5 ou 10 pessoas). */
+  variants?: ProductVariant[];
+  preco_vigente?: number | string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface ProductVariant {
+  id: string;
+  name: string;
+  price: number | string | null;
+  sku?: string;
+  stock_quantity?: number;
+  is_active?: boolean;
+  sort_order?: number;
 }
 
 export interface Category {

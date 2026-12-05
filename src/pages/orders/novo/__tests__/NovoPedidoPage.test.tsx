@@ -39,6 +39,11 @@ jest.mock('../../../../components/orders/newOrder/useProdutosDaLoja', () => ({
     produtos: [
       { id: 'p1', name: 'Coxinha', price: '5.00', category_name: 'Salgados', track_stock: false },
       { id: 'p2', name: 'Brigadeiro', price: '3.00', category_name: 'Doces', track_stock: true, stock_quantity: 0 },
+      { id: 'p3', name: 'Tornedor', price: '299.00', category_name: 'Pratos', track_stock: false,
+        variants: [
+          { id: 'v5', name: '5 pessoas', price: '299.00', is_active: true, sort_order: 1 },
+          { id: 'v10', name: '10 pessoas', price: '580.00', is_active: true, sort_order: 2 },
+        ] },
     ],
     combos: [{
       id: 'c1', name: 'Combo Lanche', price: 15, is_active: true, track_stock: false, stock_quantity: 0,
@@ -111,6 +116,19 @@ describe('NovoPedidoPage', () => {
     expect(wiz.addComboToCart).toHaveBeenCalledWith(expect.objectContaining({
       quantity: 1,
       combo: { id: 'c1', selections: { g1: ['p9'] }, resumo: 'Kibe' },
+    }));
+  });
+
+  it('produto com tamanhos pede o tamanho antes de entrar', () => {
+    montar();
+    passo('Itens');
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar Tornedor' }));
+    expect(wiz.addToCart).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /10 pessoas/ }));
+    expect(wiz.addComboToCart).toHaveBeenCalledWith(expect.objectContaining({
+      quantity: 1,
+      variant: { id: 'v10', nome: '10 pessoas', produtoId: 'p3' },
+      product: expect.objectContaining({ id: 'p3:v10', name: 'Tornedor · 10 pessoas' }),
     }));
   });
 

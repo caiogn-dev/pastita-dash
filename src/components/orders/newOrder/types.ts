@@ -9,6 +9,8 @@ export interface CartItem {
   notes?: string;
   /** Linha de combo: `product` é o cartão do combo (preço já com as escolhas). */
   combo?: { id: string; selections: Record<string, string[]>; resumo: string };
+  /** Linha de um tamanho: `product` já traz nome e preço do tamanho. */
+  variant?: { id: string; nome: string; produtoId: string };
 }
 
 /**

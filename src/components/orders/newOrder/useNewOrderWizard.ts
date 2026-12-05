@@ -11,6 +11,7 @@ import { ULTIMO_PASSO } from './types';
 import { parseCoords, type Coords } from './parseCoords';
 import { enderecoParaOPedido, rotuloDoEndereco, eSoUmPontoNoMapa } from './enderecoDoPedido';
 import { precoVigenteDoProduto } from '../../../utils/precoVigente';
+import { itemDoPedido } from '../../../pages/orders/novo/variantesDoPedido';
 import type { RascunhoDePedido } from './rascunhoDaConversa';
 
 export interface PinDoWhatsapp { lat: number; lng: number; name?: string; address?: string; shared_at?: string }
@@ -301,9 +302,7 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
         delivery_method: deliveryMethod,
         delivery_address: deliveryAddress,
         delivery_fee: deliveryMethod === 'delivery' ? (routeQuote?.fee ?? 0) : 0,
-        items: cart.map((c) => (c.combo
-          ? { combo_id: c.combo.id, selections: c.combo.selections, quantity: c.quantity }
-          : { product_id: c.product.id, quantity: c.quantity })),
+        items: cart.map(itemDoPedido),
         // Pedido lançado por dentro da loja — mesmo canal do PDV no relatório.
         source: 'dashboard',
         payment_method: paymentMethod,
