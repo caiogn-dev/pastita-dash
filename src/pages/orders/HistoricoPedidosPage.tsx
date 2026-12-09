@@ -330,9 +330,10 @@ export const HistoricoPedidosPage: React.FC = () => {
         </div>
       }
     >
-      {/* Indicadores e "como entrou o dinheiro" lado a lado: eram dois blocos
-          de largura toda empilhados antes da tabela, que é o que se veio ver. */}
-      <div className="mb-5 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-stretch">
+      {/* Indicadores em cima, "como entrou o dinheiro" embaixo e na horizontal.
+          Lado a lado (até 09/12) os dois esticavam na altura do bloco de
+          pagamento e sobrava um buraco embaixo dos indicadores. */}
+      <div className="mb-5 flex flex-col gap-4">
       {resumoQuery.isError && resumoQuery.data === undefined ? (
         /* Resumo falhou SEM cache: a lista pode ter vindo, mas os indicadores
            não. Some-los em silêncio faria o operador ler "período sem resumo"
@@ -382,7 +383,8 @@ export const HistoricoPedidosPage: React.FC = () => {
           <p className="text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-3">
             Como entrou o dinheiro
           </p>
-          <div className="flex flex-wrap gap-x-8 gap-y-3">
+          <div className="xl:flex xl:items-start xl:gap-8">
+          <div className="flex flex-wrap gap-x-8 gap-y-3 xl:flex-1">
             {resumo.por_pagamento.map((q) => (
               <div key={q.chave}>
                 <p className="text-sm text-fg-muted-token">
@@ -403,7 +405,7 @@ export const HistoricoPedidosPage: React.FC = () => {
               ao lado — e escondia a única peça que as liga: o frete. Duas
               verdades sem a conta à vista leem como erro do sistema, e foi
               exatamente essa a dúvida do dono em 17/set. */}
-          <div className="mt-4 pt-3 border-t border-border-token space-y-1.5">
+          <div className="mt-4 pt-3 border-t border-border-token space-y-1.5 xl:mt-0 xl:pt-0 xl:border-t-0 xl:border-l xl:pl-6 xl:w-80 xl:shrink-0">
             <div className="flex items-baseline justify-between gap-4">
               <span className="text-sm text-fg-muted-token">Total recebido</span>
               <span className="text-sm font-semibold text-fg-token tabular-nums">
@@ -438,6 +440,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 {formatCurrency(resumo.faturamento)}
               </span>
             </div>
+          </div>
           </div>
         </Card>
       )}

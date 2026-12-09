@@ -137,3 +137,19 @@ test('sem desconto de app, não inventa a linha', () => {
   renderPagina();
   expect(screen.queryByText(/pago pelo app/i)).not.toBeInTheDocument();
 });
+
+/**
+ * 09/12, relato do dono: "gap muito grande… um maior que o outro, por causa do
+ * bloco de formas de pagamento". Indicadores (uma linha de 4 cards) e "Como
+ * entrou o dinheiro" (várias formas + a conta) lado a lado esticavam na mesma
+ * altura: sobrava um buraco embaixo dos indicadores. Empilhados, cada bloco
+ * fica do tamanho do próprio conteúdo, e o bloco de pagamento corre na
+ * horizontal (formas à esquerda, a conta à direita).
+ */
+test('indicadores e formas de pagamento ficam empilhados, sem esticar um pelo outro', () => {
+  renderPagina();
+  const cartao = screen.getByText('Como entrou o dinheiro').closest('[class*="p-4"]') as HTMLElement;
+  const juntos = cartao.parentElement as HTMLElement;
+  expect(juntos.className).not.toMatch(/grid-cols|items-stretch/);
+  expect(juntos.className).toMatch(/flex-col/);
+});
