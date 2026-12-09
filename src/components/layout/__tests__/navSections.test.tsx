@@ -39,13 +39,15 @@ describe('arquitetura por tarefa (26/10): cada tela mora onde o lojista a procur
    */
   const hrefs = (label: string, auto = true) => acha(label, auto).items.map((i) => i.href);
 
-  it('Pedidos segue o caminho do pedido: histórico → cozinha → expedição', () => {
+  it('Pedidos segue o caminho do pedido: histórico → cozinha → expedição → entregas', () => {
     // 'Equipe e entregas' saiu (26/10): o ranking é Relatórios › Operação ›
     // Equipe e o cadastro de entregadores é Configurações → Equipe.
+    // Entregas (09/12): as rotas da casa, o último passo antes do cliente.
     expect(hrefs('Pedidos')).toEqual([
       '/stores/loja-x/orders/historico',
       '/stores/loja-x/kds',
       '/stores/loja-x/expedicao',
+      '/stores/loja-x/entregas',
     ]);
   });
 

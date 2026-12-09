@@ -47,8 +47,10 @@ describe('menu enxuto', () => {
   // Financeiro, e Configurações → Pagamentos passou a configurar o recebimento.
   // 40 de novo no mesmo dia: Mensagens prontas + Avisos enviados viraram
   // uma tela só (Avisos automáticos).
-  it('o menu inteiro cabe em até 40 destinos', () => {
-    expect(destinos().length).toBeLessThanOrEqual(40);
+  // 41 em 09/12: Entregas (rotas da casa), pedida pelo dono na spec aprovada
+  // — "página Entregas no grupo Operação, logo após Pedidos".
+  it('o menu inteiro cabe em até 41 destinos', () => {
+    expect(destinos().length).toBeLessThanOrEqual(41);
   });
 
   // 26/10: as telas órfãs foram apagadas, mas o endereço salvo não quebra —

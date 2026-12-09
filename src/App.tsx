@@ -34,6 +34,7 @@ const OrderDetailPage = lazy(() => import('./pages/orders/OrderDetailPage').then
 const NovoPedidoPage = lazy(() => import('./pages/orders/novo/NovoPedidoPage').then(m => ({ default: m.NovoPedidoPage })));
 const HistoricoPedidosPage = lazy(() => import('./pages/orders/HistoricoPedidosPage').then(m => ({ default: m.HistoricoPedidosPage })));
 const ExpedicaoPage = lazy(() => import('./pages/expedicao/ExpedicaoPage'));
+const EntregasPage = lazy(() => import('./pages/entregas/EntregasPage'));
 const PaymentsPage = lazy(() => import('./pages/payments/PaymentsPage').then(m => ({ default: m.PaymentsPage })));
 const PagamentosDaLojaPage = lazy(() => import('./pages/payments/PagamentosDaLojaPage').then(m => ({ default: m.PagamentosDaLojaPage })));
 const PaymentLinkPage = lazy(() => import('./pages/payments/PaymentLinkPage').then(m => ({ default: m.PaymentLinkPage })));
@@ -247,6 +248,7 @@ const AppContent: React.FC = () => {
           <Route path="orders" element={<PageBoundary><OrdersPage /></PageBoundary>} />
           <Route path="customers" element={<PageBoundary><CustomersPage /></PageBoundary>} />
           <Route path="expedicao" element={<PageBoundary><ExpedicaoPage /></PageBoundary>} />
+          <Route path="entregas" element={<PageBoundary><EntregasPage /></PageBoundary>} />
           {/* Antes de `:id`: senão "historico" casaria como id de pedido. */}
           <Route path="orders/novo" element={<PageBoundary><NovoPedidoPage /></PageBoundary>} />
           <Route path="orders/historico" element={<PageBoundary><HistoricoPedidosPage /></PageBoundary>} />

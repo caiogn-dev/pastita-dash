@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 
 import { Button, CampoDeTelefone, FalhaAoCarregar, Input, Secao, Skeleton, Switch, Tabela } from '../../../components/ui';
 import { getErrorMessage } from '../../../services';
+import { entregasService } from '../../../services/entregas';
 import { operacaoService, type Entregador } from '../../../services/operacao';
 import { mascararTelefone } from '../../../components/ui/CampoDeTelefone';
 
@@ -20,6 +21,8 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [salvando, setSalvando] = useState(false);
+  // Código de entrar no app do entregador: some ao recarregar (vale 30 min, uma vez).
+  const [codigos, setCodigos] = useState<Record<string, string>>({});
 
   const carregar = useCallback(async () => {
     setFalhou(false);
@@ -57,6 +60,15 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
     }
   };
 
+  const gerarCodigo = async (e: Entregador) => {
+    try {
+      const { codigo } = await entregasService.codigoDoApp(loja, e.id);
+      setCodigos((atual) => ({ ...atual, [e.id]: `${codigo.slice(0, 3)} ${codigo.slice(3)}` }));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
   return (
     <Secao titulo="Entregadores" contador={lista?.length}>
       {falhou ? (
@@ -75,6 +87,16 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
                 colunas={[
                   { chave: 'nome', cabecalho: 'Nome', render: (e) => <span className="font-medium">{e.nome}</span> },
                   { chave: 'telefone', cabecalho: 'WhatsApp', render: (e) => (e.telefone ? mascararTelefone(e.telefone) : '—') },
+                  {
+                    chave: 'app', cabecalho: 'App do entregador',
+                    render: (e) => (codigos[e.id] ? (
+                      <span title="Vale por 30 minutos, uma vez" className="font-mono text-sm font-bold tracking-wider">{codigos[e.id]}</span>
+                    ) : (
+                      <Button variant="ghost" size="xs" disabled={!e.is_active} onClick={() => gerarCodigo(e)} aria-label={`Código do app de ${e.nome}`}>
+                        Código do app
+                      </Button>
+                    )),
+                  },
                   {
                     chave: 'ativo', cabecalho: 'Ativo', alinhamento: 'direita',
                     render: (e) => <Switch ligado={e.is_active} onMudar={() => alternar(e)} rotulo={`${e.nome} ativo`} />,

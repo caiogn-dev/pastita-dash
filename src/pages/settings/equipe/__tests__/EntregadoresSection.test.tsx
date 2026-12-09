@@ -16,6 +16,11 @@ jest.mock('../../../../services/operacao', () => ({
     mudarEntregador: (...a: unknown[]) => mudarEntregador(...a),
   },
 }));
+const codigoDoApp = jest.fn();
+jest.mock('../../../../services/entregas', () => ({
+  __esModule: true,
+  entregasService: { codigoDoApp: (...a: unknown[]) => codigoDoApp(...a) },
+}));
 jest.mock('../../../../services', () => ({ getErrorMessage: (e: unknown) => String(e) }));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { error: jest.fn(), success: jest.fn() } }));
 
@@ -44,4 +49,12 @@ it('falha ao carregar não vira "nenhum entregador"', async () => {
   entregadores.mockRejectedValue(new Error('500'));
   render(<EntregadoresSection loja="ce-saladas" />);
   expect(await screen.findByRole('alert')).toBeInTheDocument();
+});
+
+it('gera o código do app do entregador (6 dígitos, vale 30 min) e mostra na linha', async () => {
+  codigoDoApp.mockResolvedValue({ codigo: '482913', expira_em: '2026-12-09T15:30:00Z' });
+  render(<EntregadoresSection loja="ce-saladas" />);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Código do app de João' }))[0]);
+  await waitFor(() => expect(codigoDoApp).toHaveBeenCalledWith('ce-saladas', 'e1'));
+  expect((await screen.findAllByText('482 913')).length).toBeGreaterThan(0);
 });

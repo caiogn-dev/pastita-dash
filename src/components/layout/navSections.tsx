@@ -13,7 +13,7 @@ import {
   ArrowUpTrayIcon, UsersIcon, HandRaisedIcon,
   ArrowPathIcon,
   ArrowTrendingUpIcon,
-  BellAlertIcon, CurrencyDollarIcon, MapPinIcon,
+  BellAlertIcon, CurrencyDollarIcon, MapPinIcon, MapIcon,
 } from '@heroicons/react/24/outline';
 
 export interface NavItem {
@@ -168,6 +168,8 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
         { name: 'Tela da cozinha',   href: storeHref('kds'),       icon: FireIcon, tambem: ['kds', 'cozinha'] },
         // Bipar o código de barras da comanda avança o pedido para a saída.
         { name: 'Expedição',         href: storeHref('expedicao'), icon: ArchiveBoxArrowDownIcon },
+        // Rotas da casa: o servidor sugere pelas ruas, o lojista envia ao entregador.
+        { name: 'Entregas',          href: storeHref('entregas'),  icon: MapIcon, tambem: ['rotas', 'entregador', 'motoboy'] },
       ],
     },
     {
