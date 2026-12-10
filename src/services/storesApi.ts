@@ -1564,6 +1564,15 @@ export const deleteStoreProduct = async (id: string): Promise<void> => {
 };
 
 /** Tira o cliente da loja (e os endereços salvos). Pedidos, cashback e fidelidade ficam. */
+/**
+ * Lixeirinha da ficha: apaga UM endereço do cliente e devolve a ficha
+ * atualizada. Se era o padrão, o servidor passa o padrão para o mais recente.
+ */
+export const excluirEnderecoDoCliente = async (customerId: string, enderecoId: string): Promise<StoreCustomer> => {
+  const response = await api.delete<StoreCustomer>(`${BASE_URL}/customers/${customerId}/enderecos/${enderecoId}/`);
+  return response.data;
+};
+
 export const deleteCustomer = async (id: string): Promise<void> => {
   try {
     await api.delete(`${BASE_URL}/customers/${id}/`);
@@ -2204,6 +2213,7 @@ export default {
   getCustomer,
   createCustomer,
   updateCustomer,
+  excluirEnderecoDoCliente,
   getCustomerOrders,
   // Coupons
   getCoupons,

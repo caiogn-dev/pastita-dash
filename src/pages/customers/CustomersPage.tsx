@@ -30,7 +30,7 @@ import { insightsDeClientes } from './insightsDeClientes';
 import { abasDeSegmento, regraDoSegmento, segmentoDaUrl, type Segmento } from './abasDeSegmento';
 import { ritmoDoCliente, rotuloDeDias, rotuloDePerfil, type TomDeCrm } from './rotulosDeCrm';
 import { getErrorMessage } from '../../services';
-import { StoreCustomer, StoreCustomerAddress, createCustomer, deleteCustomer, exportarClientes, getCustomer, updateCustomer } from '../../services/storesApi';
+import { StoreCustomer, StoreCustomerAddress, createCustomer, deleteCustomer, excluirEnderecoDoCliente, exportarClientes, getCustomer, updateCustomer } from '../../services/storesApi';
 import { downloadBlob } from '../../services/reports';
 import { useStore, useDebounce } from '../../hooks';
 import { useCustomers } from '../../hooks/queries/useCustomers';
@@ -616,10 +616,12 @@ interface CustomerDrawerProps {
   onAjustado?: () => void;
   /** Excluir o cliente (o pai confirma e remove). Sem ele, o botão não aparece. */
   onDelete?: (customer: StoreCustomer) => void;
+  /** Lixeira de cada endereço (o pai confirma e apaga). Sem ele, a lixeira não aparece. */
+  onExcluirEndereco?: (customer: StoreCustomer, endereco: StoreCustomerAddress) => void;
 }
 
 export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
-  customer, onClose, onEdit, segmento = null, saldo = null, onAjustado, onDelete,
+  customer, onClose, onEdit, segmento = null, saldo = null, onAjustado, onDelete, onExcluirEndereco,
 }) => {
   const { storeId, storeSlug } = useStore();
   const storeQuery = storeSlug || storeId;
@@ -872,6 +874,17 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                         <span className="block text-xs text-fg-muted-token">{complementoDoEndereco(a)}</span>
                       )}
                     </span>
+                    {onExcluirEndereco && (
+                      <button
+                        type="button"
+                        onClick={() => onExcluirEndereco(customer, a)}
+                        aria-label={`Excluir endereço ${linhaDoEndereco(a) || i + 1}`}
+                        title="Excluir endereço"
+                        className="ml-auto -my-1 shrink-0 rounded-lg p-2 text-fg-muted-token hover:bg-surface-2 hover:text-danger-token focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                      >
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1255,6 +1268,25 @@ export const CustomersPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmar, abrirFicha]);
+  const excluirEndereco = useCallback(async (c: StoreCustomer, endereco: StoreCustomerAddress) => {
+    const ok = await confirmar({
+      title: 'Excluir este endereço?',
+      message: [linhaDoEndereco(endereco), complementoDoEndereco(endereco)].filter(Boolean).join(' · ') || 'Endereço sem rua',
+      // A ficha já tem um "Excluir" — o do cliente inteiro.
+      confirmText: 'Excluir endereço',
+      variant: 'danger',
+    });
+    if (!ok || !endereco.id) return;
+    try {
+      const atualizado = await excluirEnderecoDoCliente(c.id, endereco.id);
+      setSelectedCustomer(atualizado);
+      toast.success('Endereço excluído');
+      customersQuery.refetch();
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmar]);
   // RFM buscado UMA vez para a página, e só quando existe ficha aberta: é o
   // único lugar que usa o segmento, e a lista não deve pagar a consulta.
   const rfm = useAnalyticsReport<RfmReport>(
@@ -1521,6 +1553,7 @@ export const CustomersPage: React.FC = () => {
       customer={selectedCustomer}
       onClose={() => abrirFicha(null)}
       onDelete={excluirCliente}
+      onExcluirEndereco={excluirEndereco}
       onEdit={(c) => { setEditingCustomer(c); setFormOpen(true); }}
       segmento={segmentoDoSelecionado}
       saldo={saldoDoSelecionado}
