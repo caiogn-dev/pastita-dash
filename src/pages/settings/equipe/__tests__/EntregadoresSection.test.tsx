@@ -3,7 +3,7 @@
  * no fim de um relatório, em Pedidos → Equipe e entregas).
  */
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 
 const entregadores = jest.fn();
 const criarEntregador = jest.fn();
@@ -52,9 +52,25 @@ it('falha ao carregar não vira "nenhum entregador"', async () => {
 });
 
 it('gera o código do app do entregador (6 dígitos, vale 30 min) e mostra na linha', async () => {
-  codigoDoApp.mockResolvedValue({ codigo: '482913', expira_em: '2026-12-09T15:30:00Z' });
+  codigoDoApp.mockResolvedValue({ codigo: '482913', expira_em: new Date(Date.now() + 30 * 60_000).toISOString() });
   render(<EntregadoresSection loja="ce-saladas" />);
   fireEvent.click((await screen.findAllByRole('button', { name: 'Código do app de João' }))[0]);
   await waitFor(() => expect(codigoDoApp).toHaveBeenCalledWith('ce-saladas', 'e1'));
   expect((await screen.findAllByText('482 913')).length).toBeGreaterThan(0);
+});
+
+it('mostra até que horas o código vale e, vencido, volta o botão (10/12: o dono passou um código já vencido)', async () => {
+  jest.useFakeTimers({ now: new Date('2026-12-10T18:00:00Z') });
+  try {
+    codigoDoApp.mockResolvedValue({ codigo: '482913', expira_em: '2026-12-10T18:30:00Z' });
+    render(<EntregadoresSection loja="ce-saladas" />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Código do app de João' }))[0]);
+    expect((await screen.findAllByText('482 913')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('até 15:30').length).toBeGreaterThan(0);
+    act(() => { jest.advanceTimersByTime(31 * 60_000); });
+    expect(screen.queryByText('482 913')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Código do app de João' }).length).toBeGreaterThan(0);
+  } finally {
+    jest.useRealTimers();
+  }
 });

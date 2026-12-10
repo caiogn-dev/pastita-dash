@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../../services';
 import { entregasService } from '../../../services/entregas';
 import { operacaoService, type Entregador } from '../../../services/operacao';
 import { mascararTelefone } from '../../../components/ui/CampoDeTelefone';
+import { hora } from '../../entregas/montagem';
 
 export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
   const [lista, setLista] = useState<Entregador[] | null>(null);
@@ -21,8 +22,17 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [salvando, setSalvando] = useState(false);
-  // Código de entrar no app do entregador: some ao recarregar (vale 30 min, uma vez).
-  const [codigos, setCodigos] = useState<Record<string, string>>({});
+  // Código de entrar no app do entregador: vale 30 min (pode entrar de novo
+  // com ele até lá). Vencido, some e o botão volta — em 10/12 o dono passou
+  // ao entregador um código que ainda estava na tela, já vencido.
+  const [codigos, setCodigos] = useState<Record<string, { codigo: string; expira: string }>>({});
+  const [agora, setAgora] = useState(() => Date.now());
+  const algumVivo = Object.values(codigos).some((c) => new Date(c.expira).getTime() > agora);
+  useEffect(() => {
+    if (!algumVivo) return undefined;
+    const id = setInterval(() => setAgora(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, [algumVivo]);
 
   const carregar = useCallback(async () => {
     setFalhou(false);
@@ -62,8 +72,9 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
 
   const gerarCodigo = async (e: Entregador) => {
     try {
-      const { codigo } = await entregasService.codigoDoApp(loja, e.id);
-      setCodigos((atual) => ({ ...atual, [e.id]: `${codigo.slice(0, 3)} ${codigo.slice(3)}` }));
+      const { codigo, expira_em } = await entregasService.codigoDoApp(loja, e.id);
+      setAgora(Date.now());
+      setCodigos((atual) => ({ ...atual, [e.id]: { codigo: `${codigo.slice(0, 3)} ${codigo.slice(3)}`, expira: expira_em } }));
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
@@ -89,13 +100,19 @@ export const EntregadoresSection: React.FC<{ loja: string }> = ({ loja }) => {
                   { chave: 'telefone', cabecalho: 'WhatsApp', render: (e) => (e.telefone ? mascararTelefone(e.telefone) : '—') },
                   {
                     chave: 'app', cabecalho: 'App do entregador',
-                    render: (e) => (codigos[e.id] ? (
-                      <span title="Vale por 30 minutos, uma vez" className="font-mono text-sm font-bold tracking-wider">{codigos[e.id]}</span>
+                    render: (e) => {
+                      const c = codigos[e.id];
+                      return c && new Date(c.expira).getTime() > agora ? (
+                      <span className="inline-flex items-baseline gap-2">
+                        <span className="font-mono text-sm font-bold tracking-wider">{c.codigo}</span>
+                        <span className="text-xs text-fg-muted-token">até {hora(c.expira)}</span>
+                      </span>
                     ) : (
                       <Button variant="ghost" size="xs" disabled={!e.is_active} onClick={() => gerarCodigo(e)} aria-label={`Código do app de ${e.nome}`}>
                         Código do app
                       </Button>
-                    )),
+                    );
+                    },
                   },
                   {
                     chave: 'ativo', cabecalho: 'Ativo', alinhamento: 'direita',
