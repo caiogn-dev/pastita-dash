@@ -30,6 +30,7 @@ jest.mock('../MapaDasEntregas', () => ({ MapaDasEntregas: () => <div data-testid
 const servico = {
   doDia: jest.fn(), recomendar: jest.fn(), previa: jest.fn(), enviar: jest.fn(), cancelar: jest.fn(),
   iniciar: jest.fn(), entregue: jest.fn(), naoEntregue: jest.fn(), turno: jest.fn(), codigoDoApp: jest.fn(),
+  reordenar: jest.fn(), editar: jest.fn(), tirarParada: jest.fn(),
 };
 jest.mock('../../../services/entregas', () => ({ entregasService: servico }));
 
@@ -141,7 +142,7 @@ test('Na rua mostra o progresso e marca entregue pelo painel', async () => {
   await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
   const rua = screen.getByRole('region', { name: 'Rotas na rua' });
   expect(within(rua).getByText('Rota 1 · 1 de 2 entregues')).toBeInTheDocument();
-  await userEvent.click(within(rua).getByRole('button', { name: 'Parada 2' }));
+  await userEvent.click(within(rua).getByRole('button', { name: 'Parada 2 da Rota 1' }));
   await userEvent.click(screen.getByRole('menuitem', { name: 'Entregue' }));
   await waitFor(() => expect(servico.entregue).toHaveBeenCalledWith('ce-saladas', 'p2'));
 });
@@ -210,5 +211,93 @@ describe('rascunho sobrevive a atualizar a página', () => {
     const fila = await screen.findByRole('region', { name: 'Para sair' });
     // Vale a sugestão de hoje (a = 1·1), não a ordem guardada de ontem (b primeiro).
     await waitFor(() => expect(within(within(fila).getByText('Cliente a').closest('li') as HTMLElement).getByText('1·1')).toBeInTheDocument());
+  });
+});
+
+// 11/12: rota da Polliana, Master Técnica e Danielly. O cliente pediu para ser o
+// primeiro e a loja só conseguia cancelar a rota inteira e refazer.
+describe('mexer numa rota que já foi enviada', () => {
+  const guilhermy = { id: 'guilhermy', nome: 'Guilhermy', telefone: '5563999990001', no_turno: true, ocupado: true, app_ultimo_acesso: null };
+  const paradaDe = (id: string, ordem: number, p: PedidoDaEntrega) => ({
+    id, ordem, status: 'pendente' as const, motivo: '', lat: 1, lng: 1, endereco: '', eta: null, resolvida_em: null,
+    km: '2.00', estimativa: '8.00', pedidos: [p],
+  });
+  const enviada = (): RotaDaCasa => ({
+    ...rotaNaRua(), id: 'rota-7', numero: 7, status: 'enviada', iniciada_em: null,
+    entregador: { id: 'guilhermy', nome: 'Guilhermy', telefone: '5563999990001' },
+    paradas: [
+      paradaDe('p-pol', 1, pedido('pol', { cliente: 'Polliana' })),
+      paradaDe('p-mas', 2, pedido('mas', { cliente: 'Master Técnica' })),
+      paradaDe('p-dan', 3, pedido('dan', { cliente: 'Danielly' })),
+    ],
+  });
+  const outra = (): RotaDaCasa => ({
+    ...enviada(), id: 'rota-8', numero: 8, entregador: { id: 'felipe', nome: 'Felipe', telefone: '5563999990000' },
+    paradas: [paradaDe('p-mar', 1, pedido('mar', { cliente: 'Mariana' }))],
+  });
+
+  const abrirNaRua = async () => {
+    renderizar();
+    await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
+    return screen.getByRole('region', { name: 'Rotas na rua' });
+  };
+
+  beforeEach(() => {
+    servico.doDia.mockResolvedValue(dia({ fila: [pedido('x', { cliente: 'Fila' })], entregadores: [felipe, guilhermy], rotas: [enviada(), outra()] }));
+    servico.reordenar.mockResolvedValue(enviada());
+    servico.editar.mockResolvedValue(enviada());
+    servico.tirarParada.mockResolvedValue(undefined);
+  });
+
+  test('"Fazer agora" põe a Master Técnica na frente', async () => {
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Parada 2 da Rota 7' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fazer agora' }));
+    await waitFor(() => expect(servico.reordenar).toHaveBeenCalledWith('ce-saladas', 'rota-7', ['p-mas', 'p-pol', 'p-dan']));
+  });
+
+  test('descer troca com a de baixo', async () => {
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Parada 1 da Rota 7' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Descer' }));
+    await waitFor(() => expect(servico.reordenar).toHaveBeenCalledWith('ce-saladas', 'rota-7', ['p-mas', 'p-pol', 'p-dan']));
+  });
+
+  test('tirar um pedido da rota sem cancelar a rota inteira', async () => {
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Parada 3 da Rota 7' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Tirar da rota' }));
+    await waitFor(() => expect(servico.tirarParada).toHaveBeenCalledWith('ce-saladas', 'p-dan'));
+    expect(servico.cancelar).not.toHaveBeenCalled();
+  });
+
+  test('mover o pedido para outra rota que ainda não saiu', async () => {
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Parada 3 da Rota 7' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mover para a Rota 8 · Felipe' }));
+    await waitFor(() => expect(servico.editar).toHaveBeenCalledWith('ce-saladas', 'rota-8', { paradas: [['mar'], ['dan']] }));
+  });
+
+  test('passar a rota para outro entregador', async () => {
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Rota 7' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Passar para Felipe' }));
+    await waitFor(() => expect(servico.editar).toHaveBeenCalledWith('ce-saladas', 'rota-7', { entregador: 'felipe' }));
+  });
+
+  test('pedido da fila entra numa rota já enviada', async () => {
+    await abrirNaRua();
+    const fila = screen.getByRole('region', { name: 'Ainda sem rota' });
+    await userEvent.click(within(fila).getByRole('button', { name: /Pôr o pedido .* numa rota/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rota 7 · Guilhermy (enviada)' }));
+    await waitFor(() => expect(servico.editar).toHaveBeenCalledWith('ce-saladas', 'rota-7', { paradas: [['pol'], ['mas'], ['dan'], ['x']] }));
+  });
+
+  test('rota já na rua: tirar avisa que volta para a fila e não oferece mover', async () => {
+    servico.doDia.mockResolvedValue(dia({ fila: [], entregadores: [felipe, guilhermy], rotas: [{ ...enviada(), status: 'em_andamento', iniciada_em: '2026-12-09T14:02:00Z' }, outra()] }));
+    const rua = await abrirNaRua();
+    await userEvent.click(within(rua).getByRole('button', { name: 'Parada 3 da Rota 7' }));
+    expect(screen.getByRole('menuitem', { name: 'Tirar da rota (volta para a fila)' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /Mover para/ })).not.toBeInTheDocument();
   });
 });

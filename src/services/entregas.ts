@@ -153,6 +153,16 @@ export const entregasService = {
     (await api.post(`${base(slug)}/rotas/${rota}/cancelar/`)).data,
   iniciar: async (slug: string, rota: string): Promise<{ rota: RotaDaCasa; em_preparo: string[] }> =>
     (await api.post(`${base(slug)}/rotas/${rota}/iniciar/`)).data,
+  /** Nova ordem do que falta (ids das paradas pendentes). Vale para enviada e na rua. */
+  reordenar: async (slug: string, rota: string, paradas: string[]): Promise<RotaDaCasa> =>
+    (await api.post(`${base(slug)}/rotas/${rota}/ordem/`, { paradas })).data,
+  /** Rota enviada que ainda não saiu: troca entregador e/ou as paradas (pedidos por parada). */
+  editar: async (slug: string, rota: string, dados: { entregador?: string; paradas?: string[][] }): Promise<RotaDaCasa> =>
+    (await api.patch(`${base(slug)}/rotas/${rota}/`, dados)).data,
+  /** Tira a parada. Na rua, o pedido volta para a fila como "voltou". */
+  tirarParada: async (slug: string, parada: string): Promise<void> => {
+    await api.delete(`${base(slug)}/paradas/${parada}/`);
+  },
   entregue: async (slug: string, parada: string): Promise<RotaDaCasa> =>
     (await api.post(`${base(slug)}/paradas/${parada}/entregue/`)).data,
   naoEntregue: async (slug: string, parada: string, motivo: string): Promise<RotaDaCasa> =>

@@ -22,7 +22,7 @@ import { cn } from '../../utils/cn';
 import { FilaDePedidos, type LugarNaRota } from './FilaDePedidos';
 import { MapaDasEntregas, type LinhaDoMapa, type MotoDoMapa, type PinoDoMapa } from './MapaDasEntregas';
 import {
-  aplicarPrevia, conciliar, corDaRota, esquecerRascunho, filtrarFila, guardarRascunho, lerRascunho, moverParada,
+  aplicarPrevia, conciliar, corDaRota, esquecerRascunho, filtrarFila, gruposDaRota, guardarRascunho, lerRascunho, moverParada,
   novaRota, ondeEsta, paraEnviar, porNaRota, proximoRascunho, rascunhoDaRecomendacao, semRota, tirarParada, trocarEntregador, type Lugar, type RotaRascunho,
 } from './montagem';
 import { NaRua } from './NaRua';
@@ -31,6 +31,8 @@ import { RotasParaEnviar } from './RotasParaEnviar';
 type Vista = 'montar' | 'rua';
 const ATIVAS = new Set(['enviada', 'em_andamento']);
 const CINZA = '#a89880';
+/** Chave dos destinos da fila que são rotas já enviadas (as do rascunho são r1, r2…). */
+const ENVIADA = 'enviada:';
 
 export const EntregasPage: React.FC = () => {
   const { storeId, storeSlug } = useStore();
@@ -344,15 +346,30 @@ export const EntregasPage: React.FC = () => {
             marca={marca}
             onMarca={setMarca}
             lugarDe={lugarDe}
-            destinos={montar ? rascunho.map((r) => ({
-              chave: r.chave,
-              rotulo: `Rota ${numeroDe(r.chave)}${r.entregadorId ? ` · ${dados.entregadores.find((e) => e.id === r.entregadorId)?.nome ?? ''}` : ''}`,
-            })) : []}
-            onPor={(id, c) => mexer((rs) => {
-              if (c) return porNaRota(rs, c, id);
-              const comNova = novaRota(rs);
-              return porNaRota(comNova, comNova[comNova.length - 1].chave, id);
-            })}
+            destinos={[
+              ...(montar ? rascunho.map((r) => ({
+                chave: r.chave,
+                rotulo: `Rota ${numeroDe(r.chave)}${r.entregadorId ? ` · ${dados.entregadores.find((e) => e.id === r.entregadorId)?.nome ?? ''}` : ''}`,
+              })) : []),
+              // Rota enviada que ainda não saiu também recebe pedido (vai direto, sem rascunho).
+              ...naRua.filter((r) => r.status === 'enviada').map((r) => ({
+                chave: `${ENVIADA}${r.id}`, rotulo: `Rota ${r.numero} · ${r.entregador.nome} (enviada)`,
+              })),
+            ]}
+            onPor={(id, c) => {
+              const enviada = c?.startsWith(ENVIADA) ? naRua.find((r) => r.id === c.slice(ENVIADA.length)) : undefined;
+              if (enviada) {
+                void naRota(enviada, () => entregasService.editar(loja, enviada.id, { paradas: [...gruposDaRota(enviada), [id]] }),
+                  `Pedido na Rota ${enviada.numero}`);
+                return;
+              }
+              if (!montar) setVista('montar');
+              mexer((rs) => {
+                if (c) return porNaRota(rs, c, id);
+                const comNova = novaRota(rs);
+                return porNaRota(comNova, comNova[comNova.length - 1].chave, id);
+              });
+            }}
             levadosPeloApp={dados.levados_pelo_app}
             rotaDestacada={montar ? destaque : null}
           />
@@ -392,6 +409,20 @@ export const EntregasPage: React.FC = () => {
               onEntregue={(p) => { const r = rotaDaParada(p); if (r) void naRota(r, () => entregasService.entregue(loja, p.id), 'Entregue'); }}
               onNaoEntregue={(p, m) => { const r = rotaDaParada(p); if (r) void naRota(r, () => entregasService.naoEntregue(loja, p.id, m), 'Marcado como não entregue'); }}
               onMontar={() => setVista('montar')}
+              entregadores={dados.entregadores}
+              onReordenar={(r, ids) => { void naRota(r, () => entregasService.reordenar(loja, r.id, ids), 'Ordem trocada'); }}
+              onTirar={(r, p) => {
+                void naRota(r, () => entregasService.tirarParada(loja, p.id),
+                  r.status === 'enviada' ? 'Tirado da rota' : 'Tirado da rota — voltou para a fila');
+              }}
+              onMover={(p, d) => {
+                const ids = p.pedidos.map((x) => x.id);
+                void naRota(d, () => entregasService.editar(loja, d.id, { paradas: [...gruposDaRota(d), ids] }), `Movido para a Rota ${d.numero}`);
+              }}
+              onPassar={(r, id) => {
+                const nome = dados.entregadores.find((e) => e.id === id)?.nome ?? '';
+                void naRota(r, () => entregasService.editar(loja, r.id, { entregador: id }), `Rota ${r.numero} passou para ${nome}`);
+              }}
             />
           )}
         </div>

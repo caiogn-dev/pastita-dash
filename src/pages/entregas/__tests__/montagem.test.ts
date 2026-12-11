@@ -7,7 +7,7 @@
 import type { PedidoDaEntrega, Recomendacao, RotaDaCasa } from '../../../services/entregas';
 import {
   aplicarPrevia, conciliar, marcasDaFila, moverParada, notaDoPedido, novaRota, ondeEsta,
-  paraEnviar, porNaRota, proximoRascunho, rascunhoDaRecomendacao, semRota, sinalDaRota,
+  paraEnviar, pendentesComPrimeiro, pendentesTrocadas, porNaRota, proximoRascunho, rascunhoDaRecomendacao, semRota, sinalDaRota,
   filtrarFila, tirarParada, totalAoEntregador, trocarEntregador, progressoDaRota,
 } from '../montagem';
 
@@ -224,5 +224,24 @@ describe('na rua', () => {
     const velha = { ...pos, em: '2026-12-09T13:56:00Z' };
     expect(sinalDaRota(rota({ posicao: velha, sem_sinal: true }), agora)).toEqual({ texto: 'sem sinal há 4 min', tom: 'aviso' });
     expect(sinalDaRota(rota({}), agora)).toEqual({ texto: 'sem GPS — acompanhe pelo WhatsApp', tom: 'neutro' });
+  });
+});
+
+// 11/12: a loja e o entregador mexem na ordem do que FALTA; o que já foi
+// resolvido fica onde está (o servidor exige a lista exata das pendentes).
+describe('ordem do que falta numa rota que já saiu da montagem', () => {
+  const parada = (id: string, ordem: number, status: 'pendente' | 'entregue' = 'pendente') =>
+    ({ id, ordem, status, motivo: '', lat: null, lng: null, endereco: '', eta: null, resolvida_em: null, km: null, estimativa: null, pedidos: [] });
+  const rota = { paradas: [parada('a', 1, 'entregue'), parada('b', 2), parada('c', 3), parada('d', 4)] } as never;
+
+  it('fazer agora põe a parada na frente das outras pendentes', () => {
+    expect(pendentesComPrimeiro(rota, 'd')).toEqual(['d', 'b', 'c']);
+  });
+
+  it('subir e descer trocam com a vizinha pendente, sem passar da ponta', () => {
+    expect(pendentesTrocadas(rota, 'c', -1)).toEqual(['c', 'b', 'd']);
+    expect(pendentesTrocadas(rota, 'c', 1)).toEqual(['b', 'd', 'c']);
+    expect(pendentesTrocadas(rota, 'b', -1)).toBeNull();
+    expect(pendentesTrocadas(rota, 'd', 1)).toBeNull();
   });
 });

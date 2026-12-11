@@ -250,6 +250,35 @@ export function marcasDaFila(fila: PedidoDaEntrega[]): { nome: string; sigla: st
 
 // ── Na rua ────────────────────────────────────────────────────────────────
 
+// ── Rota que já saiu da montagem (enviada ou na rua) ─────────────────────
+// O servidor recebe a lista exata das paradas PENDENTES na ordem nova; as
+// resolvidas ficam na frente, como foram.
+
+const pendentesDe = (rota: RotaDaCasa) => [...rota.paradas]
+  .sort((a, b) => a.ordem - b.ordem)
+  .filter((p) => p.status === 'pendente')
+  .map((p) => p.id);
+
+/** "Fazer agora": a parada vai para a frente das outras pendentes. */
+export function pendentesComPrimeiro(rota: RotaDaCasa, paradaId: string): string[] {
+  return [paradaId, ...pendentesDe(rota).filter((id) => id !== paradaId)];
+}
+
+/** Subir (-1) ou descer (+1) entre as pendentes; null quando já está na ponta. */
+export function pendentesTrocadas(rota: RotaDaCasa, paradaId: string, passo: -1 | 1): string[] | null {
+  const ids = pendentesDe(rota);
+  const i = ids.indexOf(paradaId);
+  const j = i + passo;
+  if (i < 0 || j < 0 || j >= ids.length) return null;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  return ids;
+}
+
+/** Os pedidos da rota em grupos por parada, na ordem — o formato do PATCH. */
+export function gruposDaRota(rota: RotaDaCasa): string[][] {
+  return [...rota.paradas].sort((a, b) => a.ordem - b.ordem).map((p) => p.pedidos.map((x) => x.id));
+}
+
 export function progressoDaRota(rota: RotaDaCasa): { feitas: number; total: number } {
   return { feitas: rota.paradas.filter((p) => p.status !== 'pendente').length, total: rota.paradas.length };
 }

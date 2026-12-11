@@ -8,9 +8,12 @@ import { ClipboardDocumentIcon, PhoneIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 
 import { Button, RowActions } from '../../components/ui';
-import type { ParadaDaRota, RotaDaCasa } from '../../services/entregas';
+import type { EntregadorDaCasa, ParadaDaRota, RotaDaCasa } from '../../services/entregas';
 import { cn } from '../../utils/cn';
-import { COR_DO_TOM, MOTIVOS_DE_NAO_ENTREGA, corDaRota, hora, progressoDaRota, sinalDaRota } from './montagem';
+import {
+  COR_DO_TOM, MOTIVOS_DE_NAO_ENTREGA, corDaRota, hora, pendentesComPrimeiro, pendentesTrocadas, progressoDaRota,
+  sinalDaRota,
+} from './montagem';
 import { SeloDaMarca } from './pecas';
 
 interface Props {
@@ -25,12 +28,22 @@ interface Props {
   onEntregue: (parada: ParadaDaRota) => void;
   onNaoEntregue: (parada: ParadaDaRota, motivo: string) => void;
   onMontar: () => void;
+  /** Quem pode receber a rota no lugar do atual (só enquanto ela não saiu). */
+  entregadores: EntregadorDaCasa[];
+  /** Nova ordem das pendentes (ids), para rota enviada ou na rua. */
+  onReordenar: (rota: RotaDaCasa, paradas: string[]) => void;
+  /** Tira a parada; na rua o pedido volta para a fila. */
+  onTirar: (rota: RotaDaCasa, parada: ParadaDaRota) => void;
+  /** Leva a parada para outra rota que também ainda não saiu. */
+  onMover: (parada: ParadaDaRota, destino: RotaDaCasa) => void;
+  onPassar: (rota: RotaDaCasa, entregadorId: string) => void;
 }
 
 const soDigitos = (t: string) => (t || '').replace(/\D/g, '');
 
 export const NaRua: React.FC<Props> = ({
   rotas, agora, semRota, ocupadas, rotaDestacada, onDestacar, onIniciar, onCancelar, onEntregue, onNaoEntregue, onMontar,
+  entregadores, onReordenar, onTirar, onMover, onPassar,
 }) => (
   <section aria-label="Rotas na rua" className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border-token bg-surface">
     <header className="flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
@@ -46,6 +59,9 @@ export const NaRua: React.FC<Props> = ({
         const tel = soDigitos(r.entregador.telefone);
         const ocupada = ocupadas.has(r.id);
         const proxima = r.paradas.find((p) => p.status === 'pendente');
+        const naLoja = r.status === 'enviada';
+        const destinos = naLoja ? rotas.filter((o) => o.id !== r.id && o.status === 'enviada') : [];
+        const outros = naLoja ? entregadores.filter((e) => e.id !== r.entregador.id) : [];
         return (
           <article key={r.id} className="flex flex-col gap-2.5 rounded-xl border bg-surface-2 p-3" style={{ borderColor: rotaDestacada === r.numero ? cor : undefined }}>
             <div className="flex items-center gap-2">
@@ -72,7 +88,8 @@ export const NaRua: React.FC<Props> = ({
                 <RowActions
                   rotulo={`Rota ${r.numero}`}
                   acoes={[
-                    ...(r.status === 'enviada' ? [{ rotulo: 'Saiu agora', onClick: () => onIniciar(r), desabilitada: ocupada }] : []),
+                    ...(naLoja ? [{ rotulo: 'Saiu agora', onClick: () => onIniciar(r), desabilitada: ocupada }] : []),
+                    ...outros.map((e) => ({ rotulo: `Passar para ${e.nome}`, onClick: () => onPassar(r, e.id), desabilitada: ocupada })),
                     { rotulo: 'Cancelar a rota', onClick: () => onCancelar(r), destrutiva: true, desabilitada: ocupada },
                   ]}
                 />
@@ -120,11 +137,11 @@ export const NaRua: React.FC<Props> = ({
                     </span>
                     {feita ? <span /> : (
                       <RowActions
-                        rotulo={`Parada ${p.ordem}`}
-                        acoes={[
-                          { rotulo: 'Entregue', onClick: () => onEntregue(p), desabilitada: ocupada },
-                          ...MOTIVOS_DE_NAO_ENTREGA.map((m) => ({ rotulo: `Não entregue — ${m.toLowerCase()}`, onClick: () => onNaoEntregue(p, m), desabilitada: ocupada })),
-                        ]}
+                        rotulo={`Parada ${p.ordem} da Rota ${r.numero}`}
+                        acoes={acoesDaParada(r, p, {
+                          ehProxima, naLoja, ocupada, destinos,
+                          onReordenar, onTirar, onMover, onEntregue, onNaoEntregue,
+                        })}
                       />
                     )}
                   </li>
@@ -142,3 +159,41 @@ export const NaRua: React.FC<Props> = ({
     </footer>
   </section>
 );
+
+interface Contexto {
+  ehProxima: boolean;
+  naLoja: boolean;
+  ocupada: boolean;
+  destinos: RotaDaCasa[];
+  onReordenar: Props['onReordenar'];
+  onTirar: Props['onTirar'];
+  onMover: Props['onMover'];
+  onEntregue: Props['onEntregue'];
+  onNaoEntregue: Props['onNaoEntregue'];
+}
+
+/**
+ * O ⋮ de uma parada pendente. Ordem primeiro (é o que o cliente pede pelo
+ * WhatsApp: "entrega a minha antes"), depois para onde ela vai, depois o
+ * desfecho. Entregue/Não entregue só valem com a rota na rua.
+ */
+function acoesDaParada(r: RotaDaCasa, p: ParadaDaRota, c: Contexto) {
+  const subir = pendentesTrocadas(r, p.id, -1);
+  const descer = pendentesTrocadas(r, p.id, 1);
+  return [
+    ...(!c.ehProxima ? [{ rotulo: 'Fazer agora', onClick: () => c.onReordenar(r, pendentesComPrimeiro(r, p.id)), desabilitada: c.ocupada }] : []),
+    ...(subir ? [{ rotulo: 'Subir', onClick: () => c.onReordenar(r, subir), desabilitada: c.ocupada }] : []),
+    ...(descer ? [{ rotulo: 'Descer', onClick: () => c.onReordenar(r, descer), desabilitada: c.ocupada }] : []),
+    ...c.destinos.map((d) => ({
+      rotulo: `Mover para a Rota ${d.numero} · ${d.entregador.nome}`, onClick: () => c.onMover(p, d), desabilitada: c.ocupada,
+    })),
+    ...(!c.naLoja ? [
+      { rotulo: 'Entregue', onClick: () => c.onEntregue(p), desabilitada: c.ocupada },
+      ...MOTIVOS_DE_NAO_ENTREGA.map((m) => ({ rotulo: `Não entregue — ${m.toLowerCase()}`, onClick: () => c.onNaoEntregue(p, m), desabilitada: c.ocupada })),
+    ] : []),
+    {
+      rotulo: c.naLoja ? 'Tirar da rota' : 'Tirar da rota (volta para a fila)',
+      onClick: () => c.onTirar(r, p), destrutiva: true, desabilitada: c.ocupada,
+    },
+  ];
+}
