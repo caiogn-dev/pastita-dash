@@ -86,3 +86,24 @@ test('adicionar de novo o mesmo produto soma a quantidade', () => {
   act(() => { result.current.addToCart(PRODUCT); });
   expect(result.current.cart).toEqual([{ product: PRODUCT, quantity: 2 }]);
 });
+
+// 11/12, pedido da Milla: o operador digitou "Escola Adventista". O servidor
+// achou o Colégio Adventista, cobrou R$ 7,28 por aquele ponto — e o pedido saiu
+// só com o texto, sem coordenada. Sem pino o pedido some do mapa e da sugestão
+// de rotas. O ponto que cobrou o frete é o ponto da entrega.
+test('nome de lugar digitado: o pedido sai com o ponto que o servidor usou para cobrar', async () => {
+  calculateDeliveryFee.mockResolvedValueOnce({
+    fee: 7.28, distance_km: 2.1, duration_minutes: 9, lat: -10.1949773, lng: -48.3113451,
+  });
+  const { result } = renderHook(() => useNewOrderWizard({ storeSlug: 'ce-saladas' }));
+  act(() => {
+    result.current.setCustomer({ id: 'c1', name: 'Milla', phone_number: '5563992848995', email: '' } as never);
+    result.current.addToCart(PRODUCT);
+    result.current.setFreeAddressText('Escola Adventista');
+  });
+  await act(async () => { await result.current.handleCalculateRoute('Escola Adventista'); });
+  await act(async () => { await result.current.handleSubmit(); });
+  const payload = (createOrder as jest.Mock).mock.calls.at(-1)[0];
+  expect(payload.delivery_fee).toBe(7.28);
+  expect(payload.delivery_address).toEqual({ lat: -10.1949773, lng: -48.3113451, raw_address: 'Escola Adventista' });
+});

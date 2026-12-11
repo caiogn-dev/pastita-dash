@@ -190,10 +190,14 @@ export function useNewOrderWizard(opts: UseNewOrderWizardOpts): NewOrderWizard {
     try {
       const data = await ordersService.calculateDeliveryFee(storeSlug, address, coords);
       setRouteQuote({ fee: data.fee, distance_km: data.distance_km, duration_minutes: data.duration_minutes });
-      // Link curto (maps.app.goo.gl) só o servidor resolve: o ponto volta na
-      // cotação. Sem isto o pedido saía só com o link, sem rua nem coordenada.
+      // O ponto que o servidor usou para cobrar o frete É o ponto da entrega:
+      // link curto (só o servidor resolve) e nome de lugar digitado ("Escola
+      // Adventista"). Antes só o link aproveitava o ponto; o nome cobrava pelo
+      // colégio e o pedido saía sem coordenada — fora do mapa e das rotas
+      // (pedido da Milla, 11/12). O servidor só devolve ponto confiável
+      // (`localizar`: rua com número ou estabelecimento), nunca o centro da cidade.
       const doServidor = data.lat != null && data.lng != null ? { lat: Number(data.lat), lng: Number(data.lng) } : null;
-      const ponto = coords ?? (eSoUmPontoNoMapa(address) ? doServidor : null);
+      const ponto = coords ?? doServidor;
       setRouteCoords(ponto);
       await nomearSeForPonto(address, ponto);
     } catch (err) {
