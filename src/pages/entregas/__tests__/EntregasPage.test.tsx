@@ -166,3 +166,49 @@ test('cancelar a rota pede confirmação antes', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Cancelar a rota 1' }));
   await waitFor(() => expect(servico.cancelar).toHaveBeenCalledWith('ce-saladas', 'rota-1'));
 });
+
+// 11/12, pedido da Milla: lançado à mão no PDV, sem pino. A sugestão nunca o
+// põe numa rota (não há onde no mapa), então o lojista põe pelo ⋮. Atualizar a
+// página (F5) jogava o rascunho fora e o pedido "saía da rota sozinho".
+describe('rascunho sobrevive a atualizar a página', () => {
+  beforeEach(() => window.sessionStorage.clear());
+
+  const semPino = pedido('m', { cliente: 'Milla', lat: null, lng: null, km: null, sem_localizacao: true, status: 'preparing', em_preparo: true });
+
+  test('pedido sem pino posto na rota pelo ⋮ continua lá depois do F5', async () => {
+    const d = dia({ fila: [pedido('a'), pedido('b'), semPino] });
+    d.recomendacao.sem_localizacao = ['m'];
+    servico.doDia.mockResolvedValue(d);
+    servico.previa.mockResolvedValue({ polyline: '', distancia_m: 7000, duracao_s: 1800, aproximado: false, paradas: [] });
+
+    const primeira = renderizar();
+    const fila = await screen.findByRole('region', { name: 'Para sair' });
+    await userEvent.click(within(fila).getByRole('button', { name: /Pôr o pedido .* numa rota/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rota 1 · Felipe' }));
+    expect(within(fila).getByText('1·3')).toBeInTheDocument();
+    primeira.unmount();
+
+    renderizar();
+    const denovo = await screen.findByRole('region', { name: 'Para sair' });
+    await waitFor(() => expect(within(denovo).getByText('1·3')).toBeInTheDocument());
+  });
+
+  test('sem mexer em nada, atualizar traz a sugestão nova (nada guardado)', async () => {
+    servico.doDia.mockResolvedValue(dia());
+    const primeira = renderizar();
+    await screen.findByRole('region', { name: 'Para sair' });
+    primeira.unmount();
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  test('o rascunho de outro dia não volta', async () => {
+    window.sessionStorage.setItem('entregas:rascunho:ce-saladas:2026-12-08', JSON.stringify({
+      dia: '2026-12-08',
+      rotas: [{ chave: 'r1', entregadorId: 'felipe', paradas: [{ pedidos: ['b'], eta: null, km: null, estimativa: null, atrasa: false }, { pedidos: ['a'], eta: null, km: null, estimativa: null, atrasa: false }], polyline: '', distancia_m: null, duracao_s: null, aproximado: false, mexida: true }],
+    }));
+    renderizar();
+    const fila = await screen.findByRole('region', { name: 'Para sair' });
+    // Vale a sugestão de hoje (a = 1·1), não a ordem guardada de ontem (b primeiro).
+    await waitFor(() => expect(within(within(fila).getByText('Cliente a').closest('li') as HTMLElement).getByText('1·1')).toBeInTheDocument());
+  });
+});

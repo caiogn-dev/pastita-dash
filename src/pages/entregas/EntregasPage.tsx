@@ -22,8 +22,8 @@ import { cn } from '../../utils/cn';
 import { FilaDePedidos, type LugarNaRota } from './FilaDePedidos';
 import { MapaDasEntregas, type LinhaDoMapa, type MotoDoMapa, type PinoDoMapa } from './MapaDasEntregas';
 import {
-  aplicarPrevia, corDaRota, filtrarFila, moverParada, novaRota, ondeEsta, paraEnviar, porNaRota,
-  proximoRascunho, rascunhoDaRecomendacao, semRota, tirarParada, trocarEntregador, type Lugar, type RotaRascunho,
+  aplicarPrevia, conciliar, corDaRota, esquecerRascunho, filtrarFila, guardarRascunho, lerRascunho, moverParada,
+  novaRota, ondeEsta, paraEnviar, porNaRota, proximoRascunho, rascunhoDaRecomendacao, semRota, tirarParada, trocarEntregador, type Lugar, type RotaRascunho,
 } from './montagem';
 import { NaRua } from './NaRua';
 import { RotasParaEnviar } from './RotasParaEnviar';
@@ -53,6 +53,8 @@ export const EntregasPage: React.FC = () => {
   const tocado = useRef(false);
   const atual = useRef<RotaRascunho[]>([]);
   atual.current = rascunho;
+  // O rascunho guardado na aba volta uma vez por dia aberto (F5 não perde o trabalho).
+  const restaurado = useRef(false);
 
   const chave = useMemo(() => ['entregas', loja, dia] as const, [loja, dia]);
   const consulta = useQuery({
@@ -71,6 +73,7 @@ export const EntregasPage: React.FC = () => {
   // Dia trocado: o rascunho de hoje não vale para amanhã.
   useEffect(() => {
     tocado.current = false;
+    restaurado.current = false;
     setRascunho([]);
   }, [dia, loja]);
 
@@ -78,8 +81,27 @@ export const EntregasPage: React.FC = () => {
   // o trabalho do lojista fica e só sai o que deixou a fila.
   useEffect(() => {
     if (!dados) return;
+    if (!restaurado.current) {
+      restaurado.current = true;
+      const salvo = lerRascunho(dados.loja_base.slug, dados.dia);
+      if (salvo) {
+        tocado.current = true;
+        setRascunho(conciliar(salvo, new Set(dados.fila.map((p) => p.id))));
+        return;
+      }
+    }
     setRascunho((r) => proximoRascunho(r, dados.recomendacao, dados.fila, tocado.current));
   }, [dados]);
+
+  // Mexeu: guarda na aba. Voltou para a sugestão (Refazer): esquece.
+  const dadosAtuais = useRef(dados);
+  dadosAtuais.current = dados;
+  useEffect(() => {
+    const d = dadosAtuais.current;
+    if (!d) return;
+    if (tocado.current) guardarRascunho(d.loja_base.slug, d.dia, rascunho);
+    else esquecerRascunho(d.loja_base.slug, d.dia);
+  }, [rascunho]);
 
   const recarregar = useCallback(() => cliente.invalidateQueries({ queryKey: chave }), [cliente, chave]);
 

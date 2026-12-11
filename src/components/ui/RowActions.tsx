@@ -16,7 +16,8 @@
  * `stopPropagation` no gatilho é obrigatório: as linhas são clicáveis, e sem
  * ele abrir o menu navegaria para o detalhe, levando o menu junto.
  */
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EllipsisVerticalIcon } from '@heroicons/react/24/outline';
 
 import { cn } from '../../utils/cn';
@@ -37,10 +38,47 @@ export interface RowActionsProps {
   className?: string;
 }
 
+export interface PosicaoDoMenu {
+  top: number;
+  left: number;
+  /** Só quando não cabe inteiro em nenhum dos lados: o menu rola por dentro. */
+  maxHeight?: number;
+}
+
+const FOLGA = 4;
+
+/**
+ * Onde o menu aparece, em coordenadas da janela (position: fixed).
+ *
+ * Embaixo e alinhado pela direita do gatilho, como sempre foi nas tabelas.
+ * Sem espaço embaixo, abre em cima; alinhado pela direita sairia da tela pela
+ * esquerda (kebab na borda esquerda, caso da fila de Entregas), abre para a
+ * direita. Nunca sai da janela.
+ */
+export function posicaoDoMenu(
+  gatilho: { top: number; bottom: number; left: number; right: number },
+  menu: { largura: number; altura: number },
+  janela: { largura: number; altura: number },
+  margem = 8,
+): PosicaoDoMenu {
+  let left = gatilho.right - menu.largura;
+  if (left < margem) left = gatilho.left;
+  left = Math.max(margem, Math.min(left, janela.largura - margem - menu.largura));
+
+  const abaixo = janela.altura - margem - (gatilho.bottom + FOLGA);
+  const acima = gatilho.top - FOLGA - margem;
+  if (menu.altura <= abaixo) return { top: gatilho.bottom + FOLGA, left };
+  if (menu.altura <= acima) return { top: gatilho.top - FOLGA - menu.altura, left };
+  if (abaixo >= acima) return { top: gatilho.bottom + FOLGA, left, maxHeight: abaixo };
+  return { top: margem, left, maxHeight: acima };
+}
+
 export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className }) => {
   const [aberto, setAberto] = useState(false);
   const [foco, setFoco] = useState(-1);
+  const [posicao, setPosicao] = useState<PosicaoDoMenu | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const gatilho = useRef<HTMLButtonElement>(null);
   const itens = useRef<(HTMLButtonElement | null)[]>([]);
   // Quando o menu abre por ArrowUp no gatilho, o foco deve cair no ÚLTIMO item
@@ -99,6 +137,30 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto]);
 
+  // O menu mora no <body> (fora de qualquer overflow que o cortaria) e segue o
+  // gatilho quando a lista rola ou a janela muda de tamanho.
+  useLayoutEffect(() => {
+    if (!aberto) return undefined;
+    const posicionar = () => {
+      const g = gatilho.current;
+      const m = menu.current;
+      if (!g || !m) return;
+      setPosicao(posicaoDoMenu(
+        g.getBoundingClientRect(),
+        { largura: m.offsetWidth, altura: m.scrollHeight },
+        { largura: window.innerWidth, altura: window.innerHeight },
+      ));
+    };
+    posicionar();
+    window.addEventListener('resize', posicionar);
+    window.addEventListener('scroll', posicionar, true);
+    return () => {
+      window.removeEventListener('resize', posicionar);
+      window.removeEventListener('scroll', posicionar, true);
+      setPosicao(null);
+    };
+  }, [aberto]);
+
   useEffect(() => {
     if (!aberto) return;
     const aoTeclar = (e: KeyboardEvent) => {
@@ -107,7 +169,9 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
     const aoClicarFora = (e: MouseEvent) => {
       // Clique fora fecha, mas NÃO rouba o foco de volta ao gatilho: o foco
       // deve seguir para onde o usuário clicou.
-      if (raiz.current && !raiz.current.contains(e.target as Node)) fechar(false);
+      const alvo = e.target as Node;
+      if (raiz.current?.contains(alvo) || menu.current?.contains(alvo)) return;
+      fechar(false);
     };
     document.addEventListener('keydown', aoTeclar);
     document.addEventListener('mousedown', aoClicarFora);
@@ -197,8 +261,9 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
         <EllipsisVerticalIcon className="h-5 w-5" />
       </button>
 
-      {aberto && (
+      {aberto && createPortal(
         <div
+          ref={menu}
           role="menu"
           // O menu carrega o nome do REGISTRO. Sem isso, um leitor de tela
           // anuncia só "Editar" e o usuário perde de qual cupom se trata —
@@ -206,7 +271,17 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
           aria-label={rotulo}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={aoTeclarNoMenu}
-          className="absolute right-0 z-30 mt-1 min-w-44 overflow-hidden rounded border border-border-token bg-surface py-1 shadow-lg"
+          // Até medir, transparente (e não `visibility: hidden`, que tiraria o
+          // foco que o efeito de abertura põe no primeiro item).
+          style={{
+            position: 'fixed',
+            top: posicao?.top ?? 0,
+            left: posicao?.left ?? 0,
+            maxHeight: posicao?.maxHeight,
+            opacity: posicao ? 1 : 0,
+            zIndex: 9999,
+          }}
+          className="min-w-44 overflow-y-auto rounded border border-border-token bg-surface py-1 shadow-lg"
         >
           {ordenadas.map((a, idx) => (
             <Fragment key={a.rotulo}>
@@ -216,7 +291,8 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
               {item(a, idx)}
             </Fragment>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

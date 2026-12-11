@@ -173,6 +173,9 @@ describe('fila', () => {
       .toEqual({ texto: 'Cobrar R$ 52,00 — Dinheiro · Troco para R$ 100,00 — levar R$ 48,00', tom: 'aviso' });
     expect(notaDoPedido(pedido('a'))).toEqual({ texto: 'Pago · PIX', tom: 'neutro' });
     expect(notaDoPedido(pedido('a', { sem_localizacao: true }))).toEqual({ texto: 'sem localização no mapa', tom: 'aviso' });
+    // Pedido lançado à mão sem pino e já em preparo (Milla, 11/12): o aviso do
+    // mapa é o que explica por que ele não aparece nem entra na sugestão.
+    expect(notaDoPedido(pedido('a', { sem_localizacao: true, em_preparo: true }))).toEqual({ texto: 'sem localização no mapa', tom: 'aviso' });
   });
 
   test('busca por número, número do app, cliente ou bairro, sem acento', () => {

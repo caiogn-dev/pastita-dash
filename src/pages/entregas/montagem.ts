@@ -137,6 +137,48 @@ export function proximoRascunho(
   return conciliar(sugerido, naFila).filter((r, i) => r.paradas.length > 0 || sugerido[i].paradas.length === 0);
 }
 
+// ── Rascunho guardado na aba ─────────────────────────────────────────────
+// O rascunho vive no navegador até o Enviar. Sem guardar, atualizar a página
+// trazia de volta só a sugestão do servidor — e pedido sem pino (lançado à mão,
+// sem localização) nunca está nela: "saía da rota sozinho" (11/12).
+
+const chaveDoRascunho = (loja: string, dia: string) => `entregas:rascunho:${loja}:${dia}`;
+
+export function guardarRascunho(loja: string, dia: string, rotas: RotaRascunho[]): void {
+  try {
+    window.sessionStorage.setItem(chaveDoRascunho(loja, dia), JSON.stringify({ dia, rotas }));
+  } catch {
+    // Aba anônima/cota cheia: segue sem guardar, como era antes.
+  }
+}
+
+export function esquecerRascunho(loja: string, dia: string): void {
+  try {
+    window.sessionStorage.removeItem(chaveDoRascunho(loja, dia));
+  } catch {
+    // idem
+  }
+}
+
+const ehRota = (r: unknown): r is RotaRascunho => {
+  const x = r as RotaRascunho;
+  return Boolean(x) && typeof x.chave === 'string' && Array.isArray(x.paradas)
+    && x.paradas.every((p) => Array.isArray(p?.pedidos) && p.pedidos.every((id) => typeof id === 'string'));
+};
+
+/** O rascunho guardado deste dia, ou null (nada guardado, outro dia ou lixo). */
+export function lerRascunho(loja: string, dia: string): RotaRascunho[] | null {
+  try {
+    const bruto = window.sessionStorage.getItem(chaveDoRascunho(loja, dia));
+    if (!bruto) return null;
+    const salvo = JSON.parse(bruto) as { dia?: unknown; rotas?: unknown };
+    if (salvo.dia !== dia || !Array.isArray(salvo.rotas) || !salvo.rotas.every(ehRota)) return null;
+    return salvo.rotas;
+  } catch {
+    return null;
+  }
+}
+
 export function semRota(fila: PedidoDaEntrega[], rascunho: RotaRascunho[]): PedidoDaEntrega[] {
   const nalguma = new Set(rascunho.flatMap((r) => r.paradas.flatMap((p) => p.pedidos)));
   return fila.filter((p) => !nalguma.has(p.id));
@@ -174,12 +216,13 @@ export function aplicarPrevia(rota: RotaRascunho, previa: PreviaDaRota): RotaRas
 export type Tom = 'neutro' | 'info' | 'aviso' | 'ok' | 'erro';
 
 export function notaDoPedido(p: PedidoDaEntrega): { texto: string; tom: Tom } {
+  // Primeiro: sem pino o pedido não aparece no mapa nem entra na sugestão.
+  if (p.sem_localizacao) return { texto: 'sem localização no mapa', tom: 'aviso' };
   if (p.em_preparo) return { texto: 'em preparo', tom: 'info' };
   if (p.cobranca.cobrar) {
     const linhas = p.cobranca.linhas.map((l, i) => (i === 0 ? l.replace(/^COBRAR/, 'Cobrar') : l));
     return { texto: linhas.join(' · '), tom: 'aviso' };
   }
-  if (p.sem_localizacao) return { texto: 'sem localização no mapa', tom: 'aviso' };
   return { texto: (p.cobranca.linhas[0] || 'Pago').replace(/ — não cobrar$/, ''), tom: 'neutro' };
 }
 

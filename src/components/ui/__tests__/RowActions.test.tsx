@@ -21,7 +21,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { RowActions, linhaClicavel } from '../RowActions';
+import { RowActions, linhaClicavel, posicaoDoMenu } from '../RowActions';
 
 const abrir = jest.fn();
 const excluir = jest.fn();
@@ -245,6 +245,121 @@ describe('RowActions', () => {
       expect(abrir).toHaveBeenCalledTimes(1);
       expect(gatilho).toHaveFocus();
     });
+  });
+});
+
+// O menu abria `absolute` DENTRO do cartão. Na fila de Entregas o cartão mora
+// numa lista com rolagem e numa coluna `overflow-hidden`: o menu descia para
+// fora da área visível e era cortado — o lojista não conseguia pôr o pedido
+// numa rota (11/12). O menu agora mora no <body>, em posição fixa, e escolhe o
+// lado onde cabe.
+describe('menu nunca cortado pelo container', () => {
+  const rect = (r: Partial<DOMRect>) => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}), ...r }) as DOMRect;
+  let restaurar: (() => void)[] = [];
+  afterEach(() => { restaurar.forEach((f) => f()); restaurar = []; });
+
+  const simularLayout = (gatilho: Partial<DOMRect>, menu: { largura: number; altura: number }) => {
+    const rectOriginal = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      return this.getAttribute('aria-haspopup') === 'menu' ? rect(gatilho) : rect({});
+    };
+    const medidas = ['offsetWidth', 'scrollHeight'] as const;
+    const originais = medidas.map((m) => Object.getOwnPropertyDescriptor(HTMLElement.prototype, m));
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true, get() { return this.getAttribute('role') === 'menu' ? menu.largura : 0; },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+      configurable: true, get() { return this.getAttribute('role') === 'menu' ? menu.altura : 0; },
+    });
+    restaurar.push(() => {
+      HTMLElement.prototype.getBoundingClientRect = rectOriginal;
+      medidas.forEach((m, i) => {
+        if (originais[i]) Object.defineProperty(HTMLElement.prototype, m, originais[i] as PropertyDescriptor);
+        else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[m];
+      });
+    });
+  };
+
+  it('o menu não fica dentro de um container que corta (overflow hidden)', () => {
+    const { container } = render(
+      <div style={{ overflow: 'hidden', height: 40 }}>
+        <RowActions rotulo="Pôr o pedido 8634 numa rota" acoes={[{ rotulo: 'Nova rota', onClick: abrir }]} />
+      </div>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Pôr o pedido 8634 numa rota' }));
+    const menu = screen.getByRole('menu');
+    expect(container.contains(menu)).toBe(false);
+    expect(menu.style.position).toBe('fixed');
+  });
+
+  it('perto do pé da tela abre PARA CIMA, e no canto esquerdo abre para a direita', () => {
+    // O kebab da fila de Entregas fica na borda ESQUERDA do cartão: alinhado
+    // pela direita, o menu sairia da tela pela esquerda.
+    simularLayout({ top: 700, bottom: 724, left: 20, right: 46 }, { largura: 176, altura: 120 });
+    render(<RowActions rotulo="Ações" acoes={[{ rotulo: 'Rota 3 · Guilhermy', onClick: abrir }, { rotulo: 'Nova rota', onClick: abrir }]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
+    const menu = screen.getByRole('menu');
+    expect(menu.style.top).toBe(`${700 - 4 - 120}px`);
+    expect(menu.style.left).toBe('20px');
+  });
+
+  it('apertar o mouse dentro do menu não o fecha antes do clique', () => {
+    // O menu saiu da árvore DOM do gatilho: o "clicou fora" precisa saber
+    // que o menu é dele, senão o mousedown fecha e o clique cai no vazio.
+    render(<RowActions rotulo="Ações" acoes={[{ rotulo: 'Nova rota', onClick: abrir }]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
+    const item = screen.getByRole('menuitem', { name: 'Nova rota' });
+    fireEvent.mouseDown(item);
+    fireEvent.click(item);
+    expect(abrir).toHaveBeenCalledTimes(1);
+  });
+
+  it('clicar fora ainda fecha', () => {
+    render(<div><button type="button">fora</button><RowActions rotulo="Ações" acoes={[{ rotulo: 'Nova rota', onClick: abrir }]} /></div>);
+    fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'fora' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('clicar numa ação não dispara o clique do cartão/linha', () => {
+    const cliqueDaLinha = jest.fn();
+    render(
+      <div onClick={cliqueDaLinha}>
+        <RowActions rotulo="Ações" acoes={[{ rotulo: 'Nova rota', onClick: abrir }]} />
+      </div>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Nova rota' }));
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(cliqueDaLinha).not.toHaveBeenCalled();
+  });
+});
+
+describe('posicaoDoMenu', () => {
+  const janela = { largura: 1280, altura: 800 };
+  const menu = { largura: 176, altura: 120 };
+
+  it('com espaço, abre embaixo e alinhado pela direita do gatilho (como nas tabelas)', () => {
+    expect(posicaoDoMenu({ top: 100, bottom: 124, left: 1000, right: 1026 }, menu, janela))
+      .toEqual({ top: 128, left: 1026 - 176 });
+  });
+
+  it('sem espaço embaixo e com espaço em cima, abre em cima', () => {
+    expect(posicaoDoMenu({ top: 760, bottom: 784, left: 1000, right: 1026 }, menu, janela))
+      .toEqual({ top: 760 - 4 - 120, left: 850 });
+  });
+
+  it('não sai pela esquerda nem pela direita da tela', () => {
+    expect(posicaoDoMenu({ top: 100, bottom: 124, left: 10, right: 36 }, menu, janela).left).toBe(10);
+    expect(posicaoDoMenu({ top: 100, bottom: 124, left: 1270, right: 1296 }, menu, janela).left).toBe(1280 - 8 - 176);
+  });
+
+  it('não cabe nem em cima nem embaixo: usa o lado maior e limita a altura (rola dentro)', () => {
+    const alto = { largura: 176, altura: 900 };
+    expect(posicaoDoMenu({ top: 300, bottom: 324, left: 1000, right: 1026 }, alto, janela))
+      .toEqual({ top: 328, left: 850, maxHeight: 800 - 8 - 328 });
+    expect(posicaoDoMenu({ top: 600, bottom: 624, left: 1000, right: 1026 }, alto, janela))
+      .toEqual({ top: 8, left: 850, maxHeight: 600 - 4 - 8 });
   });
 });
 
