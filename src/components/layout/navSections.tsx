@@ -13,6 +13,7 @@ import {
   ArrowUpTrayIcon, UsersIcon, HandRaisedIcon,
   ArrowPathIcon,
   ArrowTrendingUpIcon,
+  ChartPieIcon,
   BellAlertIcon, CurrencyDollarIcon, MapPinIcon, MapIcon,
 } from '@heroicons/react/24/outline';
 
@@ -133,6 +134,9 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
     icon: MegaphoneIcon,
     items: [
       { name: 'Cupons',      href: storeHref('coupons'),  icon: TicketIcon, tambem: ['desconto'] },
+      // Cupom que nasce no cardápio (12/12): vale para toda loja, com ou sem
+      // WhatsApp conectado — o "Guardar no WhatsApp" usa o número do cadastro.
+      { name: 'Roleta de descontos', href: storeHref('roleta'), icon: ChartPieIcon, tambem: ['roleta', 'sorteio', 'gire e ganhe', 'prêmio'] },
       ...(automationEnabled ? [
         // A única tela de marketing que fala do dinheiro que já está na mesa.
         { name: 'Recuperador de vendas', href: '/marketing/recuperacao',      icon: ArrowPathIcon },
