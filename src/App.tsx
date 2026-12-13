@@ -45,6 +45,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ defa
 // E-commerce Pages
 const CouponsPage = lazy(() => import('./pages/coupons').then(m => ({ default: m.CouponsPage })));
 const FidelidadePage = lazy(() => import('./pages/loyalty/FidelidadePage'));
+const RoletaPage = lazy(() => import('./pages/marketing/roleta/RoletaPage'));
 const AssinantesPage = lazy(() => import('./pages/assinantes/AssinantesPage'));
 const LinkBioPage = lazy(() => import('./pages/bio/LinkBioPage'));
 const ProductsPage = lazy(() => import('./pages/products').then(m => ({ default: m.ProductsPage })));
@@ -255,6 +256,7 @@ const AppContent: React.FC = () => {
           <Route path="orders/:id" element={<PageBoundary><OrderDetailPage /></PageBoundary>} />
           <Route path="coupons" element={<PageBoundary><CouponsPage /></PageBoundary>} />
           <Route path="fidelidade" element={<PageBoundary><FidelidadePage /></PageBoundary>} />
+          <Route path="roleta" element={<PageBoundary><RoletaPage /></PageBoundary>} />
           <Route path="assinantes" element={<PageBoundary><AssinantesPage /></PageBoundary>} />
           <Route path="link-bio" element={<PageBoundary><LinkBioPage /></PageBoundary>} />
           <Route path="payments" element={<PageBoundary><PagamentosDaLojaPage /></PageBoundary>} />

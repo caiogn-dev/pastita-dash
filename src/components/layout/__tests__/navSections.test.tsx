@@ -91,10 +91,16 @@ describe('arquitetura por tarefa (26/10): cada tela mora onde o lojista a procur
     ]);
   });
 
-  it('Marketing existe para toda loja (cupom e link na bio); WhatsApp só com WhatsApp', () => {
-    expect(hrefs('Marketing', false)).toEqual(['/stores/loja-x/coupons', '/stores/loja-x/link-bio']);
+  // Roleta de descontos (12/12): é cupom que nasce no cardápio, então mora
+  // logo depois de Cupons e vale para toda loja — não depende de WhatsApp
+  // conectado (o "Guardar no WhatsApp" usa o número do cadastro da loja).
+  it('Marketing existe para toda loja (cupom, roleta e link na bio); WhatsApp só com WhatsApp', () => {
+    expect(hrefs('Marketing', false)).toEqual([
+      '/stores/loja-x/coupons', '/stores/loja-x/roleta', '/stores/loja-x/link-bio',
+    ]);
     expect(hrefs('Marketing', true)).toEqual([
       '/stores/loja-x/coupons',
+      '/stores/loja-x/roleta',
       '/marketing/recuperacao',
       '/marketing/promocao-do-dia',
       '/marketing/whatsapp',
