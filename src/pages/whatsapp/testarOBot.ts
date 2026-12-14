@@ -18,6 +18,8 @@ export interface PassoDoTeste {
   texto: string;
   botoes?: BotaoDoBot[];
   botao?: BotaoDoBot;
+  /** Botão que o WhatsApp desenha sozinho (Ver catálogo, Enviar localização): aparece, não se toca. */
+  acao?: string;
 }
 
 export interface RespostaDoTeste {
@@ -25,6 +27,7 @@ export interface RespostaDoTeste {
   source: string;
   buttons: BotaoDoBot[];
   enviados: string[];
+  acao?: string | null;
 }
 
 export interface PassoDoHistorico {
@@ -43,7 +46,12 @@ export const aplicarResposta = (passos: PassoDoTeste[], resposta: RespostaDoTest
     return [...passos, ...antes, { de: 'aviso', texto: 'O robô não responde aqui: a conversa ficaria com a equipe.' }];
   }
   const botoes = resposta.buttons?.length ? resposta.buttons : undefined;
-  return [...passos, ...antes, { de: 'bot', texto: resposta.content, ...(botoes ? { botoes } : {}) }];
+  return [...passos, ...antes, {
+    de: 'bot',
+    texto: resposta.content,
+    ...(botoes ? { botoes } : {}),
+    ...(resposta.acao ? { acao: resposta.acao } : {}),
+  }];
 };
 
 export const pedacosComNegrito = (texto: string): Array<{ texto: string; negrito: boolean }> =>

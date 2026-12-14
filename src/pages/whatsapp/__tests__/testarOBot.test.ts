@@ -40,6 +40,14 @@ describe('testarOBot', () => {
     expect(balao.botoes).toEqual([{ id: 'view_menu', title: '📋 Cardápio' }]);
   });
 
+  it('catálogo guarda o botão que o WhatsApp desenha', () => {
+    const [balao] = aplicarResposta([], {
+      content: 'Aqui está nosso cardápio', source: 'handler', buttons: [], enviados: [], acao: 'Ver catálogo',
+    });
+    expect(balao.acao).toBe('Ver catálogo');
+    expect(balao.botoes).toBeUndefined();
+  });
+
   it('robô calado vira um aviso, não um balão vazio', () => {
     const [aviso] = aplicarResposta([], { content: '', source: 'silencio', buttons: [], enviados: [] });
     expect(aviso.de).toBe('aviso');

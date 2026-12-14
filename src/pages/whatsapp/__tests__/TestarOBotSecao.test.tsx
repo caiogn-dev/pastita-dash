@@ -66,6 +66,14 @@ describe('TestarOBotSecao', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/não consegui falar com o robô/i);
   });
 
+  it('botão do catálogo aparece mas não é tocável', async () => {
+    post.mockResolvedValueOnce(responde('Aqui está nosso cardápio 😋', [], { acao: 'Ver catálogo' }));
+    render(<TestarOBotSecao />);
+    escrever('cardápio');
+    expect(await screen.findByText('Ver catálogo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ver catálogo' })).not.toBeInTheDocument();
+  });
+
   it('atalhos começam a conversa', async () => {
     post.mockResolvedValueOnce(responde('Oii!'));
     render(<TestarOBotSecao />);

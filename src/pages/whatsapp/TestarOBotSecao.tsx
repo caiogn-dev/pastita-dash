@@ -82,6 +82,11 @@ export const TestarOBotSecao: React.FC = () => {
               >
                 <TextoDoWhatsApp texto={p.texto} />
               </div>
+              {p.acao && (
+                <span className="mt-1 rounded border border-border-token px-3 py-1 text-caption text-fg-muted-token">
+                  {p.acao}
+                </span>
+              )}
               {p.botoes && (
                 <div className="mt-1 flex flex-wrap gap-2">
                   {p.botoes.map((b) => (
