@@ -134,7 +134,7 @@ export async function saveStoreBranding(
  * GET /api/v1/stores/<slug>/onboarding/checklist/ (Tasks 1-2, backend).
  */
 export type ChecklistKey =
-  | 'account' | 'logo' | 'product' | 'delivery' | 'hours' | 'whatsapp';
+  | 'account' | 'logo' | 'product' | 'delivery' | 'hours' | 'whatsapp' | 'payment';
 
 export interface ChecklistStepDTO {
   key: ChecklistKey;

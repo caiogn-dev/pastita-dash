@@ -7,7 +7,7 @@
 import { useEffect, useState, type FC, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CheckCircle2, Image, ShoppingBag, Truck, Clock, MessageCircle, Store, ArrowRight,
+  CheckCircle2, Image, ShoppingBag, Truck, Clock, MessageCircle, Store, ArrowRight, CreditCard,
 } from 'lucide-react';
 import { useStore } from '../../hooks/useStore';
 import { getChecklist, type OnboardingChecklist as Checklist, type ChecklistKey } from '../../services/onboarding';
@@ -20,6 +20,7 @@ const ICON_BY_KEY: Record<ChecklistKey, ComponentType<{ className?: string }>> =
   delivery: Truck,
   hours: Clock,
   whatsapp: MessageCircle,
+  payment: CreditCard,
 };
 
 function buildRouteByKey(storeId: string | null | undefined): Record<ChecklistKey, string> {
@@ -30,6 +31,7 @@ function buildRouteByKey(storeId: string | null | undefined): Record<ChecklistKe
     hours: storeId ? `/stores/${storeId}/settings` : '/settings',
     logo: storeId ? `/stores/${storeId}/storefront` : '/settings',
     whatsapp: '/connections',
+    payment: storeId ? `/stores/${storeId}/payments` : '/settings',
   };
 }
 
@@ -64,7 +66,11 @@ const OnboardingChecklist: FC<{ onContinue?: () => void }> = ({ onContinue }) =>
       </header>
       <ul className="divide-y divide-border-token">
         {data.steps.map((step) => {
-          const Icon = ICON_BY_KEY[step.key];
+          // Passo que o servidor ganhou e o painel ainda não conhece: aparece com
+          // ícone neutro e leva ao início. Sem isto, ícone `undefined` derrubava
+          // o Início inteiro (passo "payment", 14/12).
+          const Icon = ICON_BY_KEY[step.key] ?? Store;
+          const destino = routeByKey[step.key] ?? '/';
           const rowBase = 'flex items-center gap-3 px-5 py-3 text-sm';
           if (step.done) {
             return (
@@ -77,7 +83,7 @@ const OnboardingChecklist: FC<{ onContinue?: () => void }> = ({ onContinue }) =>
           return (
             <li key={step.key}>
               <Link
-                to={routeByKey[step.key]}
+                to={destino}
                 className={`${rowBase} group transition-colors hover:bg-surface-muted-token`}
               >
                 <Icon className="h-5 w-5 text-fg-muted-token group-hover:text-brand-ink" />
