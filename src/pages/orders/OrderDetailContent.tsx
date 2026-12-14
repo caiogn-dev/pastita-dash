@@ -84,6 +84,7 @@ import { LinhasDeDesconto } from '../../components/orders/LinhasDeDesconto';
 import { LinhaDoTempoDoPedido } from '../../components/orders/LinhaDoTempoDoPedido';
 import { proximaAcaoDoPedido } from './proximaAcao';
 import { enderecoDaEntrega } from './enderecoDaEntrega';
+import { AvisoEnderecoDivergente } from '../../components/orders/AvisoEnderecoDivergente';
 import { composicaoDaSalada } from './composicaoDaSalada';
 import { textoDoTroco } from './trocoDoPedido';
 // Os rótulos moram num arquivo só, com teste que confere contra a lista de
@@ -719,7 +720,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
             </button>
           </div>
 
-          <div className="min-w-0 sm:border-l sm:border-border-token sm:pl-6">
+          <div data-bloco="entrega" className="min-w-0 sm:border-l sm:border-border-token sm:pl-6">
             <p className="mb-1.5 text-xs font-medium text-fg-muted-token">
               {ehRetirada ? 'Retirada' : ehDigital ? 'Cobrança' : 'Entrega'}
             </p>
@@ -737,6 +738,13 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
               <div className="mt-1 space-y-0.5 text-sm leading-snug text-fg-muted-token">
                 {entrega.linhas.map((linha) => <p key={linha}>{linha}</p>)}
               </div>
+            )}
+            {/* Pino longe do que o cliente escreveu: o frete saiu pelo pino e
+                o entregador vai para onde ele aponta. Tem que ser visto aqui,
+                colado no endereço, antes de a entrega sair — até 14/12 só a
+                comanda impressa mostrava. */}
+            {!ehRetirada && !ehDigital && (
+              <AvisoEnderecoDivergente metadata={order.metadata} className="mt-3" />
             )}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {formatScheduledLabel(order) && (

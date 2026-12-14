@@ -3,6 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import { CategorySection } from '../CategorySection';
 
+// A linha monta o botão de pausa, que fala com a API: aqui só importa a tela.
+jest.mock('../../../../services/commerce', () => ({ pauseProduct: jest.fn(), unpauseProduct: jest.fn() }));
+
 const group = {
   id: 'a',
   name: 'Almoço',
@@ -25,6 +28,7 @@ const handlers = {
   onPrice: jest.fn(),
   onStatus: jest.fn(),
   onFeatured: jest.fn(),
+  onPause: jest.fn(),
   onMenuAction: jest.fn(),
 };
 

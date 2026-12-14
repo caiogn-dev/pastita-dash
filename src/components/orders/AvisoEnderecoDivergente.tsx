@@ -17,6 +17,8 @@
 import React from 'react';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
+import { cn } from '../../utils/cn';
+
 export interface EnderecoDivergente {
   digitado?: string;
   pin?: string;
@@ -38,7 +40,7 @@ export function lerDivergencia(metadata: unknown): EnderecoDivergente | null {
   return d;
 }
 
-export const AvisoEnderecoDivergente: React.FC<{ metadata?: unknown }> = ({ metadata }) => {
+export const AvisoEnderecoDivergente: React.FC<{ metadata?: unknown; className?: string }> = ({ metadata, className }) => {
   const d = lerDivergencia(metadata);
   if (!d) return null;
 
@@ -50,10 +52,10 @@ export const AvisoEnderecoDivergente: React.FC<{ metadata?: unknown }> = ({ meta
     <div
       role="alert"
       data-testid="aviso-endereco-divergente"
-      className="rounded-xl border border-warning-token bg-warning-soft px-4 py-4 sm:px-5"
+      className={cn('rounded-xl border border-warning-token bg-warning-soft px-4 py-4 sm:px-5', className)}
     >
       <div className="flex items-start gap-3">
-        <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-warning-token " />
+        <ExclamationTriangleIcon className="mt-0.5 h-5 w-5 shrink-0 text-warning-token" aria-hidden />
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-semibold text-warning-token ">
             Confirme o endereço antes de sair para a entrega

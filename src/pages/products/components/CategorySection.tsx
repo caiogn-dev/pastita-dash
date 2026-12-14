@@ -6,6 +6,7 @@ import { CategoryHeader } from './CategoryHeader';
 import { ProductRow, RowMenuAction } from './ProductRow';
 import type { CategoryGroup } from '../hooks/useProductsGrouped';
 import type { Product } from '../../../services/products';
+import type { EstadoDaPausa } from '../../../components/products/pausaDoProduto';
 
 export interface RowHandlers {
   onOpen: (p: Product) => void;
@@ -13,6 +14,7 @@ export interface RowHandlers {
   onPrice: (id: string, price: number) => void;
   onStatus: (id: string, active: boolean) => void;
   onFeatured: (id: string, featured: boolean) => void;
+  onPause: (id: string, estado: EstadoDaPausa) => void;
   onMenuAction: (id: string, action: RowMenuAction) => void;
 }
 interface Props {
@@ -49,7 +51,7 @@ export const CategorySection: React.FC<Props> = ({ group, collapsed, rowHandlers
           {group.products.map((p) => (
             <ProductRow key={p.id} product={p}
               onOpen={rowHandlers.onOpen} onStock={rowHandlers.onStock} onPrice={rowHandlers.onPrice}
-              onStatus={rowHandlers.onStatus} onFeatured={rowHandlers.onFeatured} onMenuAction={rowHandlers.onMenuAction} />
+              onStatus={rowHandlers.onStatus} onFeatured={rowHandlers.onFeatured} onPause={rowHandlers.onPause} onMenuAction={rowHandlers.onMenuAction} />
           ))}
         </SortableContext>
         <button className="flex items-center gap-1 px-3 py-2 text-sm text-primary-token" onClick={() => onAddItem(group.id)}>
