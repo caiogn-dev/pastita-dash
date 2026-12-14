@@ -26,9 +26,10 @@ import toast from 'react-hot-toast';
 
 import api, { normalizePaginatedResponse } from '../../services/api';
 import { getStores } from '../../services/storesApi';
-import { Badge, Button, PageShell, SearchInput, Segmentado, Select, Tabela, RowActions } from '../../components/ui';
+import { Aviso, Badge, Button, Modal, PageShell, SearchInput, Segmentado, Select, Tabela, RowActions } from '../../components/ui';
 import { Loading } from '../../components/common';
 import RecipeBuilder from './RecipeBuilder';
+import RevisaoDeAlergenicos from './RevisaoDeAlergenicos';
 import TabelaDeCustos from './TabelaDeCustos';
 import { useConfirm } from '../../hooks/useConfirm';
 import { PortaoDoAdicional } from '../../components/billing/PortaoDoAdicional';
@@ -65,6 +66,12 @@ function IngredientesDaLoja() {
   // Ingrediente aberto mora na URL: recarregar ou mandar o link não perde o lugar.
   const [params, setParams] = useSearchParams();
   const aberto = params.get('ingrediente');
+  // A revisão também mora na URL: outra tela pode mandar o lojista direto
+  // para ela, e recarregar não fecha a janela no meio do trabalho.
+  const revisando = params.get('revisar') === 'alergenicos';
+  // Quantos ingredientes DAS RECEITAS faltam revisar — a mesma lista que a
+  // revisão mostra. `null` = a contagem não veio; aí vale a conta local.
+  const [pendentesNasReceitas, setPendentesNasReceitas] = useState<number | null>(null);
 
   // A lista dos 21 grupos da RDC 26/2015 vem da API: repetir a lista legal
   // aqui garantiria que um dia as duas divirjam.
@@ -74,18 +81,23 @@ function IngredientesDaLoja() {
       .catch(() => {});
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // `silencioso`: recarrega sem trocar a página pelo spinner. A revisão
+  // chama ao terminar, com a janela aberta — o spinner a desmontaria.
+  const load = useCallback(async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const stores = await getStores();
       const store = stores.results?.find(s => s.slug === storeId || s.id === storeId);
       setStoreUuid(store?.id);
       // Duas chamadas com `escopo` separado: os ~70 da loja não podem depender
       // de cair nos primeiros 500 de uma lista alfabética com 2.5 mil oficiais.
-      const [meus, base] = await Promise.all([
+      const [meus, base, pendentes] = await Promise.all([
         api.get('/nutrition/ingredients/', { params: { store: store?.id, escopo: 'loja', page_size: 500 } }),
         api.get('/nutrition/ingredients/', { params: { escopo: 'base', page_size: 500, search: buscaBase } }),
+        // Falhar aqui não derruba a página: só perde a contagem do aviso.
+        api.get('/nutrition/ingredients/pendentes/', { params: { store: store?.id } }).catch(() => null),
       ]);
+      setPendentesNasReceitas(pendentes ? normalizePaginatedResponse(pendentes.data).length : null);
       setItems([
         ...normalizePaginatedResponse<Ingredient>(meus.data),
         ...normalizePaginatedResponse<Ingredient>(base.data),
@@ -114,7 +126,23 @@ function IngredientesDaLoja() {
     (!category || categoriaDe(i) === category)
     && (!search || i.display_name.toLowerCase().includes(search.toLowerCase())));
 
-  const naoRevisados = daLoja.filter(i => !i.allergens_reviewed).length;
+  // O aviso antigo contava só o que é da loja, e o caso comum — alface e
+  // cebola da TACO usados em receita, nunca revisados — nem o acendia.
+  const aRevisar = pendentesNasReceitas ?? daLoja.filter(i => !i.allergens_reviewed).length;
+
+  const abrirRevisao = () => {
+    const proximo = new URLSearchParams(params);
+    proximo.set('revisar', 'alergenicos');
+    setParams(proximo, { replace: true });
+  };
+
+  const fecharRevisao = () => {
+    const proximo = new URLSearchParams(params);
+    proximo.delete('revisar');
+    setParams(proximo, { replace: true });
+  };
+
+  const recarregarSemPiscar = useCallback(() => { load(true); }, [load]);
 
   const abrir = (item?: Ingredient) => {
     const proximo = new URLSearchParams(params);
@@ -196,16 +224,25 @@ function IngredientesDaLoja() {
       filtros={filtros}
     >
       {ConfirmDialog}
+      <Modal open={revisando} onClose={fecharRevisao} title="Revisar alergênicos" size="xl">
+        <RevisaoDeAlergenicos storeUuid={storeUuid} aoTerminar={recarregarSemPiscar} />
+      </Modal>
 
       <div className="space-y-5">
+        {/* Acima do construtor de receita: é o que trava a etiqueta inteira. */}
+        {aRevisar > 0 && (
+          <Aviso
+            tom="atencao"
+            titulo={`${aRevisar} ${aRevisar === 1 ? 'ingrediente' : 'ingredientes'}${
+              pendentesNasReceitas === null ? '' : ' das receitas'} sem revisão de alergênico`}
+            acao={<Button size="sm" onClick={abrirRevisao}>Revisar alergênicos</Button>}
+          >
+            Até revisar, a etiqueta não declara alergênico.
+          </Aviso>
+        )}
+
         <RecipeBuilder storeSlug={storeId} storeUuid={storeUuid} ingredients={items} onRevisado={load} />
 
-        {aba === 'loja' && naoRevisados > 0 && (
-          <p className="text-sm text-[var(--warning)]">
-            {naoRevisados} ingrediente(s) seus ainda sem revisão de alergênicos — a
-            etiqueta das receitas que os usam não declara nada até você conferir.
-          </p>
-        )}
         {aba === 'base' && totalBase > daBase.length && (
           <p className="text-sm text-fg-muted-token">Mostrando {daBase.length} de {totalBase}. Refine a busca.</p>
         )}
