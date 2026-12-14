@@ -32,6 +32,7 @@ export { KpiGrid } from './KpiGrid';
 export type { KpiGridProps, KpiItem } from './KpiGrid';
 export { InsightList } from './InsightList';
 export type { InsightListProps, InsightItem, InsightDirecao } from './InsightList';
+export { ListaDeTarefas, type Tarefa, type ListaDeTarefasProps } from './ListaDeTarefas';
 export { EmptyState } from './EmptyState';
 export type { EmptyStateProps, EmptyStateBeneficio } from './EmptyState';
 export { PhonePreview } from './PhonePreview';
