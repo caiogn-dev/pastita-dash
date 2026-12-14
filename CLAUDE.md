@@ -52,6 +52,20 @@ Toda página usa `PageShell` (`src/components/ui`): trilha → título → descr
 
 Companheiros, no mesmo barrel: `KpiGrid` (definição do indicador é obrigatória e impressa, não em tooltip), `InsightList` (alerta que termina em botão), `EmptyState` (variante `ativacao` vende a feature desligada), `PhonePreview` (iframe da página pública real), `RowActions` + `linhaClicavel` (kebab e linha clicável acessível).
 
+## Moldes e peças (redesign, Onda 0 — 14/12)
+
+Toda tela do redesign é um dos 8 moldes de `/home/graco/WORK/docs/redesign-painel-2026-12-04/PLANO.md` §3, com a cara de `DIRECAO.md`. As peças abaixo estão no barrel `src/components/ui` (os hooks também); a API completa e um exemplo de uso estão no JSDoc de cada arquivo. Monte a tela com elas, não à mão:
+
+- `TabelaIndexada` (M3): abas de visão com contagem, uma barra (busca com `/`, `filtros`, densidade), tabela plana de 44px, seleção com barra de ações em massa (`acoesEmMassa`), linha que abre. Coluna numérica: `numero: true`. Lista com ficha ao lado: Clientes, Cupons, Campanhas.
+- `GavetaDeDetalhe` + `useDetalheNaUrl()`: a ficha ao lado da tabela, com `?abrir=<id>` (link direto, F5, Voltar fecha), J/K pela lista da tela, Esc fecha, carregando/falhou no corpo. Use no lugar de modal de detalhe.
+- `ColunaDeContexto` (M4/M5): aside grudado com título, selo, linhas `Propriedade` clicáveis e o botão principal embaixo; abaixo de lg vira barra fixa com resumo + botão. Grade: `lg:grid-cols-[minmax(0,1fr)_22rem]`.
+- `BotaoQueDizOQueFalta` + `useOQueFalta(regras)`: o botão principal diz "Falta: escolha o cliente" e leva até lá em vez de ficar cinza. Regras = `{ falta, rotulo, focar? }` na ordem em que a pessoa resolve; `focarCampo(ref)` faz o `focar`.
+- `Trilha` (M5): passos com o que cada um decidiu; volta a passo feito (`navegacao="livre"` deixa pular). O botão que segue mora na `ColunaDeContexto`.
+- `BarraDeSalvar` (M6/M7, antes `BarraDeAlteracoes`, que segue como apelido): aparece só com alteração, Ctrl/⌘+S salva, sair com alteração pergunta no modal do kit (`ProtecaoDeSaida`). No `BrowserRouter` de hoje segura clique em link interno + `beforeunload`; com roteador de dados usa `useBlocker`.
+- `EsqueletoDe molde="tabela|quadro|editor|central|configuracoes|mestre-detalhe|gaveta"`: o carregando com a forma da tela. Nada de `<Loading/>` de página.
+- `useAtalho(tecla, acao, { descricao })`: todo atalho de tela passa por aqui (`'j'`, `'/'`, `'mod+s'`, `'mod+Enter'`). Tecla simples não vale com cursor em campo; atalho de página cala com diálogo aberto; `camada: ref` faz o atalho valer dentro de uma gaveta. O `?` (`CentralDeAtalhos`, montada uma vez no `MainLayout`) lista os atalhos da tela sozinho. Não escreva `addEventListener('keydown')` em página.
+- `Propriedade`: com `children` é a linha do painel de propriedades (editor); sem `children` é a linha de leitura rótulo · valor, clicável com `onClick`.
+
 ## Lista que carrega: use `estadoDaLista`
 
 Toda tela de lista escolhe entre quatro telas — `carregando`, `falhou`, `vazio`,
