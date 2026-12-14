@@ -8,6 +8,8 @@ import { InlineStockStepper } from './InlineStockStepper';
 import { InlinePriceField } from './InlinePriceField';
 import { StatusToggle, FeaturedToggle } from './InlineToggle';
 import { resumoDasRegras, type RegrasDeVenda } from '../regrasDeVenda';
+import PauseProductButton from '../../../components/products/PauseProductButton';
+import { estaPausado, type EstadoDaPausa } from '../../../components/products/pausaDoProduto';
 
 export type RowMenuAction = 'edit' | 'duplicate' | 'delete';
 interface Props {
@@ -17,10 +19,11 @@ interface Props {
   onPrice: (id: string, price: number) => void;
   onStatus: (id: string, active: boolean) => void;
   onFeatured: (id: string, featured: boolean) => void;
+  onPause: (id: string, estado: EstadoDaPausa) => void;
   onMenuAction: (id: string, action: RowMenuAction) => void;
 }
 
-const ProductRowBase: React.FC<Props> = ({ product, onOpen, onStock, onPrice, onStatus, onFeatured, onMenuAction }) => {
+const ProductRowBase: React.FC<Props> = ({ product, onOpen, onStock, onPrice, onStatus, onFeatured, onPause, onMenuAction }) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
     id: product.id,
     data: { type: 'product', category: product.category ?? null },
@@ -41,6 +44,17 @@ const ProductRowBase: React.FC<Props> = ({ product, onOpen, onStock, onPrice, on
       </button>
       {product.track_stock && <InlineStockStepper value={product.stock_quantity} onChange={(q) => onStock(product.id, q)} />}
       <InlinePriceField value={product.price} onCommit={(v) => onPrice(product.id, v)} />
+      {/* Pausa por tempo só para o que está no ar: desligado no switch já
+          está fora do cardápio, e lá fica até alguém religar. */}
+      {product.status === 'active' && (
+        <PauseProductButton
+          productId={product.id}
+          nome={product.name}
+          isPaused={estaPausado(product)}
+          pausadoAte={product.paused_until}
+          onChanged={(estado) => onPause(product.id, estado)}
+        />
+      )}
       <StatusToggle active={product.status === 'active'} nome={product.name} onChange={(a) => onStatus(product.id, a)} />
       <FeaturedToggle featured={!!product.featured} nome={product.name} onChange={(f) => onFeatured(product.id, f)} />
       {/* O mesmo menu das outras listas. Antes era um ícone que só abria a

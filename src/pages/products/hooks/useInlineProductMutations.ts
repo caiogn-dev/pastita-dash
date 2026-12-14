@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import type { Product } from '../../../services/products';
+import type { EstadoDaPausa } from '../../../components/products/pausaDoProduto';
 import * as storesApi from '../../../services/storesApi';
 
 interface Args {
@@ -57,5 +58,10 @@ export function useInlineProductMutations({ products, setProducts, onError }: Ar
     }, 600);
   }, [products, patchLocal, onError]);
 
-  return { setPrice, setStatus, setFeatured, setStock };
+  // A pausa já foi gravada pelo botão (POST /pause/); aqui só entra na linha
+  // o estado que o servidor devolveu, sem rebuscar o cardápio inteiro.
+  const setPausa = useCallback((id: string, estado: EstadoDaPausa) =>
+    patchLocal(id, estado as Partial<Product>), [patchLocal]);
+
+  return { setPrice, setStatus, setFeatured, setStock, setPausa };
 }

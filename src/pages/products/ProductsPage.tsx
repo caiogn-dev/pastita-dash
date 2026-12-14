@@ -247,8 +247,9 @@ export const ProductsPage: React.FC = () => {
     onPrice: mut.setPrice,
     onStatus: mut.setStatus,
     onFeatured: mut.setFeatured,
+    onPause: mut.setPausa,
     onMenuAction,
-  }), [onOpen, onMenuAction, mut.setStock, mut.setPrice, mut.setStatus, mut.setFeatured]);
+  }), [onOpen, onMenuAction, mut.setStock, mut.setPrice, mut.setStatus, mut.setFeatured, mut.setPausa]);
 
   // Spinner apenas na carga inicial real (sem dados ainda). Na renavegação a
   // query de produtos vem do cache (isLoading=false) e não bloqueia a tela.
