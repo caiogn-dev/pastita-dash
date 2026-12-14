@@ -20,6 +20,7 @@ import {
   Button,
   EmptyState,
   FalhaAoCarregar,
+  NumeroComDefinicao,
   Secao,
   SeloDeEstado,
   Skeleton,
@@ -64,23 +65,6 @@ const EsqueletoDoDia: React.FC = () => (
       ))}
     </div>
     <Skeleton className="h-14 w-full rounded-lg" />
-  </div>
-);
-
-interface NumeroProps {
-  rotulo: string;
-  valor: React.ReactNode;
-  /** No máximo 4 palavras. */
-  definicao?: string;
-  children?: React.ReactNode;
-}
-
-const Numero: React.FC<NumeroProps> = ({ rotulo, valor, definicao, children }) => (
-  <div className="min-w-0">
-    <dt className="text-caption text-fg-muted-token">{rotulo}</dt>
-    <dd className="mt-0.5 text-2xl font-bold leading-tight tracking-tight tabular-nums text-fg-token">{valor}</dd>
-    {definicao && <dd className="mt-0.5 text-caption text-fg-muted-token">{definicao}</dd>}
-    {children}
   </div>
 );
 
@@ -223,7 +207,7 @@ export const SeuDia: React.FC<SeuDiaProps> = ({
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
           <dl className="grid grid-cols-2 gap-4">
-            <Numero
+            <NumeroComDefinicao
               rotulo="Recebido"
               valor={recebidoCarregando && recebido === null ? <Skeleton className="h-7 w-28 rounded" /> : recebido === null ? '—' : formatCurrency(recebido)}
               definicao="pagos hoje"
@@ -236,8 +220,8 @@ export const SeuDia: React.FC<SeuDiaProps> = ({
                   <Sparkline valores={serie} rotulo={`Recebido: variação dos últimos ${serie.length} dias`} className="h-6" />
                 </dd>
               )}
-            </Numero>
-            <Numero
+            </NumeroComDefinicao>
+            <NumeroComDefinicao
               rotulo="Agendado"
               valor={
                 estado === 'carregando' ? <Skeleton className="h-7 w-28 rounded" />
@@ -247,7 +231,7 @@ export const SeuDia: React.FC<SeuDiaProps> = ({
               definicao={
                 estado === 'lista' || estado === 'vazio'
                   ? `${resumo.quantidade} ${resumo.quantidade === 1 ? 'pedido' : 'pedidos'} para hoje`
-                  : undefined
+                  : 'pedidos para hoje'
               }
             />
           </dl>

@@ -34,6 +34,7 @@ export { Select } from './Select';
 export type { SelectProps, OpcaoDeSelect } from './Select';
 export { KpiGrid } from './KpiGrid';
 export type { KpiGridProps, KpiItem } from './KpiGrid';
+export { NumeroComDefinicao, type NumeroComDefinicaoProps } from './NumeroComDefinicao';
 export { InsightList } from './InsightList';
 export type { InsightListProps, InsightItem, InsightDirecao } from './InsightList';
 export { ListaDeTarefas, type Tarefa, type ListaDeTarefasProps } from './ListaDeTarefas';
