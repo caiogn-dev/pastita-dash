@@ -30,7 +30,8 @@ export const VigiasDoDiaCard: React.FC<{ store: string; className?: string }> = 
   const lista = doUltimoDia(avisos.data || []);
 
   return (
-    <Card className={className}>
+    // size: sem ele o Card do kit é uma div crua, sem respiro (o texto colava na borda).
+    <Card size="md" className={className}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-fg-token">Vigias</h2>
         <Link to="/vigias" className="text-sm font-medium text-brand-ink hover:underline">
