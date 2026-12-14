@@ -55,6 +55,12 @@ jest.mock('../../../hooks/queries/useAvaliacoesDaLoja', () => ({
   useAvaliacoesDaLoja: () => ({ ...mockAvaliacoesState, refetch: mockRefetchAvaliacoes }),
 }));
 
+// "Chame hoje" (redesign 14/12) lê Clientes pelo hook com react-query: aqui,
+// sucesso vazio — o foco é o card de avaliações.
+jest.mock('../../../hooks/queries/useCustomers', () => ({
+  useCustomers: () => ({ data: { results: [], count: 0 }, isLoading: false, isFetching: false, isError: false, refetch: jest.fn() }),
+}));
+
 jest.mock('../../../hooks/queries/useAiDailySummary', () => ({
   useAiDailySummary: () => ({ data: undefined, isLoading: false }),
   aiDailySummaryQueryKey: () => ['ai-daily-summary'],

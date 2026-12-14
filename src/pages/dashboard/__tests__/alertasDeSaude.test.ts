@@ -1,33 +1,37 @@
-import { itensDeSaude } from '../alertasDeSaude';
+import { tarefasDeSaude } from '../alertasDeSaude';
 
-const ir = jest.fn();
+/**
+ * Até 14/12 os alertas eram linhas do bloco "Precisa de você"
+ * (`itensDeSaude`); agora são tarefas do "Para fazer agora". O
+ * comportamento coberto é o mesmo: quantos, para onde leva, singular e
+ * alerta desconhecido ignorado.
+ */
 
-beforeEach(() => ir.mockClear());
-
-it('sem alerta, nenhum item — a seção some quando não há nada esperando', () => {
-  expect(itensDeSaude([], 'loja-x', ir)).toEqual([]);
+it('sem alerta, nenhuma tarefa — nada aparece quando não há nada esperando', () => {
+  expect(tarefasDeSaude([], 'loja-x')).toEqual([]);
 });
 
 it('entrega sem endereço leva para onde se marca a loja no mapa', () => {
-  const [item] = itensDeSaude([{ key: 'entrega_sem_endereco', quantidade: 1 }], 'loja-x', ir);
-  expect(item.titulo).toBe('Entrega ligada sem o endereço da loja');
-  item.acao!.onClick();
-  expect(ir).toHaveBeenCalledWith('/stores/loja-x/settings');
+  const [t] = tarefasDeSaude([{ key: 'entrega_sem_endereco', quantidade: 1 }], 'loja-x');
+  expect(t.titulo).toBe('Loja sem endereço');
+  expect(t.contagem).toBeUndefined();
+  expect(t.acao).toEqual({ rotulo: 'Marcar no mapa', destino: '/stores/loja-x/settings' });
 });
 
 it('produto a R$ 0 diz quantos e leva aos produtos', () => {
-  const [item] = itensDeSaude([{ key: 'produto_sem_preco', quantidade: 2 }], 'loja-x', ir);
-  expect(item.titulo).toBe('2 produtos à venda por R$ 0,00');
-  expect(item.valor).toBe('2');
-  item.acao!.onClick();
-  expect(ir).toHaveBeenCalledWith('/stores/loja-x/products');
+  const [t] = tarefasDeSaude([{ key: 'produto_sem_preco', quantidade: 2 }], 'loja-x');
+  expect(t.titulo).toBe('Produtos sem preço');
+  expect(t.contagem).toBe(2);
+  expect(t.detalhe).toBe('à venda por R$ 0,00');
+  expect(t.acao.destino).toBe('/stores/loja-x/products');
 });
 
 it('singular quando é um só', () => {
-  const [item] = itensDeSaude([{ key: 'produto_escondido', quantidade: 1 }], 'loja-x', ir);
-  expect(item.titulo).toBe('1 produto à venda escondido do cardápio');
+  const [t] = tarefasDeSaude([{ key: 'produto_escondido', quantidade: 1 }], 'loja-x');
+  expect(t.titulo).toBe('Produto escondido');
+  expect(t.tom).toBe('danger');
 });
 
 it('alerta que o painel ainda não conhece é ignorado, não quebra a tela', () => {
-  expect(itensDeSaude([{ key: 'novo_alerta_do_backend', quantidade: 1 }], 'loja-x', ir)).toEqual([]);
+  expect(tarefasDeSaude([{ key: 'novo_alerta_do_backend', quantidade: 1 }], 'loja-x')).toEqual([]);
 });
