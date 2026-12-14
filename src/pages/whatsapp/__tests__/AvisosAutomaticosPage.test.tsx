@@ -4,7 +4,7 @@
  * duas abas — e o aviso que não chegou leva direto ao texto dele.
  */
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 jest.mock('../../../services/api', () => ({ __esModule: true, default: {} }));
@@ -16,12 +16,13 @@ jest.mock('../../../hooks/useStore', () => ({
 
 const listarPerfis = jest.fn();
 const listarMensagens = jest.fn();
+const atualizarMensagem = jest.fn();
 jest.mock('../../../services/automation', () => ({
   ...jest.requireActual('../../../services/automation'),
   companyProfileService: { list: (...a: unknown[]) => listarPerfis(...a) },
   autoMessageService: {
     list: (...a: unknown[]) => listarMensagens(...a),
-    update: jest.fn(),
+    update: (...a: unknown[]) => atualizarMensagem(...a),
     create: jest.fn(),
     delete: jest.fn(),
     test: jest.fn(),
@@ -141,4 +142,84 @@ it('Enviados: "Editar texto" de um aviso que não chegou abre a aba Textos naque
   // O momento sem texto aparece mesmo vazio, já com o botão de escrever o aviso.
   const pagamento = await screen.findByRole('region', { name: 'Pagamento' });
   expect(within(pagamento).getByText('Pagamento recusado', { selector: 'h3' })).toBeInTheDocument();
+});
+
+// 14/12, o dono: "Saiu para entrega" / "Saiu para entrega", selo "Ativa" ao
+// lado do interruptor, quatro ícones e o texto cru com {order_number}.
+describe('Textos: uma linha por aviso', () => {
+  const SAIU = msg({
+    id: 'm9', name: 'Saiu para entrega', event_type: 'order_out_for_delivery',
+    message_text: 'Oi {primeiro_nome}! Seu pedido #{order_number}\nsaiu para {endereco}.\n\n*Total: R$ {total}*',
+  });
+
+  beforeEach(() => {
+    listarMensagens.mockResolvedValue({ results: [SAIU] });
+    atualizarMensagem.mockResolvedValue({});
+  });
+
+  it('mostra o nome uma vez e a mensagem como o cliente lê, sem chaves', async () => {
+    renderizar();
+    const pedido = await screen.findByRole('region', { name: 'Pedido' });
+    await within(pedido).findByRole('heading', { name: 'Saiu para entrega' });
+    expect(within(pedido).getAllByText('Saiu para entrega')).toHaveLength(1);
+
+    const previa = within(pedido).getByTestId('previa-na-lista');
+    expect(previa.textContent).not.toMatch(/[{}]/);
+    expect(previa).toHaveTextContent('Oi Maria! Seu pedido #CE-2610221234 saiu para Quadra 110 Sul, Alameda 3, 12. Total: R$ 32,00');
+    expect(previa).toHaveClass('line-clamp-2');
+    // O *negrito* do WhatsApp aparece como negrito, não com asteriscos.
+    expect(within(previa).getByText('Total: R$ 32,00').tagName).toBe('STRONG');
+  });
+
+  it('sem selo "Ativa": o interruptor e o ⋮ são os únicos controles da linha', async () => {
+    renderizar();
+    const pedido = await screen.findByRole('region', { name: 'Pedido' });
+    await within(pedido).findByRole('heading', { name: 'Saiu para entrega' });
+    expect(within(pedido).queryByText('Ativa')).not.toBeInTheDocument();
+    expect(within(pedido).getByRole('switch', { name: 'Aviso Saiu para entrega ligado' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(pedido).queryByRole('button', { name: /^(testar|editar|excluir)$/i })).not.toBeInTheDocument();
+  });
+
+  it('clicar na linha abre a edição com o texto de verdade', async () => {
+    renderizar();
+    fireEvent.click(await screen.findByRole('listitem', { name: 'Editar aviso Saiu para entrega' }));
+    const dialogo = screen.getByRole('dialog');
+    expect(within(dialogo).getByRole('heading', { name: 'Editar aviso' })).toBeInTheDocument();
+    expect(within(dialogo).getByLabelText('Texto')).toHaveValue(SAIU.message_text);
+  });
+
+  it('o interruptor liga e desliga sem abrir a edição', async () => {
+    renderizar();
+    const interruptor = await screen.findByRole('switch', { name: 'Aviso Saiu para entrega ligado' });
+    // Enter/Espaço no interruptor não chegam à linha (que abriria a edição).
+    fireEvent.keyDown(interruptor, { key: ' ' });
+    fireEvent.keyDown(interruptor, { key: 'Enter' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(interruptor);
+    expect(atualizarMensagem).toHaveBeenCalledWith('m9', { is_active: false });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Aviso Saiu para entrega ligado' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('testar e excluir moram no ⋮', async () => {
+    renderizar();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ações do aviso Saiu para entrega' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Testar' }));
+    const teste = screen.getByRole('dialog', { name: 'Testar: Saiu para entrega' });
+    // O X do cabeçalho e o "Fechar" do rodapé: qualquer um serve.
+    fireEvent.click(within(teste).getAllByRole('button', { name: 'Fechar' })[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /testar/i })).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ações do aviso Saiu para entrega' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    expect(await screen.findByText(/o cliente deixa de receber este texto/i)).toBeInTheDocument();
+  });
+
+  it('nome próprio diz também quando o aviso sai', async () => {
+    listarMensagens.mockResolvedValue({ results: [{ ...SAIU, name: 'Aviso do motoboy' }] });
+    renderizar();
+    const pedido = await screen.findByRole('region', { name: 'Pedido' });
+    expect(await within(pedido).findByRole('heading', { name: 'Aviso do motoboy' })).toBeInTheDocument();
+    expect(within(pedido).getByText('Saiu para entrega')).toBeInTheDocument();
+  });
 });

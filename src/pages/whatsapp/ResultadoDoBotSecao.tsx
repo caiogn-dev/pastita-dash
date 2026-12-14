@@ -9,6 +9,13 @@
  * Cê Saladas teve 186 conversas, 10 pedidos pelo WhatsApp e 145 idas para
  * atendente — e nenhum desses números era tela. Esta é a régua de qualquer
  * agente novo: sem ela, cada mudança no bot é opinião.
+ *
+ * 14/12 ("muito texto"): saíram as frases sob os números que só repetiam o
+ * título, e as descrições das seções. "O bot falhou" virou o caminho para
+ * ensinar (`onEnsinar`), no lugar da frase "Ensine na aba...". Do
+ * "Comparado aos N dias anteriores" saiu "Pedidos pelo bot", que repetia a
+ * seta do cartão; a conversão em pontos e as idas para atendente ficam —
+ * nenhum cartão mostra essas duas.
  */
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -64,7 +71,12 @@ const quando = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-B
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 }) : '—');
 
-export const ResultadoDoBotSecao: React.FC = () => {
+export interface ResultadoDoBotSecaoProps {
+  /** Leva à fila de ensinar. Presente = "O bot falhou" vira botão. */
+  onEnsinar?: () => void;
+}
+
+export const ResultadoDoBotSecao: React.FC<ResultadoDoBotSecaoProps> = ({ onEnsinar }) => {
   const { storeId, storeSlug } = useStore();
   const [dias, setDias] = useState('30');
   const consulta = useQuery({
@@ -121,7 +133,6 @@ export const ResultadoDoBotSecao: React.FC = () => {
       ) : d && (
         <>
           <KpiGrid
-            titulo={`Últimos ${d.dias} dias`}
             itens={[
               {
                 label: 'Conversas',
@@ -130,13 +141,13 @@ export const ResultadoDoBotSecao: React.FC = () => {
                   variacaoPct: variacao(d.comparativo.atual.conversas, d.comparativo.anterior.conversas),
                   rotulo: `vs ${d.dias} dias anteriores`,
                 } : undefined,
-                definicao: 'Clientes que mandaram mensagem no período.',
+                definicao: '',
                 serie: d.serie.map((p) => p.conversas),
               },
               {
                 label: 'Viraram pedido',
                 value: `${d.pedidos} (${d.taxa}%)`,
-                definicao: `Pedidos feitos pelo WhatsApp. ${formatCurrency(Number(d.receita))} pagos.`,
+                definicao: `${formatCurrency(Number(d.receita))} pagos`,
                 tone: d.taxa >= 20 ? 'success' : d.taxa >= 10 ? 'warning' : 'danger',
                 comparativo: d.comparativo ? {
                   variacaoPct: variacao(d.comparativo.atual.pedidos, d.comparativo.anterior.pedidos),
@@ -147,39 +158,34 @@ export const ResultadoDoBotSecao: React.FC = () => {
               {
                 label: 'Foram para atendente',
                 value: d.para_atendente,
-                definicao: 'Conversas que saíram do bot e foram para uma pessoa.',
+                definicao: '',
                 tone: d.conversas && d.para_atendente / d.conversas > 0.5 ? 'warning' : undefined,
               },
               {
                 label: 'Carrinho parado',
                 value: d.carrinho_parado,
-                definicao: 'Escolheram item com o bot e não fecharam.',
+                definicao: '',
                 tone: d.carrinho_parado > 0 ? 'warning' : undefined,
               },
               {
                 label: 'O bot falhou',
                 value: d.bot_falhou,
-                definicao: 'Clientes que receberam desculpa, erro ou resposta genérica. Ensine na aba "Não entendeu".',
+                definicao: onEnsinar ? 'Ensinar →' : '',
                 tone: d.bot_falhou > 0 ? 'danger' : 'success',
+                onClick: onEnsinar,
               },
             ]}
           />
 
           {d.comparativo && (
             <Secao titulo={`Comparado aos ${d.dias} dias anteriores`}>
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid gap-3 sm:grid-cols-2">
                 {[
                   {
                     rotulo: 'Conversão',
                     valor: `${pct(d.comparativo.anterior.taxa)} → ${pct(d.comparativo.atual.taxa)}`,
                     detalhe: pontos(d.comparativo.atual.taxa - d.comparativo.anterior.taxa),
                     bom: d.comparativo.atual.taxa >= d.comparativo.anterior.taxa,
-                  },
-                  {
-                    rotulo: 'Pedidos pelo bot',
-                    valor: `${d.comparativo.anterior.pedidos} → ${d.comparativo.atual.pedidos}`,
-                    detalhe: '',
-                    bom: d.comparativo.atual.pedidos >= d.comparativo.anterior.pedidos,
                   },
                   {
                     rotulo: 'Foram para atendente',
@@ -213,7 +219,7 @@ export const ResultadoDoBotSecao: React.FC = () => {
             </Secao>
           )}
 
-          <Secao titulo="Por que foram para atendente" descricao="O motivo que o sistema registrou em cada transferência.">
+          <Secao titulo="Por que foram para atendente">
             {d.motivos_de_atendente.length === 0 ? (
               <EmptyState titulo="Nenhuma transferência no período" />
             ) : (
@@ -228,9 +234,9 @@ export const ResultadoDoBotSecao: React.FC = () => {
             )}
           </Secao>
 
-          <Secao titulo="Onde a venda parou" contador={d.perdidas.length} descricao="As conversas mais recentes que não viraram pedido.">
+          <Secao titulo="Onde a venda parou" contador={d.perdidas.length}>
             {d.perdidas.length === 0 ? (
-              <EmptyState titulo="Todas as conversas viraram pedido" descricao="Nenhuma venda parada no período." />
+              <EmptyState titulo="Todas as conversas viraram pedido" />
             ) : (
               <Tabela itens={d.perdidas} colunas={colunas} chave={(p) => p.conversa_id} rotuloDaLinha={(p) => p.nome || p.telefone} />
             )}

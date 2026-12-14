@@ -69,13 +69,13 @@ describe.each(PAGINAS)('%s', (rel) => {
   });
 });
 
-describe('estado de coisa vem de SeloDeEstado + estados.ts', () => {
-  it.each([
-    ['automation/TextosDosAvisos.tsx', 'estadoDeAutomacao'],
-  ])('%s usa %s', (rel, mapa) => {
-    const fonte = ler(rel);
-    expect(fonte).toMatch(/SeloDeEstado/);
-    expect(fonte).toMatch(new RegExp(mapa));
+describe('estado de coisa vem do kit', () => {
+  // 14/12, o dono: o selo "Ativa" ao lado do interruptor dizia o mesmo duas
+  // vezes. O interruptor É o estado do aviso; selo nenhum, nem mapa próprio.
+  it('aviso: o estado é o interruptor, sem selo repetindo', () => {
+    const fonte = ler('automation/TextosDosAvisos.tsx');
+    expect(fonte).not.toMatch(/SeloDeEstado|estadoDeAutomacao/);
+    expect(fonte).toMatch(/<Switch\b/);
   });
 
   it('liga/desliga de automação é o Switch do kit', () => {

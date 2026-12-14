@@ -10,15 +10,24 @@
  *
  * `foco` (um evento ou um grupo) vem do "Editar texto" de um aviso que não
  * chegou: o momento aparece mesmo vazio, destacado e rolado até a vista.
+ *
+ * 14/12, o dono: "muito bagunçado, muito texto". Cada aviso vinha com o nome
+ * do momento e o mesmo nome de novo ("Saiu para entrega" / "Saiu para
+ * entrega"), um selo "Ativa" ao lado do interruptor que já diz isso, quatro
+ * ícones e o texto cru com `{order_number}`. Agora é uma linha: o nome uma
+ * vez, a mensagem como o cliente lê (as chaves trocadas pelo cliente de
+ * exemplo de `variaveisDeMensagem`) e o interruptor. Clicar na linha edita;
+ * testar e excluir moram no ⋮.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PencilIcon, PlayIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
 
 import { autoMessageService, eventTypeLabels } from '../../services/automation';
 import { exemploDeVariaveis, previaDaMensagem, variaveisDoEvento } from '../../utils/variaveisDeMensagem';
 import { estadoDaLista } from '../../utils/estadoDaLista';
+import { semAcento } from '../../utils/texto';
 import type { AutoMessage, AutoMessageEventType, CreateAutoMessage } from '../../types';
 import { Loading } from '../../components/common/Loading';
 import { useConfirm } from '../../hooks';
@@ -33,14 +42,15 @@ import {
   ModalFooter,
   ModalHeader,
   NumberField,
+  RowActions,
   Secao,
   Select,
-  SeloDeEstado,
   Switch,
   Textarea,
-  estadoDeAutomacao,
+  linhaClicavel,
 } from '../../components/ui';
 import { cn } from '../../utils/cn';
+import { pedacosComNegrito } from '../whatsapp/testarOBot';
 import { esperaEmTexto, idDoBotao, type GrupoDeAvisos } from './gruposDeAvisos';
 import { usePerfilDeAutomacao } from './usePerfilDeAutomacao';
 
@@ -67,6 +77,20 @@ const formularioVazio = (evento: AutoMessageEventType): CreateAutoMessage => ({
   buttons: [],
 });
 
+const mesmoNome = (a: string, b: string) => semAcento(a).trim().toLowerCase() === semAcento(b).trim().toLowerCase();
+
+/** Controles dentro da linha clicável: o clique e o Enter/Espaço deles não abrem a edição. */
+const naoSobe = (e: React.SyntheticEvent) => e.stopPropagation();
+
+/** A mensagem como o cliente lê, numa tira só: com *negrito* do WhatsApp, sem as quebras. */
+const TextoNaLista: React.FC<{ texto: string }> = ({ texto }) => (
+  <>
+    {pedacosComNegrito(texto.replace(/\s+/g, ' ').trim()).map((p, i) => (
+      p.negrito ? <strong key={i} className="font-semibold">{p.texto}</strong> : <Fragment key={i}>{p.texto}</Fragment>
+    ))}
+  </>
+);
+
 export const TextosDosAvisos: React.FC<Props> = ({ grupos, foco, perfilId, ocultarSemPerfil = false }) => {
   const navigate = useNavigate();
   const { perfil, estado: estadoDoPerfil, tentarDeNovo } = usePerfilDeAutomacao(perfilId);
@@ -89,6 +113,8 @@ export const TextosDosAvisos: React.FC<Props> = ({ grupos, foco, perfilId, ocult
   const [previaDoTeste, setPreviaDoTeste] = useState<string | null>(null);
 
   const todosOsEventos = useMemo(() => grupos.flatMap((g) => g.eventos), [grupos]);
+  // O cliente de exemplo (nome, pedido, endereço) e o link da loja: o mesmo da prévia do formulário.
+  const exemplo = useMemo(() => exemploDeVariaveis(perfil), [perfil]);
 
   useEffect(() => {
     // Sem perfil resolvido não busca: a lista sem company_id traria as
@@ -265,7 +291,7 @@ export const TextosDosAvisos: React.FC<Props> = ({ grupos, foco, perfilId, ocult
   const mudarBotao = (indice: number, titulo: string) =>
     setForm((f) => ({ ...f, buttons: f.buttons?.map((b, i) => (i === indice ? { ...b, title: titulo } : b)) }));
 
-  const previa = previaDaMensagem(form.message_text, form.event_type, exemploDeVariaveis(perfil));
+  const previa = previaDaMensagem(form.message_text, form.event_type, exemplo);
 
   // ── Estados do perfil ────────────────────────────────────────────────────
   if (estadoDoPerfil === 'sem-perfil') {
@@ -301,39 +327,54 @@ export const TextosDosAvisos: React.FC<Props> = ({ grupos, foco, perfilId, ocult
     return <FalhaAoCarregar titulo="Não foi possível carregar os avisos" onTentarDeNovo={recarregar} />;
   }
 
-  const linha = (m: AutoMessage) => {
-    const situacao = estadoDeAutomacao(m.is_active);
+  const linha = (m: AutoMessage, primeiraDoMomento: boolean) => {
+    const nome = m.name?.trim() || eventTypeLabels[m.event_type] || m.event_type;
+    const momento = eventTypeLabels[m.event_type];
+    // Nome próprio ("Aviso do motoboy") ainda precisa dizer QUANDO sai; o
+    // nome padrão já é o momento e não se repete.
+    const outroMomento = momento && !mesmoNome(nome, momento) ? momento : null;
     const espera = esperaEmTexto(m.delay_seconds);
+    const { className: classeClicavel, ...clicavel } = linhaClicavel(() => abrirEdicao(m), `Editar aviso ${nome}`);
     return (
-      <li key={m.id} className="flex items-center justify-between gap-4 py-3">
+      <li
+        key={m.id}
+        id={primeiraDoMomento ? `aviso-${m.event_type}` : undefined}
+        {...clicavel}
+        className={cn(
+          classeClicavel,
+          '-mx-3 flex scroll-mt-4 items-start gap-3 rounded px-3 py-3',
+          m.event_type === foco && 'ring-2 ring-brand',
+        )}
+      >
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-sm font-medium text-fg-token">{m.name}</span>
-            <SeloDeEstado tone={situacao.tone}>{situacao.rotulo}</SeloDeEstado>
-            {espera && <span className="text-xs text-fg-muted-token">{espera}</span>}
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h3 className="text-sm font-semibold text-fg-token">{nome}</h3>
+            {outroMomento && <span className="text-caption text-fg-muted-token">{outroMomento}</span>}
+            {espera && <span className="text-caption text-fg-muted-token">{espera}</span>}
           </div>
-          <p className="mt-1 line-clamp-2 text-sm text-fg-muted-token">{m.message_text}</p>
+          <p data-testid="previa-na-lista" className="mt-0.5 line-clamp-2 text-sm text-fg-muted-token">
+            <TextoNaLista texto={previaDaMensagem(m.message_text, m.event_type, exemplo).texto} />
+          </p>
           {m.buttons && m.buttons.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1">
+            <div className="mt-1.5 flex flex-wrap gap-1">
               {m.buttons.map((b, i) => (
-                <span key={i} className="inline-flex items-center rounded bg-surface-2 px-2 py-1 text-xs text-fg-token">
+                <span key={i} className="inline-flex items-center rounded bg-surface-2 px-2 py-0.5 text-caption text-fg-token">
                   {b.title}
                 </span>
               ))}
             </div>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Switch ligado={m.is_active} onMudar={() => void alternar(m)} rotulo={`Aviso ${m.name} ligado`} />
-          <Button size="sm" variant="ghost" onClick={() => setTeste(m)} aria-label="Testar" title="Testar">
-            <PlayIcon className="h-5 w-5" />
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => abrirEdicao(m)} aria-label="Editar" title="Editar">
-            <PencilIcon className="h-5 w-5" />
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => void excluir(m)} aria-label="Excluir" title="Excluir">
-            <TrashIcon className="h-5 w-5" />
-          </Button>
+        <div className="flex shrink-0 items-center gap-1" onClick={naoSobe} onKeyDown={naoSobe}>
+          <Switch ligado={m.is_active} onMudar={() => void alternar(m)} rotulo={`Aviso ${nome} ligado`} />
+          <RowActions
+            rotulo={`Ações do aviso ${nome}`}
+            acoes={[
+              { rotulo: 'Editar', onClick: () => abrirEdicao(m) },
+              { rotulo: 'Testar', onClick: () => setTeste(m) },
+              { rotulo: 'Excluir', onClick: () => void excluir(m), destrutiva: true },
+            ]}
+          />
         </div>
       </li>
     );
@@ -358,28 +399,25 @@ export const TextosDosAvisos: React.FC<Props> = ({ grupos, foco, perfilId, ocult
               {visiveis.length === 0 ? (
                 <p className="text-sm text-fg-muted-token">Nenhum aviso ligado aqui.</p>
               ) : (
-                <div className="-my-3 divide-y divide-border-token">
-                  {visiveis.map((evento) => {
+                <ul className="-my-3 divide-y divide-border-token">
+                  {visiveis.flatMap((evento) => {
                     const doEvento = porEvento.get(evento) ?? [];
-                    return (
-                      <div
+                    if (doEvento.length > 0) return doEvento.map((m, i) => linha(m, i === 0));
+                    // Só chega aqui o momento em foco ("Editar texto" de um aviso que não chegou).
+                    return [(
+                      <li
                         key={evento}
                         id={`aviso-${evento}`}
-                        className={cn('scroll-mt-4 py-3', evento === foco && '-mx-3 rounded px-3 ring-2 ring-brand')}
+                        className="-mx-3 flex scroll-mt-4 items-center justify-between gap-3 rounded px-3 py-3 ring-2 ring-brand"
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <h3 className="text-sm font-semibold text-fg-token">{eventTypeLabels[evento]}</h3>
-                          {doEvento.length === 0 && (
-                            <Button size="sm" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={() => abrirNovo(grupo.eventos, evento)}>
-                              Escrever aviso
-                            </Button>
-                          )}
-                        </div>
-                        {doEvento.length > 0 && <ul className="divide-y divide-border-token">{doEvento.map(linha)}</ul>}
-                      </div>
-                    );
+                        <h3 className="text-sm font-semibold text-fg-token">{eventTypeLabels[evento]}</h3>
+                        <Button size="sm" leftIcon={<PencilIcon className="h-4 w-4" />} onClick={() => abrirNovo(grupo.eventos, evento)}>
+                          Escrever aviso
+                        </Button>
+                      </li>
+                    )];
                   })}
-                </div>
+                </ul>
               )}
             </Secao>
           </div>

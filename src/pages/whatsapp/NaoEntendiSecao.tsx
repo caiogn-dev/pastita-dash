@@ -11,6 +11,10 @@
  * - "Ensinar a resposta": pergunta + resposta entram no conhecimento da IA;
  * - "Virar regra da loja": vira um FATO (dura 2 dias, entrega até 14h…);
  * - "Ignorar": conversa de gente, não pedido.
+ *
+ * 14/12: mora na aba Ensinar, embaixo das Sugestões. Saiu o cartão "Mensagens
+ * sem resposta" com a frase que o explicava: o número do cabeçalho e o "4
+ * vezes" de cada linha já dizem o mesmo.
  */
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +24,6 @@ import {
   Button,
   EmptyState,
   FalhaAoCarregar,
-  KpiGrid,
   Modal,
   ModalBody,
   ModalFooter,
@@ -45,7 +48,6 @@ const PERIODOS = [
 ];
 
 const vezes = (n: number) => (n === 1 ? '1 vez' : `${n} vezes`);
-const mensagens = (n: number) => (n === 1 ? '1 mensagem' : `${n} mensagens`);
 const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
@@ -90,9 +92,6 @@ export const NaoEntendiSecao: React.FC = () => {
   const opcoesDeProduto = (produtos.data?.results ?? [])
     .map((p) => ({ valor: String(p.id), rotulo: p.name }))
     .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
-
-  const total = itens.reduce((s, i) => s + (Number(i.vezes) || 1), 0);
-  const frase = `${mensagens(total)} sem resposta nos últimos ${dias} dias`;
 
   const ensinar = async (item: MensagemNaoEntendida, ensino: Ensino, feito: string) => {
     setEnviando(item.id);
@@ -186,45 +185,23 @@ export const NaoEntendiSecao: React.FC = () => {
   const podeConfirmar = ensinando?.acao === 'produto' ? !!produtoId : resposta.trim().length > 0;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodChips
-          options={PERIODOS}
-          value={dias}
-          onChange={setDias}
-          ariaLabel="Período"
-        />
-        <label className="flex items-center gap-2 text-sm text-fg-muted-token">
-          <Switch ligado={todas} onMudar={setTodas} rotulo="Mostrar tudo que o regex não reconheceu" />
-          Mostrar tudo, inclusive o que a IA respondeu bem
-        </label>
-      </div>
-      {consulta.data !== undefined && (
-        <KpiGrid
-          itens={[{
-            label: 'Mensagens sem resposta',
-            value: total,
-            definicao: `${frase}, somando as vezes que a mesma pergunta se repetiu.`,
-            tone: total > 0 ? 'warning' : 'success',
-          }]}
-        />
-      )}
-
-      <Secao
-        titulo="Para ensinar"
-        contador={itens.length}
-       
-      >
+    <>
+      <Secao titulo="Não entendeu" contador={consulta.data !== undefined ? itens.length : undefined}>
+        {/* No corpo, não no cabeçalho: lá a faixa não quebra linha e vaza no celular. */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <PeriodChips options={PERIODOS} value={dias} onChange={setDias} ariaLabel="Período" />
+          <label className="flex items-center gap-2 text-sm text-fg-muted-token">
+            <Switch ligado={todas} onMudar={setTodas} rotulo="Mostrar tudo, inclusive o que a IA respondeu bem" />
+            Mostrar tudo
+          </label>
+        </div>
         {estado === 'falhou' ? (
           <FalhaAoCarregar
             titulo="Não consegui carregar as mensagens."
             onTentarDeNovo={() => void consulta.refetch()}
           />
         ) : estado === 'vazio' ? (
-          <EmptyState
-            titulo="O bot entendeu tudo"
-            descricao={`Nenhuma mensagem ficou sem resposta nos últimos ${dias} dias. Para dar mais contexto à IA, use as abas "O que a loja sabe" e "Exemplos de resposta".`}
-          />
+          <EmptyState titulo="O bot entendeu tudo" />
         ) : (
           <Tabela
             itens={itens}
@@ -293,6 +270,6 @@ export const NaoEntendiSecao: React.FC = () => {
           </>
         )}
       </Modal>
-    </div>
+    </>
   );
 };

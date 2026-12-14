@@ -5,9 +5,14 @@
  * da resposta do bot. Nada entra na IA antes de aprovado: até 06/10 o
  * extraído sozinho ia direto para o prompt e ensinava promoção velha,
  * resposta de erro e conversa pessoal.
+ *
+ * 14/12: aprovar é um toque — a resposta sugerida entra como está. Mexer no
+ * texto antes continua possível pelo lápis. Aprovada, ela vai para "Exemplos
+ * de resposta", onde dá para desligar, editar ou remover.
  */
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PencilIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 
 import {
@@ -17,9 +22,9 @@ import {
   ModalBody,
   ModalFooter,
   Secao,
-  Tabela,
+  TableSkeleton,
+  TextoQueAbre,
   Textarea,
-  type ColunaDaTabela,
 } from '../../components/ui';
 import { conhecimentoService, type Conhecimento } from '../../services/atendimentoBot';
 import { useStore } from '../../hooks/useStore';
@@ -29,8 +34,8 @@ export const SugestoesDoBotSecao: React.FC = () => {
   const { storeId, storeSlug } = useStore();
   const loja = storeSlug || storeId || '';
   const queryClient = useQueryClient();
-  const [aprovando, setAprovando] = useState<{ item: Conhecimento; resposta: string } | null>(null);
-  const [salvando, setSalvando] = useState(false);
+  const [editando, setEditando] = useState<{ item: Conhecimento; resposta: string } | null>(null);
+  const [aprovando, setAprovando] = useState<string | null>(null);
 
   const chave = ['conhecimento-sugestoes', loja];
   const consulta = useQuery({
@@ -49,22 +54,27 @@ export const SugestoesDoBotSecao: React.FC = () => {
   const tirar = (id: string) =>
     queryClient.setQueryData<Conhecimento[]>(chave, (atual) => (atual ?? []).filter((i) => i.id !== id));
 
-  const aprovar = async () => {
-    if (!aprovando) return;
-    const resposta = aprovando.resposta.trim();
-    setSalvando(true);
+  /** `true` quando entrou na IA — o modal de edição só fecha assim. */
+  const aprovar = async (item: Conhecimento, resposta: string): Promise<boolean> => {
+    setAprovando(item.id);
     try {
-      await conhecimentoService.aprovar(loja, aprovando.item.id, resposta);
-      tirar(aprovando.item.id);
-      // A lista de "Respostas ensinadas" ganhou um item.
+      await conhecimentoService.aprovar(loja, item.id, resposta.trim());
+      tirar(item.id);
+      // "Exemplos de resposta" ganhou um item.
       void queryClient.invalidateQueries({ queryKey: ['conhecimento', loja] });
-      setAprovando(null);
       toast.success('Aprovada: a IA passa a responder assim.');
+      return true;
     } catch {
       toast.error('Não consegui aprovar. Tente de novo.');
+      return false;
     } finally {
-      setSalvando(false);
+      setAprovando(null);
     }
+  };
+
+  const aprovarEditada = async () => {
+    if (!editando) return;
+    if (await aprovar(editando.item, editando.resposta)) setEditando(null);
   };
 
   const descartar = async (c: Conhecimento) => {
@@ -76,64 +86,69 @@ export const SugestoesDoBotSecao: React.FC = () => {
     }
   };
 
-  const colunas: ColunaDaTabela<Conhecimento>[] = [
-    {
-      chave: 'pergunta',
-      cabecalho: 'Cliente perguntou',
-      render: (c) => <span className="whitespace-normal text-sm font-medium text-fg-token">{c.example_input}</span>,
-    },
-    {
-      chave: 'resposta',
-      cabecalho: 'O bot respondeu',
-      render: (c) => <span className="whitespace-pre-line text-sm text-fg-token">{c.example_response}</span>,
-    },
-    {
-      chave: 'acoes',
-      cabecalho: '',
-      alinhamento: 'direita',
-      classe: 'w-56',
-      render: (c) => (
-        <div className="flex justify-end gap-2">
-          <Button size="sm" variant="ghost" onClick={() => void descartar(c)}>Descartar</Button>
-          <Button size="sm" onClick={() => setAprovando({ item: c, resposta: c.example_response })}>Aprovar</Button>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <>
       <Secao titulo="Sugestões" contador={consulta.data !== undefined ? itens.length : undefined}>
         {estado === 'falhou' ? (
           <FalhaAoCarregar titulo="Não consegui carregar as sugestões." onTentarDeNovo={() => void consulta.refetch()} />
+        ) : estado === 'carregando' ? (
+          <TableSkeleton rows={2} columns={2} />
+        ) : estado === 'vazio' ? (
+          // Compacto: a aba continua com "Não entendeu" logo embaixo, e um
+          // vazio de meia tela empurraria o trabalho de verdade para fora.
+          <p className="text-sm text-fg-muted-token">Nenhuma sugestão por enquanto.</p>
         ) : (
-          <Tabela
-            itens={itens}
-            colunas={colunas}
-            chave={(c) => c.id}
-            rotuloDaLinha={(c) => c.example_input}
-            carregando={estado === 'carregando'}
-            vazio={{ titulo: 'Nenhuma sugestão por enquanto' }}
-          />
+          <ul className="-my-3 divide-y divide-border-token">
+            {itens.map((c) => (
+              <li key={c.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-fg-token">{c.example_input}</p>
+                  <TextoQueAbre texto={c.example_response} className="mt-0.5 text-fg-muted-token" />
+                </div>
+                <div className="flex shrink-0 items-center gap-1 sm:pt-0.5">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Editar antes de aprovar: ${c.example_input}`}
+                    title="Editar antes de aprovar"
+                    disabled={aprovando === c.id}
+                    onClick={() => setEditando({ item: c, resposta: c.example_response })}
+                  >
+                    <PencilIcon className="h-4 w-4" />
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={aprovando === c.id} onClick={() => void descartar(c)}>
+                    Descartar
+                  </Button>
+                  <Button size="sm" isLoading={aprovando === c.id} onClick={() => void aprovar(c, c.example_response)}>
+                    Aprovar
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </Secao>
 
-      <Modal isOpen={aprovando !== null} onClose={() => setAprovando(null)} title="Aprovar resposta" size="md">
-        {aprovando && (
+      <Modal isOpen={editando !== null} onClose={() => setEditando(null)} title="Aprovar resposta" size="md">
+        {editando && (
           <>
             <ModalBody className="space-y-4">
-              <p className="text-sm font-medium text-fg-token">{aprovando.item.example_input}</p>
+              <p className="text-sm font-medium text-fg-token">{editando.item.example_input}</p>
               <Textarea
                 label="A IA responde"
                 rows={5}
-                value={aprovando.resposta}
-                onChange={(e) => setAprovando({ ...aprovando, resposta: e.target.value })}
+                value={editando.resposta}
+                onChange={(e) => setEditando({ ...editando, resposta: e.target.value })}
                 maxLength={1000}
               />
             </ModalBody>
             <ModalFooter>
-              <Button variant="ghost" onClick={() => setAprovando(null)}>Cancelar</Button>
-              <Button onClick={() => void aprovar()} isLoading={salvando} disabled={!aprovando.resposta.trim()}>
+              <Button variant="ghost" onClick={() => setEditando(null)}>Cancelar</Button>
+              <Button
+                onClick={() => void aprovarEditada()}
+                isLoading={aprovando === editando.item.id}
+                disabled={!editando.resposta.trim()}
+              >
                 Aprovar
               </Button>
             </ModalFooter>

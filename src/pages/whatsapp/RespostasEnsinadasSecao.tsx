@@ -1,9 +1,13 @@
 /**
  * "Exemplos de resposta" (até 26/10, "Respostas ensinadas") — pergunta → resposta que o dono ensinou à IA.
  *
- * Nascem na aba "Não entendeu" ("Ensinar a resposta") ou aqui, do zero. A IA
- * recebe como exemplo de bom atendimento: vale para a mesma dúvida escrita
- * de outro jeito, não só para o texto exato.
+ * Nascem na aba Ensinar ("Ensinar a resposta" de uma mensagem que o bot não
+ * entendeu, ou uma sugestão aprovada) ou aqui, do zero. A IA recebe como
+ * exemplo de bom atendimento: vale para a mesma dúvida escrita de outro
+ * jeito, não só para o texto exato.
+ *
+ * 14/12: lista no mesmo molde dos fatos, ao lado deles na aba "O que ele
+ * sabe" — a pergunta numa linha, a resposta em duas, inteira com um toque.
  */
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +16,7 @@ import toast from 'react-hot-toast';
 
 import {
   Button,
+  EmptyState,
   FalhaAoCarregar,
   Modal,
   ModalBody,
@@ -19,9 +24,9 @@ import {
   RowActions,
   Secao,
   Switch,
-  Tabela,
+  TableSkeleton,
+  TextoQueAbre,
   Textarea,
-  type ColunaDaTabela,
 } from '../../components/ui';
 import { conhecimentoService, type Conhecimento } from '../../services/atendimentoBot';
 import { useStore } from '../../hooks/useStore';
@@ -109,45 +114,10 @@ export const RespostasEnsinadasSecao: React.FC = () => {
     }
   };
 
-  const colunas: ColunaDaTabela<Conhecimento>[] = [
-    {
-      chave: 'pergunta',
-      cabecalho: 'Quando perguntarem',
-      render: (c) => <span className="whitespace-normal text-sm font-medium text-fg-token">{c.example_input}</span>,
-    },
-    {
-      chave: 'resposta',
-      cabecalho: 'A IA responde',
-      render: (c) => <span className="whitespace-pre-line text-sm text-fg-token">{c.example_response}</span>,
-    },
-    {
-      chave: 'ativo',
-      cabecalho: 'Em uso',
-      classe: 'w-24',
-      render: (c) => <Switch ligado={c.is_active} onMudar={(v) => void ligar(c, v)} rotulo={`Usar a resposta para: ${c.example_input}`} />,
-    },
-    {
-      chave: 'acoes',
-      cabecalho: '',
-      alinhamento: 'direita',
-      classe: 'w-12',
-      render: (c) => (
-        <RowActions
-          rotulo={`Ações da resposta: ${c.example_input}`}
-          acoes={[
-            { rotulo: 'Editar', onClick: () => abrir(c) },
-            { rotulo: 'Remover', onClick: () => void remover(c), destrutiva: true },
-          ]}
-        />
-      ),
-    },
-  ];
-
   return (
     <>
       <Secao
         titulo="Exemplos de resposta"
-       
         contador={consulta.data !== undefined ? itens.length : undefined}
         acoes={(
           <Button leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => abrir()}>
@@ -157,18 +127,33 @@ export const RespostasEnsinadasSecao: React.FC = () => {
       >
         {estado === 'falhou' ? (
           <FalhaAoCarregar titulo="Não consegui carregar as respostas." onTentarDeNovo={() => void consulta.refetch()} />
+        ) : estado === 'carregando' ? (
+          <TableSkeleton rows={3} columns={2} />
+        ) : estado === 'vazio' ? (
+          <EmptyState titulo="Nenhuma resposta ensinada" />
         ) : (
-          <Tabela
-            itens={itens}
-            colunas={colunas}
-            chave={(c) => c.id}
-            rotuloDaLinha={(c) => c.example_input}
-            carregando={estado === 'carregando'}
-            vazio={{
-              titulo: 'Nenhuma resposta ensinada',
-              descricao: 'Ensine pela aba "Não entendeu", ou escreva aqui uma pergunta que os clientes fazem e a resposta certa.',
-            }}
-          />
+          <ul className="-my-3 divide-y divide-border-token">
+            {itens.map((c) => (
+              <li key={c.id} className="flex items-start gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className={c.is_active ? 'text-sm font-medium text-fg-token' : 'text-sm font-medium text-fg-muted-token line-through'}>
+                    {c.example_input}
+                  </p>
+                  <TextoQueAbre texto={c.example_response} className="mt-0.5 text-fg-muted-token" />
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Switch ligado={c.is_active} onMudar={(v) => void ligar(c, v)} rotulo={`Usar a resposta para: ${c.example_input}`} />
+                  <RowActions
+                    rotulo={`Ações da resposta: ${c.example_input}`}
+                    acoes={[
+                      { rotulo: 'Editar', onClick: () => abrir(c) },
+                      { rotulo: 'Remover', onClick: () => void remover(c), destrutiva: true },
+                    ]}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </Secao>
 

@@ -1,9 +1,13 @@
 /**
- * "O que a loja sabe" — os fatos que a IA pode afirmar.
+ * "Fatos da loja" — o que a IA pode afirmar. Mora na aba "O que ele sabe".
  *
  * Guardados em `store.metadata.bot_fatos`; o backend injeta no prompt com a
  * ordem "o que não está aqui, diga que vai confirmar". O PATCH substitui o
  * metadata inteiro: o resto vai junto.
+ *
+ * 14/12: cada fato é um parágrafo de instrução para a IA, e a tabela virava
+ * parede de texto. Agora é lista: o tema é um selo no começo da linha (não
+ * uma coluna), o fato aparece em duas linhas e abre inteiro ali mesmo.
  */
 import React, { useEffect, useState } from 'react';
 import { PlusIcon } from '@heroicons/react/24/outline';
@@ -11,6 +15,7 @@ import { PlusIcon } from '@heroicons/react/24/outline';
 import {
   Badge,
   Button,
+  EmptyState,
   Modal,
   ModalBody,
   ModalFooter,
@@ -18,9 +23,8 @@ import {
   Secao,
   Select,
   Switch,
-  Tabela,
+  TextoQueAbre,
   Textarea,
-  type ColunaDaTabela,
 } from '../../components/ui';
 import { updateStore } from '../../services/storesApi';
 import { useStore } from '../../hooks/useStore';
@@ -35,6 +39,9 @@ import {
   type FatoDoBot,
   type TemaDeFato,
 } from './fatosDoBot';
+
+/** O começo do fato, para nome de controle: o parágrafo inteiro seria lido a cada botão. */
+const comeco = (texto: string) => (texto.length > 60 ? `${texto.slice(0, 60).trimEnd()}…` : texto);
 
 interface Edicao {
   indice: number; // -1 = novo
@@ -102,52 +109,10 @@ export const FatosDaLojaSecao: React.FC = () => {
 
   const exemplo = TEMAS_DE_FATO.find((t) => t.valor === edicao?.tema)?.exemplo;
 
-  const colunas: ColunaDaTabela<FatoDoBot & { indice: number }>[] = [
-    {
-      chave: 'tema',
-      cabecalho: 'Tema',
-      classe: 'w-36',
-      render: (f) => <Badge tone="neutral">{rotuloDoTema(f.tema)}</Badge>,
-    },
-    {
-      chave: 'texto',
-      cabecalho: 'O que a IA pode afirmar',
-      render: (f) => (
-        <span className={f.ativo ? 'whitespace-pre-line text-sm text-fg-token' : 'whitespace-pre-line text-sm text-fg-muted-token line-through'}>
-          {f.texto}
-        </span>
-      ),
-    },
-    {
-      chave: 'ativo',
-      cabecalho: 'Em uso',
-      classe: 'w-24',
-      render: (f) => (
-        <Switch ligado={f.ativo} onMudar={(v) => ligar(f.indice, v)} rotulo={`Usar o fato: ${f.texto}`} desabilitado={salvando} />
-      ),
-    },
-    {
-      chave: 'acoes',
-      cabecalho: '',
-      alinhamento: 'direita',
-      classe: 'w-12',
-      render: (f) => (
-        <RowActions
-          rotulo={`Ações do fato: ${f.texto}`}
-          acoes={[
-            { rotulo: 'Editar', onClick: () => abrir(f.indice) },
-            { rotulo: 'Remover', onClick: () => remover(f.indice), destrutiva: true },
-          ]}
-        />
-      ),
-    },
-  ];
-
   return (
     <>
       <Secao
-        titulo="O que a loja sabe"
-       
+        titulo="Fatos da loja"
         contador={fatos.length}
         acoes={(
           <Button leftIcon={<PlusIcon className="h-4 w-4" />} onClick={() => abrir(-1)} disabled={salvando}>
@@ -156,17 +121,36 @@ export const FatosDaLojaSecao: React.FC = () => {
         )}
       >
         {erro && <p role="alert" className="mb-3 text-sm text-danger-token">{erro}</p>}
-        <Tabela
-          itens={fatos.map((f, indice) => ({ ...f, indice }))}
-          colunas={colunas}
-          chave={(f) => `${f.indice}-${f.texto}`}
-          rotuloDaLinha={(f) => f.texto}
-          vazio={{
-            titulo: 'A IA ainda não tem fatos da loja',
-            descricao: 'Comece pelo que os clientes mais perguntam: quanto tempo dura, onde entrega, o que aceita de pagamento.',
-            acao: <Button size="sm" onClick={() => abrir(-1)}>Escrever o primeiro fato</Button>,
-          }}
-        />
+        {fatos.length === 0 ? (
+          <EmptyState
+            titulo="A IA ainda não tem fatos da loja"
+            acao={<Button size="sm" onClick={() => abrir(-1)}>Escrever o primeiro fato</Button>}
+          />
+        ) : (
+          <ul className="-my-3 divide-y divide-border-token">
+            {fatos.map((f, indice) => (
+              <li key={`${indice}-${f.texto}`} className="flex items-start gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <TextoQueAbre
+                    texto={f.texto}
+                    antes={<Badge tone="neutral" size="sm" className="mr-2 align-middle">{rotuloDoTema(f.tema)}</Badge>}
+                    className={f.ativo ? undefined : 'text-fg-muted-token line-through'}
+                  />
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Switch ligado={f.ativo} onMudar={(v) => ligar(indice, v)} rotulo={`Usar o fato: ${comeco(f.texto)}`} desabilitado={salvando} />
+                  <RowActions
+                    rotulo={`Ações do fato: ${comeco(f.texto)}`}
+                    acoes={[
+                      { rotulo: 'Editar', onClick: () => abrir(indice) },
+                      { rotulo: 'Remover', onClick: () => remover(indice), destrutiva: true },
+                    ]}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Secao>
 
       <Modal
@@ -186,7 +170,7 @@ export const FatosDaLojaSecao: React.FC = () => {
               />
               <Textarea
                 label="Fato"
-                rows={3}
+                rows={5}
                 value={edicao.texto}
                 onChange={(e) => setEdicao({ ...edicao, texto: e.target.value })}
                 hint={exemplo ? `Escreva como afirmação. Exemplo: “${exemplo}”` : 'Escreva como afirmação.'}
