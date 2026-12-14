@@ -155,6 +155,9 @@ describe('Alelo no mesmo cartão do vale', () => {
       configuration: { voucher_brands: ['alelo'], sop_client_id: '1da50a26-af11-45e2-a8f8-7e41410b65e9' },
     }] });
     render(<VoucherSection storeId="s1" />);
+    // Espera a conexão gravada chegar: clicar antes desmarcava o que ela marca.
+    const regiao = within(await screen.findByRole('region', { name: 'Alelo' }));
+    await waitFor(() => expect(regiao.getByRole('checkbox', { name: 'Alelo' })).toBeChecked());
     const bloco = await blocoAlelo();
     await waitFor(() => expect(bloco.getByLabelText(/Merchant ID/)).toHaveValue('d55454c7-f324-4fcd-a618-4f61c92013d8'));
     expect(bloco.getByLabelText(/conta de teste/i)).toBeChecked();
