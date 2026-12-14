@@ -43,6 +43,19 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   );
 };
 
+/**
+ * Barra de esqueleto com o token do tema (14/12) — a peça de `EsqueletoDe`.
+ * Cor de FIO (`--border`), não `surface-2`: no grafite o rebaixado some contra
+ * a página, e o esqueleto precisa se ver nos dois temas. Para quieto quando o
+ * sistema pede menos movimento.
+ */
+export const BarraDeEsqueleto: React.FC<{ className?: string }> = ({ className }) => (
+  <span
+    aria-hidden
+    className={cn('block animate-pulse rounded-md bg-border-token motion-reduce:animate-none', className)}
+  />
+);
+
 // Table skeleton with multiple rows
 export const TableSkeleton: React.FC<{ rows?: number; columns?: number }> = ({
   rows = 5,
