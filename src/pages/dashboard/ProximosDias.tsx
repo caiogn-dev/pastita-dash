@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { getOrders, type StoreOrder } from '../../services/storesApi';
 import { formatCurrency } from '../../utils/formatters';
-import { Secao, Skeleton } from '../../components/ui';
+import { Button, Secao, Skeleton } from '../../components/ui';
 import { separarAgenda, rotuloDoDiaDaAgenda, janelaDoPedido, type DiaDaAgenda } from '../orders/quadroDoDia';
 
 export const ProximosDias: React.FC<{ storeId: string; onAbrir: (id: string) => void; className?: string }> = ({ storeId, onAbrir, className }) => {
@@ -49,12 +49,12 @@ export const ProximosDias: React.FC<{ storeId: string; onAbrir: (id: string) => 
                 <span className="ml-auto tabular-nums">{formatCurrency(d.soma)}</span>
               </div>
               {d.pedidos.map((o) => (
-                <button key={o.id} type="button" onClick={() => onAbrir(o.id)}
-                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm hover:bg-surface-2">
+                <Button key={o.id} variant="ghost" fullWidth onClick={() => onAbrir(o.id)}
+                  className="h-auto justify-start gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-normal">
                   <span className="w-[84px] shrink-0 text-xs font-semibold tabular-nums text-brand">{janelaDoPedido(o) || 'dia todo'}</span>
                   <span className="min-w-0 flex-1 truncate font-medium text-fg-token">{o.customer_name || 'Cliente'}</span>
                   <span className="shrink-0 tabular-nums text-fg-muted-token">{formatCurrency(o.total)}</span>
-                </button>
+                </Button>
               ))}
             </div>
           ))}

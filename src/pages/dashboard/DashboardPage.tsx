@@ -4,10 +4,7 @@ import {
   CheckCircleIcon,
   ArrowRightIcon,
   ArrowPathIcon,
-  CubeIcon,
-  BoltIcon,
   BellAlertIcon,
-  ExclamationTriangleIcon,
   ShoppingBagIcon,
   BanknotesIcon,
   ChatBubbleLeftRightIcon,
@@ -23,11 +20,8 @@ import {
   PageShell,
   Progresso,
   Secao,
-  SeloDeEstado,
   Skeleton,
-  Verificacao,
   estadoDePedido,
-  estadoDeSaude,
 } from '../../components/ui';
 import OnboardingChecklist from '../../components/onboarding/OnboardingChecklist';
 import { itensDeSaude, type AlertaDeSaude } from './alertasDeSaude';
@@ -48,10 +42,10 @@ import { separarAgenda } from '../orders/quadroDoDia';
 import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
 import type { Order } from '../../types';
 import type { ProjectHealth } from '../../types/dashboard';
-import { useAvaliacoesDaLoja } from '../../hooks/queries/useAvaliacoesDaLoja';
 import { CarrinhosAbandonadosCard } from '../../components/dashboard/CarrinhosAbandonadosCard';
-import { leituraDeAvaliacoes } from './leituraDeAvaliacoes';
-import { formatCurrency, formatDecimal } from '../../utils/formatters';
+import { AvaliacoesDoInicio } from './AvaliacoesDoInicio';
+import { SaudeDoSistema } from './SaudeDoSistema';
+import { formatCurrency } from '../../utils/formatters';
 import { proximaAcaoDoPedido } from '../orders/proximaAcao';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,14 +65,6 @@ const PIPELINE = [
   { key: 'delivered',        label: 'Entregues hoje' },
 ];
 
-
-/** Área do alerta da saúde do sistema → para onde ele leva. */
-function destinoDoAlerta(area: string, storeRoute: string): string {
-  if (area === 'orders' || area === 'payments') return `/stores/${storeRoute}/orders`;
-  if (area === 'catalog') return `/stores/${storeRoute}/products`;
-  if (area === 'messages') return '/whatsapp/inbox';
-  return '/analytics';
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Dashboard
@@ -171,16 +157,6 @@ export const DashboardPage: React.FC = () => {
   // então não há requisição extra. O forecast já vinha no payload e estava sendo
   // descartado — o card só renderizava o `summary` em texto.
   const { data: aiSummary, isLoading: aiSummaryLoading } = useAiDailySummary(storeSlug || storeId);
-
-  // Avaliações dos últimos 30 dias. O endpoint já existia e alimentava só a
-  // aba de relatório — que o dono raramente abre.
-  const {
-    data: avaliacoes,
-    isLoading: avaliacoesLoading,
-    isError: avaliacoesErro,
-    refetch: recarregarAvaliacoes,
-  } = useAvaliacoesDaLoja(storeSlug || storeId);
-  const leitura = useMemo(() => leituraDeAvaliacoes(avaliacoes), [avaliacoes]);
 
   const loadData = useCallback(async (silencioso = false) => {
     if (!storeId) return;
@@ -328,9 +304,6 @@ export const DashboardPage: React.FC = () => {
     .filter((x): x is { o: StoreOrder; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
     .slice(0, 12);
   const maxPipeline = Math.max(...PIPELINE.map((s) => pipelineCounts[s.key] || 0), 1);
-  const saude = estadoDeSaude(projectHealth?.status);
-  const perdidas = projectHealth?.automation.pipeline.dropped ?? 0;
-  const comentarios = (avaliacoes?.recent ?? []).filter((r) => r.comment?.trim()).slice(0, 2);
 
   return (
     <PageShell
@@ -556,256 +529,12 @@ export const DashboardPage: React.FC = () => {
           (19/09), guardados em store_carts e nunca mostrados. */}
       <CarrinhosAbandonadosCard storeSlug={storeSlug || undefined} />
 
-      {/* ── Avaliações ──
-          A loja tinha 4 avaliações com média 5,0 e o dono não via nenhuma: o
-          endpoint existia, a aba de relatório existia, e a tela que ele abre
-          todo dia não tocava no assunto. */}
-      <Secao
-        titulo="O que os clientes acharam"
-        descricao="Avaliações dos últimos 30 dias."
-        acoes={
-          <Button
-            size="sm"
-            variant="ghost"
-            rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-            onClick={() => navigate('/avaliacoes')}
-          >
-            Ver todas
-          </Button>
-        }
-      >
-        {avaliacoesLoading && !avaliacoes ? (
-          <Skeleton count={3} className="h-6" />
-        ) : avaliacoesErro && !avaliacoes ? (
-          // Sem esta guarda, uma falha de rede cairia no `leituraDeAvaliacoes(undefined)`
-          // e a home diria "Nota média —", "0 avaliações", "Ninguém avaliou ainda" —
-          // afirmando que a loja não tem avaliação quando na verdade a consulta caiu.
-          <FalhaAoCarregar
-            titulo="Não foi possível carregar as avaliações"
-            onTentarDeNovo={() => recarregarAvaliacoes()}
-          />
-        ) : (
-          <div className="flex flex-wrap items-start gap-x-10 gap-y-4">
-            <div>
-              <p className="mb-1 text-caption text-fg-muted-token">Nota média</p>
-              <p className="text-3xl font-bold leading-none text-fg-token">
-                {/* "0,0 estrelas" numa loja que ninguém avaliou seria uma nota
-                    péssima inventada por falta de dado. */}
-                {leitura.nota ?? '—'}
-                {leitura.nota && <span className="ml-1 text-base font-semibold text-fg-muted-token">de 5</span>}
-              </p>
-              <p className="mt-1 text-xs text-fg-muted-token">
-                {leitura.total} {leitura.total === 1 ? 'avaliação' : 'avaliações'}
-              </p>
-            </div>
-
-            <div className="min-w-[260px] flex-1">
-              <p className="text-sm text-fg-token">{leitura.contexto}</p>
-              <p className="mt-1 text-sm text-fg-muted-token">{leitura.recomendacao}</p>
-            </div>
-
-            {/* Pilares, do PIOR para o melhor. A ordem já é o diagnóstico:
-                "nota 4,2" não diz o que consertar, "entrega 3,1" diz. */}
-            {leitura.pilares.length > 0 && (
-              <div className="flex w-full flex-wrap gap-x-8 gap-y-3 border-t border-border-token pt-3">
-                {leitura.pilares.map((p, i) => (
-                  <div key={p.chave}>
-                    <p className="mb-0.5 text-caption text-fg-muted-token">{p.rotulo}</p>
-                    <p className={`text-xl font-bold leading-none ${
-                      i === 0 && (p.media as number) < 4.5 ? 'text-warning-token' : 'text-fg-token'
-                    }`}>
-                      {formatDecimal(p.media as number)}
-                    </p>
-                    {/* O volume junto: cada pilar tem o seu, porque responder é
-                        opcional e quem retira não avalia entrega. */}
-                    <p className="mt-0.5 text-badge text-fg-muted-token">
-                      {p.total} {p.total === 1 ? 'nota' : 'notas'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {comentarios.length > 0 && (
-              <div className="w-full space-y-2 border-t border-border-token pt-3">
-                {comentarios.map((r, i) => (
-                  <div key={i} className="text-sm">
-                    <span className="font-semibold text-fg-token" aria-label={`${r.rating} de 5 estrelas`}>
-                      {'★'.repeat(r.rating)}
-                      <span className="text-fg-muted-token">{'★'.repeat(Math.max(0, 5 - r.rating))}</span>
-                    </span>
-                    <span className="ml-2 text-fg-muted-token">
-                      {r.customer_name || 'Cliente'}: “{r.comment}”
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </Secao>
+      <AvaliacoesDoInicio loja={storeSlug || storeId} />
 
       </div>
 
-      {/* ── Saúde do sistema (só equipe) ── */}
       {user?.is_staff && (
-        <Secao
-          titulo="Saúde do sistema"
-          descricao="Visível só para a equipe."
-          acoes={
-            <>
-              <SeloDeEstado tone={saude.tone} ponto>{saude.rotulo}</SeloDeEstado>
-              {perdidas > 0 && (
-                <SeloDeEstado tone="danger">{perdidas} mensagens perdidas</SeloDeEstado>
-              )}
-              <Button
-                size="sm"
-                variant="ghost"
-                rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-                onClick={() => navigate('/analytics')}
-              >
-                Ver analytics
-              </Button>
-            </>
-          }
-        >
-          {healthLoading && !projectHealth ? (
-            <Skeleton count={3} className="h-8" />
-          ) : projectHealth ? (
-            <div className="grid gap-4 lg:grid-cols-3">
-              {/* Comércio e mensagens: três números cada, lidos em linha. */}
-              {[
-                [
-                  { rotulo: 'Pedidos 24h', valor: projectHealth.commerce.orders_24h, sub: `${formatCurrency(projectHealth.commerce.revenue_today)} hoje` },
-                  {
-                    rotulo: 'Ticket médio',
-                    valor: formatCurrency(projectHealth.commerce.avg_ticket_month),
-                    sub: projectHealth.commerce.cancelled_7d > 0
-                      ? `${projectHealth.commerce.cancelled_7d} cancel. (7d)`
-                      : 'sem cancelamentos',
-                    subAlerta: projectHealth.commerce.cancelled_7d > 0,
-                  },
-                  {
-                    rotulo: 'Pag. pendentes',
-                    valor: projectHealth.commerce.payment_pending,
-                    sub: 'aguardando',
-                    tom: projectHealth.commerce.payment_pending > 0 ? 'text-warning-token' : undefined,
-                  },
-                ],
-                [
-                  {
-                    rotulo: 'Mensagens 24h',
-                    valor: projectHealth.messaging.messages_24h,
-                    sub: `${projectHealth.messaging.inbound_24h}↓ · ${projectHealth.messaging.outbound_24h}↑`,
-                  },
-                  {
-                    rotulo: 'Conversas',
-                    valor: projectHealth.messaging.open_conversations,
-                    sub: `${projectHealth.messaging.human_conversations} c/ humano`,
-                  },
-                  {
-                    rotulo: 'Andamento',
-                    valor: perdidas,
-                    sub: `perdidas · ${projectHealth.automation.pipeline.timeouts} timeouts`,
-                    tom: perdidas > 0 ? 'text-danger-token' : undefined,
-                  },
-                ],
-              ].map((grupo, g) => (
-                <dl key={g} className="grid grid-cols-3 gap-3 rounded-lg bg-surface-2 p-3">
-                  {grupo.map((m) => (
-                    <div key={m.rotulo} className="min-w-0">
-                      <dt className="text-caption text-fg-muted-token">{m.rotulo}</dt>
-                      <dd className={`mt-1 text-xl font-bold tabular-nums ${m.tom ?? 'text-fg-token'}`}>{m.valor}</dd>
-                      <dd className={`mt-0.5 text-badge ${m.subAlerta ? 'text-danger-token' : 'text-fg-muted-token'}`}>{m.sub}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ))}
-
-              {/* Catálogo, agentes, intenções e alertas. */}
-              <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {[
-                    {
-                      rotulo: 'Est. baixo',
-                      valor: projectHealth.catalog.low_stock_products,
-                      Icone: CubeIcon,
-                      alerta: projectHealth.catalog.low_stock_products > 0,
-                    },
-                    { rotulo: 'Agentes', valor: projectHealth.automation.active_agents, Icone: BoltIcon, alerta: false },
-                    {
-                      rotulo: 'Alertas',
-                      valor: projectHealth.issues.length,
-                      Icone: ExclamationTriangleIcon,
-                      alerta: projectHealth.issues.length > 0,
-                    },
-                  ].map(({ rotulo, valor, Icone, alerta }) => (
-                    <div key={rotulo} className="rounded-lg bg-surface-2 p-2.5">
-                      <Icone
-                        aria-hidden
-                        className={`mx-auto mb-1 h-3.5 w-3.5 ${alerta ? 'text-warning-token' : 'text-fg-muted-token'}`}
-                      />
-                      <p className={`text-sm font-bold ${alerta ? 'text-warning-token' : 'text-fg-token'}`}>{valor}</p>
-                      <p className="text-badge text-fg-muted-token">{rotulo}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Intenções mais frequentes no pipeline */}
-                {projectHealth.automation.pipeline.intent_log_summary?.length > 0 && (
-                  <div>
-                    <p className="mb-2 text-caption text-fg-muted-token">
-                      Intenções mais frequentes ({projectHealth.automation.pipeline.period_hours}h)
-                    </p>
-                    <ul className="space-y-1.5">
-                      {projectHealth.automation.pipeline.intent_log_summary.slice(0, 4).map((item) => {
-                        const total = projectHealth.automation.pipeline.total_messages || 1;
-                        const pct = Math.round((item.count / total) * 100);
-                        const nome = item.intent_type.replace(/_/g, ' ');
-                        return (
-                          <li key={item.intent_type} className="flex items-center gap-2">
-                            <span className="flex-1 truncate text-badge text-fg-muted-token capitalize">
-                              {nome}
-                            </span>
-                            <Progresso pct={Math.max(pct, 8)} rotulo={`${nome}: ${item.count}`} className="w-16" />
-                            <span className="w-5 text-right text-badge font-bold tabular-nums text-fg-token">{item.count}</span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
-
-                {projectHealth.issues.length > 0 ? (
-                  <ul className="space-y-1.5">
-                    {projectHealth.issues.slice(0, 2).map((issue, idx) => (
-                      <li key={`${issue.area}-${idx}`}>
-                        <Button
-                          variant="outline"
-                          className={`h-auto w-full flex-col items-start gap-0.5 p-2.5 text-left font-normal ${
-                            issue.level === 'critical'
-                              ? 'border-danger-token'
-                              : issue.level === 'warning'
-                              ? 'border-warning-token'
-                              : ''
-                          }`}
-                          onClick={() => navigate(destinoDoAlerta(issue.area, storeRoute))}
-                        >
-                          <span className="line-clamp-1 text-xs font-semibold text-fg-token">{issue.title}</span>
-                          <span className="line-clamp-1 text-badge text-fg-muted-token">{issue.detail}</span>
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Verificacao ok rotulo="Nenhum alerta operacional" />
-                )}
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-fg-muted-token">Saúde do sistema indisponível.</p>
-          )}
-        </Secao>
+        <SaudeDoSistema projectHealth={projectHealth} healthLoading={healthLoading} storeRoute={storeRoute} />
       )}
     </PageShell>
   );

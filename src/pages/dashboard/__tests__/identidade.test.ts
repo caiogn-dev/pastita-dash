@@ -7,25 +7,37 @@
  * Regra de `docs/DESIGN_SYSTEM.md`: só tokens do tema, estado vem de
  * `estados.ts`, blocos são `Secao`, sem caixa alta, sem gradiente.
  */
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 import { describe, expect, it } from '@jest/globals';
 
-const ARQUIVO = 'pages/dashboard/DashboardPage.tsx';
-const fonte = readFileSync(join(__dirname, '..', '..', '..', ARQUIVO), 'utf8');
+// Redesign 14/12: o Início virou uma pasta de blocos (SeuDia, ProximosDias,
+// ChameHoje, Avaliações, Saúde…). A regra vale para TODOS os arquivos dela —
+// senão a cor crua só mudaria de arquivo.
+const PASTA = join(__dirname, '..');
+const ARQUIVOS = readdirSync(PASTA).filter((n) => /\.tsx?$/.test(n)).sort();
+const fontes = ARQUIVOS.map((nome) => ({ nome: `pages/dashboard/${nome}`, texto: readFileSync(join(PASTA, nome), 'utf8') }));
+const fonte = fontes.map((f) => f.texto).join('\n');
 
 const PALETA =
   'red|green|blue|yellow|amber|orange|gray|slate|zinc|neutral|stone|emerald|rose|indigo|purple|violet|teal|cyan|sky|lime|pink|fuchsia';
 
 const infratores = (regra: RegExp) =>
-  fonte
-    .split('\n')
-    .map((linha, i) => ({ linha, i }))
-    .filter(({ linha }) => regra.test(linha))
-    .map(({ i, linha }) => `${ARQUIVO}:${i + 1}  ${linha.trim()}`);
+  fontes.flatMap(({ nome, texto }) =>
+    texto
+      .split('\n')
+      .map((linha, i) => ({ linha, i }))
+      .filter(({ linha }) => regra.test(linha))
+      .map(({ i, linha }) => `${nome}:${i + 1}  ${linha.trim()}`),
+  );
 
 describe('Dashboard — identidade única', () => {
+  it('lê a página e os blocos dela', () => {
+    expect(ARQUIVOS).toContain('DashboardPage.tsx');
+    expect(ARQUIVOS.length).toBeGreaterThan(1);
+  });
+
   it('zero cor crua do Tailwind', () => {
     expect(
       infratores(
