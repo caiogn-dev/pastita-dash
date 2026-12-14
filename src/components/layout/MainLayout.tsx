@@ -56,16 +56,8 @@ const Casca: React.FC<{
 
   return (
     <div className={`relative flex ${classeDeAltura(alturaFixa)} bg-bg-secondary text-fg-primary`}>
-      <div
-        aria-hidden
-        // Só no escuro: lá o brilho de ouro dá profundidade ao carvão. No
-        // claro virava uma mancha bege no canto da tela.
-        className="pointer-events-none fixed inset-0 hidden dark:block"
-        style={{
-          background:
-            'radial-gradient(circle at top right, color-mix(in srgb, var(--brand) 8%, transparent), transparent 55%)',
-        }}
-      />
+      {/* O brilho de ouro no canto (radial-gradient) saiu em 14/12: no grafite
+          ele só manchava o fundo, e o ouro agora marca só onde se clica. */}
       {/* `h-full`: a coluna ocupa a casca inteira. Ela NÃO cresce com o
           conteúdo — quem rola é o conteúdo, ao lado. */}
       <div className="h-full max-lg:hidden">

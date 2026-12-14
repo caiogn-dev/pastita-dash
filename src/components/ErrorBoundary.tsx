@@ -58,7 +58,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <span className="text-2xl">⚠️</span>
             </div>
 
-            <h1 className="mb-2 text-center font-brand text-2xl text-fg-token">
+            <h1 className="mb-2 text-center font-display text-2xl text-fg-token">
               Algo deu errado
             </h1>
 

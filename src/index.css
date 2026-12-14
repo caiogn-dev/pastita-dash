@@ -1,5 +1,5 @@
 @import './styles/tokens.css';
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Cinzel:wght@500;600;700&family=Instrument+Sans:wght@400..700&display=swap');
+/* Fontes: <link> no index.html (carrega em paralelo com o JS, sem esperar o CSS). */
 
 @tailwind base;
 @tailwind components;
@@ -134,7 +134,7 @@
   --fg-primary: var(--fg);
   --fg-secondary: var(--fg-muted);
   --bg-primary: var(--canvas);
-  --bg-secondary: var(--surface-2);
+  --bg-secondary: var(--canvas);
   --bg-card: var(--surface);
   --bg-hover: #24272B;
   --bg-active: #2B2E33;
@@ -284,10 +284,13 @@ textarea::placeholder {
     @apply superficie transition-shadow hover:shadow-hover;
   }
 
+  /* Seletor por ATRIBUTO de propósito: `.superficie-alta` faz @apply de
+     `superficie`, e o Tailwind puxaria qualquer regra com `.superficie` no
+     seletor para dentro dela — dependência circular, a página não compila. */
   /* 14/12 "Passe": no escuro a superfície se separa pela COR (mais clara que a
      página) e por sombra curta — borda junto vira moldura dupla. */
-  .dark .superficie,
-  .dark .superficie-alta {
+  .dark [class~="superficie"],
+  .dark [class~="superficie-alta"] {
     border-color: transparent;
   }
 
@@ -295,20 +298,20 @@ textarea::placeholder {
      Era o padrão mais repetido do painel ("mosaico de retângulos"). */
   /* Menu, aviso e barra flutuantes usam `.superficie` posicionada e PRECISAM
      do fundo — por isso o :not(.absolute/.fixed/.sticky). */
-  .superficie .superficie:not(.absolute):not(.fixed):not(.sticky),
-  .superficie .superficie-alta:not(.absolute):not(.fixed):not(.sticky) {
+  [class~="superficie"] [class~="superficie"]:not(.absolute):not(.fixed):not(.sticky),
+  [class~="superficie"] [class~="superficie-alta"]:not(.absolute):not(.fixed):not(.sticky) {
     background-color: transparent;
     box-shadow: none;
   }
-  .dark .superficie .superficie:not(.absolute):not(.fixed):not(.sticky),
-  .dark .superficie .superficie-alta:not(.absolute):not(.fixed):not(.sticky) {
+  .dark [class~="superficie"] [class~="superficie"]:not(.absolute):not(.fixed):not(.sticky),
+  .dark [class~="superficie"] [class~="superficie-alta"]:not(.absolute):not(.fixed):not(.sticky) {
     border-color: var(--border);
   }
   /* O mesmo para o <Card> do kit, que não usa a classe `.superficie`. Contorno
      por `outline` porque o cartão padrão não tem borda para recolorir. */
-  .cartao .cartao:not(.absolute):not(.fixed):not(.sticky),
-  .superficie .cartao:not(.absolute):not(.fixed):not(.sticky),
-  .cartao .superficie:not(.absolute):not(.fixed):not(.sticky) {
+  [class~="cartao"] [class~="cartao"]:not(.absolute):not(.fixed):not(.sticky),
+  [class~="superficie"] [class~="cartao"]:not(.absolute):not(.fixed):not(.sticky),
+  [class~="cartao"] [class~="superficie"]:not(.absolute):not(.fixed):not(.sticky) {
     background-color: transparent;
     box-shadow: none;
     outline: 1px solid var(--border);

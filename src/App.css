@@ -1,4 +1,6 @@
 .app {
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  /* Era a pilha do sistema (Segoe UI no Windows, Ubuntu no Linux) e ganhava
+     do --font-sans: a fonte do painel nunca chegava ao conteúdo (achado 14/12). */
+  font-family: var(--font-sans);
 }
