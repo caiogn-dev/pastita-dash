@@ -52,9 +52,13 @@ const FLAVIA = {
   created_at: '2026-01-01T00:00:00Z', address_list: [CASA, COPIA, VAZIO],
 };
 const refetch = jest.fn();
-jest.mock('../../../hooks/queries/useCustomers', () => ({
-  useCustomers: () => ({
-    data: { count: 1, results: [FLAVIA] }, isLoading: false, isFetching: false, error: null, refetch,
+// `?cliente=c1` é o endereço antigo da ficha (hoje `?abrir=`): continua abrindo.
+jest.mock('../useBaseDeClientes', () => ({
+  LOTE_DA_BASE: 500,
+  LOTES_NO_MAXIMO: 20,
+  useBaseDeClientes: () => ({
+    clientes: [FLAVIA], total: 1, temDados: true, buscando: false, falhou: false, cortada: false,
+    pedidosDoQuadro: [], refetch,
   }),
 }));
 

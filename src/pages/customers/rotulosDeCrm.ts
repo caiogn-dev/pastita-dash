@@ -10,6 +10,8 @@
  * para o agregado; aqui é só a cor da célula. Se divergirem, o pior caso é uma
  * célula amarela um dia antes — não um número errado.
  */
+import { ROTULO_DA_PESSOA, grupoPelaRazao, razaoDoRitmo } from './ritmoDaBase';
+
 export type TomDeCrm = 'neutro' | 'atencao' | 'perigo';
 
 /** Mesmo corte do backend: um mês sem aparecer já é sinal num delivery. */
@@ -48,10 +50,20 @@ export function rotuloDePerfil(perfil: PerfilDeCliente | null | undefined): {
   return PERFIS[perfil as PerfilDeCliente] ?? { texto: '—', definicao: '' };
 }
 
+const RITMO_NA_LINHA: Record<ReturnType<typeof grupoPelaRazao>, { rotulo: string; tom: TomDeCrm | 'bom' }> = {
+  no_ritmo: { rotulo: ROTULO_DA_PESSOA.no_ritmo, tom: 'bom' },
+  hora_de_pedir: { rotulo: ROTULO_DA_PESSOA.hora_de_pedir, tom: 'atencao' },
+  parando: { rotulo: ROTULO_DA_PESSOA.parando, tom: 'perigo' },
+  sumidos: { rotulo: ROTULO_DA_PESSOA.sumidos, tom: 'perigo' },
+};
+
 /**
  * Ritmo (redesign 04/12): dias sem pedir ÷ intervalo de costume. 20 dias é
  * normal para quem pede todo mês e alarme para quem pede toda semana.
- * Sem costume (menos de 2 pedidos) cai na régua fixa de dias.
+ *
+ * Os cortes são os das ABAS (`ritmoDaBase`): a barra da linha dizia "45 dias"
+ * em amarelo para quem tinha um pedido só, enquanto a aba o punha em outro
+ * grupo. Sem costume, mede contra um mês, como a aba.
  */
 export function ritmoDoCliente(dias: number | null | undefined, costume: number | null | undefined): {
   rotulo: string;
@@ -59,15 +71,7 @@ export function ritmoDoCliente(dias: number | null | undefined, costume: number 
   /** 0–100, posição na barra; 50 = o dia em que costuma pedir. */
   pct: number;
 } | null {
-  if (dias == null) return null;
-  if (!costume) {
-    const base = rotuloDeDias(dias);
-    return { rotulo: base.texto, tom: base.tom === 'neutro' ? 'bom' : base.tom, pct: Math.min(100, (dias / DIAS_PERIGO) * 50) };
-  }
-  const r = dias / costume;
-  const pct = Math.max(4, Math.min(100, r * 50));
-  if (r <= 1) return { rotulo: 'No ritmo', tom: 'bom', pct };
-  if (r <= 1.5) return { rotulo: 'Hora de pedir', tom: 'atencao', pct };
-  if (r <= 3) return { rotulo: 'Parando', tom: 'perigo', pct };
-  return { rotulo: 'Sumiu', tom: 'perigo', pct };
+  const razao = razaoDoRitmo(dias, costume);
+  if (razao === null) return null;
+  return { ...RITMO_NA_LINHA[grupoPelaRazao(razao)], pct: Math.max(4, Math.min(100, razao * 50)) };
 }

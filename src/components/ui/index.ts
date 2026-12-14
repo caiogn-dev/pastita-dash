@@ -29,6 +29,7 @@ export { Paginacao } from './Paginacao';
 export type { PaginacaoProps } from './Paginacao';
 export { Tabela } from './Tabela';
 export type { TabelaProps, ColunaDaTabela } from './Tabela';
+export { AbasDeVisao, type AbaDeVisao, type AbasDeVisaoProps } from './AbasDeVisao';
 export { Select } from './Select';
 export type { SelectProps, OpcaoDeSelect } from './Select';
 export { KpiGrid } from './KpiGrid';

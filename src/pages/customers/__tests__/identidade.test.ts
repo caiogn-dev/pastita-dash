@@ -8,23 +8,36 @@
  * Fora da regra de preto e branco: o avatar tem fundo dinâmico (paleta de
  * ouro da marca, `utils/avatar`) e o texto branco sobre ele é proposital.
  */
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 import { describe, expect, it } from '@jest/globals';
 
-const ARQUIVO = 'pages/customers/CustomersPage.tsx';
-const fonte = readFileSync(join(__dirname, '..', '..', '..', ARQUIVO), 'utf8');
+// A tela virou quatro arquivos em 14/12 (página, ficha, formulário e peças);
+// a regra vale para a pasta inteira, não só para o arquivo que sobrou.
+const PASTA = join(__dirname, '..');
+const ARQUIVOS = readdirSync(PASTA).filter((nome) => nome.endsWith('.tsx'));
+const fontes = ARQUIVOS.map((nome) => ({
+  arquivo: `pages/customers/${nome}`,
+  texto: readFileSync(join(PASTA, nome), 'utf8'),
+}));
+const fonte = fontes.map((f) => f.texto).join('\n');
 
 const PALETA =
   'red|green|blue|yellow|amber|orange|gray|slate|zinc|neutral|stone|emerald|rose|indigo|purple|violet|teal|cyan|sky|lime|pink|fuchsia';
 
 const infratores = (regra: RegExp) =>
-  fonte
-    .split('\n')
-    .map((linha, i) => ({ linha, i }))
-    .filter(({ linha }) => regra.test(linha))
-    .map(({ i, linha }) => `${ARQUIVO}:${i + 1}  ${linha.trim()}`);
+  fontes.flatMap(({ arquivo, texto }) =>
+    texto
+      .split('\n')
+      .map((linha, i) => ({ linha, i }))
+      .filter(({ linha }) => regra.test(linha))
+      .map(({ i, linha }) => `${arquivo}:${i + 1}  ${linha.trim()}`),
+  );
+
+it('a varredura enxerga a página, a ficha e o formulário', () => {
+  expect(ARQUIVOS).toEqual(expect.arrayContaining(['CustomersPage.tsx', 'FichaDoCliente.tsx', 'FormularioDoCliente.tsx']));
+});
 
 describe('Clientes — identidade única', () => {
   it('zero cor crua do Tailwind', () => {
@@ -53,11 +66,14 @@ describe('Clientes — identidade única', () => {
     expect(infratores(/<(select|input|textarea)\b/)).toEqual([]);
   });
 
-  it('estado de pedido, de cliente e segmento vêm de estados.ts', () => {
+  it('estado de pedido e de cliente vêm de estados.ts; o do ritmo, de ritmoDaBase', () => {
     expect(fonte).not.toMatch(/const STATUS_COLOR|const STATUS_LABEL|const SEGMENTO_NA_FICHA/);
     expect(fonte).toMatch(/estadoDePedido/);
     expect(fonte).toMatch(/estadoDeCliente/);
-    expect(fonte).toMatch(/estadoDeSegmento/);
+    // Até 14/12 a ficha mostrava o segmento RFM (estadoDeSegmento); agora o
+    // selo é o grupo de ritmo, com a cor da MESMA régua das abas.
+    expect(fonte).toMatch(/TOM_DO_GRUPO/);
+    expect(fonte).not.toMatch(/const TOM_DO_GRUPO/);
     expect(fonte).toMatch(/<SeloDeEstado\b/);
   });
 });
