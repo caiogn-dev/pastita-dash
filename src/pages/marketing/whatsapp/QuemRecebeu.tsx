@@ -71,7 +71,7 @@ export const QuemRecebeu: React.FC<Props> = ({ campaignId }) => {
             className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
               aba === a.id
                 ? 'bg-brand text-on-brand border-brand'
-                : 'border-border-token text-fg-token hover:bg-surface-2'
+                : 'border-border-token text-fg-token hover:bg-bg-hover'
             }`}
           >
             {a.rotulo} · {dados.resumo[a.id] ?? 0}

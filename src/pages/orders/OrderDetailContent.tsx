@@ -598,7 +598,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
             <button
               onClick={onClose}
               aria-label={variant === 'modal' ? 'Fechar' : 'Voltar'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-token text-fg-muted-token transition hover:bg-surface-2 hover:text-fg-token"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-token text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token"
             >
               {variant === 'modal' ? <XMarkIcon className="h-5 w-5" /> : <ArrowLeftIcon className="h-5 w-5" />}
             </button>
@@ -688,7 +688,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                   href={`https://wa.me/${zap}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1 text-xs font-semibold text-fg-token transition hover:bg-surface-2"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1 text-xs font-semibold text-fg-token transition hover:bg-bg-hover"
                 >
                   <ChatBubbleLeftRightIcon className="h-3.5 w-3.5" />
                   WhatsApp
@@ -711,7 +711,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
               className={`mt-2 inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
                 notificationsSuppressed
                   ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
-                  : 'text-fg-muted-token hover:bg-surface-2'
+                  : 'text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
               {notificationsSuppressed
@@ -758,7 +758,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                   href={urlSegura(entrega.mapa)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1 text-xs font-semibold text-fg-token transition hover:bg-surface-2"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1 text-xs font-semibold text-fg-token transition hover:bg-bg-hover"
                 >
                   <MapPinIcon className="h-3.5 w-3.5" />
                   Ver no mapa
@@ -984,7 +984,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                     type="button"
                     onClick={() => handleCopyPix(order.pix_code as string)}
                     aria-label="Copiar código PIX"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1.5 text-xs font-semibold text-fg-token transition hover:bg-surface-2"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-token px-2.5 py-1.5 text-xs font-semibold text-fg-token transition hover:bg-bg-hover"
                   >
                     <DocumentDuplicateIcon className="h-4 w-4" />
                     Copiar
@@ -997,7 +997,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                   href={urlSegura(paymentLink)}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-semibold text-fg-token transition hover:bg-surface-2"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-semibold text-fg-token transition hover:bg-bg-hover"
                 >
                   <ArrowTopRightOnSquareIcon className="h-4 w-4" />
                   Abrir link de pagamento
@@ -1076,7 +1076,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                       href={urlSegura(generatedPix.ticket_url)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-semibold transition hover:bg-surface-2"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-semibold transition hover:bg-bg-hover"
                     >
                       <ArrowTopRightOnSquareIcon className="h-4 w-4" />
                       Abrir link de pagamento
@@ -1106,7 +1106,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                             href={urlSegura(payment.payment_url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-full border border-border-token px-2 py-0.5 font-medium text-fg-token hover:bg-surface-2"
+                            className="rounded-full border border-border-token px-2 py-0.5 font-medium text-fg-token hover:bg-bg-hover"
                           >
                             Abrir cobrança
                           </a>
@@ -1151,7 +1151,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
 
             <button
               onClick={() => setEditing(true)}
-              className="rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-surface-2"
+              className="rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover"
             >
               Editar
             </button>
@@ -1178,7 +1178,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
               onClick={handleRecalcularFidelidade}
               disabled={recalculandoFidelidade}
               title="Use depois de corrigir os selos de um produto: os pedidos antigos ficam com o valor da época."
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-surface-2 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover disabled:opacity-50"
             >
               <ArrowPathIcon className={`h-4 w-4 ${recalculandoFidelidade ? 'animate-spin' : ''}`} />
               Fidelidade

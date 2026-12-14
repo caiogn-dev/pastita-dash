@@ -214,7 +214,7 @@ export const NovoPedidoPage: React.FC = () => {
                 className={cn(
                   'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                  ativa ? 'border-brand bg-brand-soft font-semibold text-brand-ink' : 'border-border-token text-fg-token hover:bg-surface-2',
+                  ativa ? 'border-brand bg-brand-soft font-semibold text-brand-ink' : 'border-border-token text-fg-token hover:bg-bg-hover',
                 )}
               >
                 <span className="whitespace-nowrap">{c.rotulo}</span>
@@ -251,7 +251,7 @@ export const NovoPedidoPage: React.FC = () => {
                     'relative flex h-[5.5rem] flex-col justify-between rounded-lg border p-3 text-left transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     'disabled:cursor-not-allowed disabled:opacity-50',
-                    n > 0 ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-surface-2',
+                    n > 0 ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-bg-hover',
                   )}
                 >
                   <span className="flex min-w-0 items-start gap-2.5 pr-6">
@@ -405,7 +405,7 @@ export const NovoPedidoPage: React.FC = () => {
                   type="button"
                   onClick={() => irPara(c.passo)}
                   title={`Ir para ${PASSOS.find((p) => p.id === c.passo)?.rotulo}`}
-                  className="grid w-full grid-cols-[1.25rem_5.5rem_minmax(0,1fr)] items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+                  className="grid w-full grid-cols-[1.25rem_5.5rem_minmax(0,1fr)] items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
                 >
                   <span aria-hidden className="text-fg-muted-token">{c.icone}</span>
                   <span className="text-fg-muted-token">{c.rotulo}</span>

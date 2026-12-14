@@ -115,7 +115,7 @@ export const EnvioDeImagem: React.FC<EnvioDeImagemProps> = ({
           />
           <span className="min-w-0 flex-1" />
           <label
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded px-3 text-sm font-medium text-fg-token transition-colors hover:bg-surface-2 focus-within:ring-2 focus-within:ring-brand"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded px-3 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover focus-within:ring-2 focus-within:ring-brand"
           >
             <ArrowUpTrayIcon className="h-4 w-4" aria-hidden />
             Trocar
@@ -137,7 +137,7 @@ export const EnvioDeImagem: React.FC<EnvioDeImagemProps> = ({
         <label
           className={cn(
             'flex cursor-pointer flex-col items-center justify-center gap-1 rounded border-2 border-dashed border-border-input px-4 py-5 text-center transition-colors',
-            'hover:border-brand hover:bg-surface-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand',
+            'hover:border-brand hover:bg-bg-hover focus-within:border-brand focus-within:ring-2 focus-within:ring-brand',
             arrastando && 'border-brand bg-brand-soft',
             desabilitado && 'cursor-not-allowed opacity-60'
           )}

@@ -135,7 +135,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
             aria-label="Atualizar pré-visualização"
             onClick={() => { setGeracao((g) => g + 1); setCarimbo(Date.now()); }}
             disabled={!url}
-            className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <ArrowPathIcon className="h-4 w-4" />
           </button>

@@ -490,7 +490,7 @@ const LinhaDoAviso: React.FC<{
           aria-pressed={aviso.util === true}
           title="Útil"
           onClick={() => onUtil(aviso.util === true ? null : true)}
-          className={cn('rounded-md p-1.5 hover:bg-surface-2', aviso.util === true ? 'text-[var(--success)]' : 'text-fg-muted-token')}
+          className={cn('rounded-md p-1.5 hover:bg-bg-hover', aviso.util === true ? 'text-[var(--success)]' : 'text-fg-muted-token')}
         >
           <HandThumbUpIcon className="h-4 w-4" />
         </button>
@@ -500,7 +500,7 @@ const LinhaDoAviso: React.FC<{
           aria-pressed={aviso.util === false}
           title="Não ajudou"
           onClick={() => onUtil(aviso.util === false ? null : false)}
-          className={cn('rounded-md p-1.5 hover:bg-surface-2', aviso.util === false ? 'text-[var(--danger)]' : 'text-fg-muted-token')}
+          className={cn('rounded-md p-1.5 hover:bg-bg-hover', aviso.util === false ? 'text-[var(--danger)]' : 'text-fg-muted-token')}
         >
           <HandThumbDownIcon className="h-4 w-4" />
         </button>

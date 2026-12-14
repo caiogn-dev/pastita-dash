@@ -260,7 +260,7 @@ export const CustomerFormDrawer: React.FC<CustomerFormDrawerProps> = ({ storeSlu
       <Gaveta ariaLabel={isEdit ? 'Editar cliente' : 'Novo cliente'} onClose={onClose} className="max-w-md">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-token">
           <p className="font-bold text-fg-token">{isEdit ? 'Editar cliente' : 'Novo cliente'}</p>
-          <button onClick={onClose} aria-label="Fechar" className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-surface-2">
+          <button onClick={onClose} aria-label="Fechar" className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-bg-hover">
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>

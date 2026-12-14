@@ -225,7 +225,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
         'disabled:cursor-not-allowed disabled:opacity-40',
         a.destrutiva
           ? 'text-[var(--danger)] hover:bg-[var(--danger)]/10'
-          : 'text-fg-token hover:bg-surface-2'
+          : 'text-fg-token hover:bg-bg-hover'
       )}
     >
       {a.icone}
@@ -256,7 +256,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
             setAberto(true);
           }
         }}
-        className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <EllipsisVerticalIcon className="h-5 w-5" />
       </button>
@@ -332,7 +332,7 @@ export function linhaClicavel(onAcionar: () => void, rotulo: string) {
       }
     },
     className:
-      'cursor-pointer transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
+      'cursor-pointer transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
   };
 }
 

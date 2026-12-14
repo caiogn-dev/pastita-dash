@@ -308,7 +308,7 @@ export const VariantsManager: React.FC<VariantsManagerProps> = ({ productId, bas
                     <button
                       type="button"
                       onClick={() => startEdit(v)}
-                      className="rounded-md p-2 text-fg-muted-token hover:bg-surface-2 hover:text-brand-ink"
+                      className="rounded-md p-2 text-fg-muted-token hover:bg-bg-hover hover:text-brand-ink"
                       title="Editar"
                       aria-label={`Editar variante ${v.name}`}
                     >
@@ -317,7 +317,7 @@ export const VariantsManager: React.FC<VariantsManagerProps> = ({ productId, bas
                     <button
                       type="button"
                       onClick={() => handleDelete(v)}
-                      className="rounded-md p-2 text-fg-muted-token hover:bg-surface-2 hover:text-[var(--danger)]"
+                      className="rounded-md p-2 text-fg-muted-token hover:bg-bg-hover hover:text-[var(--danger)]"
                       title="Excluir"
                       aria-label={`Excluir variante ${v.name}`}
                     >

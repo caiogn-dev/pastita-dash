@@ -56,7 +56,7 @@ const Chip: React.FC<{ ligado: boolean; onClick: () => void; icone: React.Elemen
     aria-pressed={ligado}
     onClick={onClick}
     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
-      ligado ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+      ligado ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
     }`}
   >
     <Icone className="h-4 w-4" />
@@ -118,7 +118,7 @@ const LinhaDaOpcao: React.FC<{
           type="button"
           onClick={onRemover}
           aria-label={`Tirar ${opcao.nome}`}
-          className="rounded-lg p-1.5 text-fg-muted-token hover:bg-surface-2 hover:text-danger-token"
+          className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-danger-token"
         >
           <XMarkIcon className="h-4 w-4" />
         </button>
@@ -207,12 +207,12 @@ export const GrupoDeEscolha: React.FC<Props> = ({
           className="min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-semibold text-fg-token placeholder:text-fg-muted-token focus:ring-0"
         />
         {onSubir && (
-          <button type="button" onClick={onSubir} aria-label="Subir" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-surface-2">
+          <button type="button" onClick={onSubir} aria-label="Subir" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover">
             <ArrowUpIcon className="h-4 w-4" />
           </button>
         )}
         {onDescer && (
-          <button type="button" onClick={onDescer} aria-label="Descer" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-surface-2">
+          <button type="button" onClick={onDescer} aria-label="Descer" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover">
             <ArrowDownIcon className="h-4 w-4" />
           </button>
         )}
@@ -246,7 +246,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
               aria-checked={regra.modo === modo}
               onClick={() => mudarModo(modo)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                regra.modo === modo ? 'bg-brand text-on-brand' : 'text-fg-muted-token hover:bg-surface-2'
+                regra.modo === modo ? 'bg-brand text-on-brand' : 'text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
               {rotulo}
@@ -324,7 +324,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSeletorAberto(true)}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-surface-2"
+            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
           >
             <PlusIcon className="h-4 w-4" />
             {grupo.opcoes.length ? 'Mais opções' : 'Adicionar opções'}
@@ -333,7 +333,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
             type="button"
             onClick={() => setCategoriasAbertas(v => !v)}
             aria-expanded={categoriasAbertas}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-surface-2"
+            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
           >
             <RectangleStackIcon className="h-4 w-4" />
             Categoria inteira
@@ -346,7 +346,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
                   type="button"
                   role="menuitem"
                   onClick={() => { onMudar(adicionarProdutos(grupo, lista)); setCategoriasAbertas(false); }}
-                  className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-fg-token hover:bg-surface-2"
+                  className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-fg-token hover:bg-bg-hover"
                 >
                   {nome} · {lista.length}
                 </button>

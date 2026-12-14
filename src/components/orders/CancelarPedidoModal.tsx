@@ -45,7 +45,7 @@ interface Props {
 
 const opcao = (marcada: boolean) =>
   `flex items-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer transition ${
-    marcada ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-token hover:bg-surface-2'
+    marcada ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-token hover:bg-bg-hover'
   }`;
 
 

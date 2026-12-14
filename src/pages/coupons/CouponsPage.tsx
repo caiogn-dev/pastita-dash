@@ -668,7 +668,7 @@ export const CouponsPage: React.FC = () => {
                 aria-label="Fechar painel"
                 title="Fechar"
                 onClick={() => irParaCupom(null)}
-                className="max-lg:hidden rounded p-1 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="max-lg:hidden rounded p-1 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <XMarkIcon className="h-5 w-5" />
               </button>

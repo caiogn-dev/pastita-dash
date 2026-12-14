@@ -44,7 +44,7 @@ export function SeletorDeFaixa({
                 'px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors',
                 faixa === f
                   ? 'bg-brand border-brand text-on-brand'
-                  : 'border-border-token text-fg-token hover:bg-surface-2',
+                  : 'border-border-token text-fg-token hover:bg-bg-hover',
               )}
             >
               {f.replace('-', '–')}

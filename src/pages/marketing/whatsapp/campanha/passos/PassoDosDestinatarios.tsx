@@ -170,7 +170,7 @@ export const PassoDosDestinatarios: React.FC<Props> = ({
             {formData.contacts.map((contact, index) => (
               <li
                 key={`${contact.phone}-${index}`}
-                className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2"
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-bg-hover"
               >
                 <div className="min-w-0">
                   <span className="font-medium tabular-nums text-fg-token">{contact.phone}</span>

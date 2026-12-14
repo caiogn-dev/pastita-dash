@@ -98,7 +98,7 @@ const Ferramenta: React.FC<{ rotulo: string; ativo?: boolean; onClick: () => voi
     className={cn(
       'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-sm transition-colors',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-      ativo ? 'bg-brand-soft text-brand-ink' : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+      ativo ? 'bg-brand-soft text-brand-ink' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
     )}
   >
     {children}
@@ -407,7 +407,7 @@ export const StorefrontPage: React.FC = () => {
           {eDono && <Link
             to="../marcas"
             relative="path"
-            className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border-token px-3 text-body font-medium text-fg-token hover:bg-surface-2"
+            className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border-token px-3 text-body font-medium text-fg-token hover:bg-bg-hover"
           >
             <Squares2X2Icon className="h-4 w-4" aria-hidden />
             Minhas marcas
@@ -417,7 +417,7 @@ export const StorefrontPage: React.FC = () => {
               href={urlPublica}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border-token px-3 text-body font-medium text-fg-token hover:bg-surface-2"
+              className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border-token px-3 text-body font-medium text-fg-token hover:bg-bg-hover"
             >
               <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden />
               Ver loja
@@ -450,7 +450,7 @@ export const StorefrontPage: React.FC = () => {
                   className={cn(
                     'flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-body transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                    ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                    ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                   )}
                 >
                   <IconeDaParte className="h-[18px] w-[18px] shrink-0" />

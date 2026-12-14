@@ -390,7 +390,7 @@ const LinkBioPage: React.FC = () => {
                 className={cn(
                   'flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-body transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                  ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token',
+                  ativa ? 'bg-brand-soft font-semibold text-brand-ink' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token',
                 )}
               >
                 <IconeDaParte className="h-[18px] w-[18px] shrink-0" />

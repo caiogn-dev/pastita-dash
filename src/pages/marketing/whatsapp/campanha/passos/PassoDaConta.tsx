@@ -46,7 +46,7 @@ export const PassoDaConta: React.FC<Props> = ({ accounts, formData, handleAccoun
               // `green-500` não existe na paleta.
               escolhida
                 ? 'border-brand bg-brand-soft'
-                : 'border-border-token bg-surface hover:border-[var(--border-strong)] hover:bg-surface-2',
+                : 'border-border-token bg-surface hover:border-[var(--border-strong)] hover:bg-bg-hover',
             )}
           >
             <div className="flex items-center gap-3">

@@ -24,7 +24,7 @@ interface NotaFiscalPedidoProps {
 }
 
 const BOTAO =
-  'flex w-full items-center justify-center gap-2 rounded border border-border-token bg-surface px-4 py-3 text-sm font-medium text-fg-token transition hover:bg-surface-2 disabled:opacity-50';
+  'flex w-full items-center justify-center gap-2 rounded border border-border-token bg-surface px-4 py-3 text-sm font-medium text-fg-token transition hover:bg-bg-hover disabled:opacity-50';
 
 const CAMPO =
   'w-full rounded border border-border-token bg-surface px-3 py-2 text-sm text-fg-token focus:outline-none focus:ring-2 focus:ring-brand';
@@ -290,7 +290,7 @@ export const NotaFiscalPedido: React.FC<NotaFiscalPedidoProps> = ({ orderId, sto
       <button
         type="button"
         onClick={() => setAbertoNaBarra(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-surface-2"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover"
       >
         <DocumentTextIcon className="h-4 w-4" />
         {autorizada ? 'Nota emitida' : 'Emitir nota'}

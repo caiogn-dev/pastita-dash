@@ -140,7 +140,7 @@ export const PageTabs: React.FC<PageTabsProps> = ({
                 lateral && 'lg:rounded lg:border-b-0 lg:px-3 lg:py-2',
                 selecionada
                   ? cn('border-brand text-brand-ink', lateral && 'lg:bg-brand-soft')
-                  : cn('border-transparent text-fg-muted-token hover:text-fg-token', lateral && 'lg:hover:bg-surface-2')
+                  : cn('border-transparent text-fg-muted-token hover:text-fg-token', lateral && 'lg:hover:bg-bg-hover')
               )}
             >
               {Icone && <Icone className="h-4 w-4 shrink-0" />}

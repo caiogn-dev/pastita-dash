@@ -127,7 +127,7 @@ const KdsPage: React.FC = () => {
           <Link
             to="/"
             aria-label="Voltar ao painel"
-            className="rounded-lg border border-border-token p-2 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token"
+            className="rounded-lg border border-border-token p-2 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token"
           >
             <ArrowLeftIcon className="h-5 w-5" />
           </Link>

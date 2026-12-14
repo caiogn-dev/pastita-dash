@@ -160,7 +160,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                   className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                     currentPage === pageNum
                       ? 'z-10 border-brand bg-brand-soft text-brand-ink'
-                      : 'border-border-token bg-surface text-fg-muted-token hover:bg-surface-2'
+                      : 'border-border-token bg-surface text-fg-muted-token hover:bg-bg-hover'
                   }`}
                 >
                   {pageNum}

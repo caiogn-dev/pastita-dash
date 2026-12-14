@@ -159,7 +159,7 @@ export const AgentForm: React.FC<AgentFormProps> = ({
           type="button"
           aria-label="Fechar formulário"
           onClick={onCancel}
-          className="p-2 rounded-lg hover:bg-surface-2 transition-colors"
+          className="p-2 rounded-lg hover:bg-bg-hover transition-colors"
         >
           <XMarkIcon className="w-5 h-5 text-fg-muted-token" />
         </button>
@@ -547,7 +547,7 @@ export const AgentForm: React.FC<AgentFormProps> = ({
                         "flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-colors",
                         formData.accounts?.includes(account.id)
                           ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
-                          : "border-border-token hover:bg-surface-2"
+                          : "border-border-token hover:bg-bg-hover"
                       )}
                     >
                       <input
@@ -587,7 +587,7 @@ export const AgentForm: React.FC<AgentFormProps> = ({
           className={cn(
             "px-4 py-2 rounded-lg font-medium transition-colors",
             "text-fg-token",
-            "hover:bg-surface-2",
+            "hover:bg-bg-hover",
             "disabled:opacity-50"
           )}
         >

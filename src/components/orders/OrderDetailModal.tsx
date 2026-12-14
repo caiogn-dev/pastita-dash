@@ -67,7 +67,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
                 type="button"
                 onClick={() => prevId && openOrder(prevId)}
                 disabled={!prevId}
-                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Pedido anterior"
               >
                 <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
                 type="button"
                 onClick={() => nextId && openOrder(nextId)}
                 disabled={!nextId}
-                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Próximo pedido"
               >
                 <span className="hidden sm:inline">Próximo pedido</span>

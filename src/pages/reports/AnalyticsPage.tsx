@@ -286,7 +286,7 @@ const AnalyticsPage: React.FC = () => {
               <button
                 key={g}
                 onClick={() => setGroupBy(g)}
-                className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-surface-2'}`}
+                className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'}`}
               >
                 {g === 'day' ? 'Dia' : g === 'week' ? 'Semana' : 'Mês'}
               </button>
@@ -407,7 +407,7 @@ const AnalyticsPage: React.FC = () => {
                 <button
                   key={g}
                   onClick={() => setGroupBy(g)}
-                  className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-surface-2'}`}
+                  className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'}`}
                 >
                   {g === 'day' ? 'Dia' : g === 'week' ? 'Semana' : 'Mês'}
                 </button>

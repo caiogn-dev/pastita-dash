@@ -460,7 +460,7 @@ export const DeliveryZonesPage: React.FC = () => {
               to={settingsPath}
               aria-label="Editar localização"
               title="Editar localização"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted-token hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <Cog6ToothIcon className="h-4 w-4" />
             </Link>

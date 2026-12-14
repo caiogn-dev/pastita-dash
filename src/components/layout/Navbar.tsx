@@ -107,7 +107,7 @@ function PortalDropdown({
               `flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
                 isActive
                   ? 'bg-brand text-on-brand font-medium'
-                  : 'text-fg-token hover:bg-surface-2'
+                  : 'text-fg-token hover:bg-bg-hover'
               }`
             }
           >
@@ -529,7 +529,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                         `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                           isActive
                             ? 'bg-brand text-on-brand font-medium'
-                            : 'text-fg-token hover:bg-surface-2'
+                            : 'text-fg-token hover:bg-bg-hover'
                         }`
                       }
                     >
@@ -565,7 +565,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                               `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
                                 isActive
                                   ? 'bg-brand text-on-brand font-medium'
-                                  : 'text-fg-token hover:bg-surface-2'
+                                  : 'text-fg-token hover:bg-bg-hover'
                               }`
                             }
                           >
@@ -594,7 +594,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                     to={l.href}
                     className={({ isActive }) =>
                       `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
-                        isActive ? 'bg-brand text-on-brand font-medium' : 'text-fg-token hover:bg-surface-2'
+                        isActive ? 'bg-brand text-on-brand font-medium' : 'text-fg-token hover:bg-bg-hover'
                       }`
                     }
                   >
@@ -604,7 +604,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                 ))}
                 <button
                   onClick={() => { logout(); navigate('/login'); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-fg-token hover:bg-surface-2 transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-fg-token hover:bg-bg-hover transition-colors"
                 >
                   <ArrowRightOnRectangleIcon className="w-4 h-4 flex-shrink-0" />
                   Sair

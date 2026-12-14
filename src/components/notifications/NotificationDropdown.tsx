@@ -183,7 +183,7 @@ export const NotificationDropdown: React.FC = () => {
               notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`px-4 py-3 border-b border-border-token hover:bg-surface-2 cursor-pointer transition-colors ${
+                  className={`px-4 py-3 border-b border-border-token hover:bg-bg-hover cursor-pointer transition-colors ${
                     !notification.is_read ? 'bg-brand-soft' : ''
                   }`}
                   onClick={() => !notification.is_read && handleMarkAsRead(notification.id)}

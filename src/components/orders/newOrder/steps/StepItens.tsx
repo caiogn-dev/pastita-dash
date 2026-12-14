@@ -59,7 +59,7 @@ export function StepItens({
                 aria-label={`Adicionar ${product.name}`}
                 onClick={() => (qtd > 0 ? onQtyChange(product.id, qtd + 1) : onAdd(product))}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-sm transition-colors text-left text-fg-token ${
-                  qtd > 0 ? 'border-brand bg-brand-soft' : 'border-border-token hover:bg-surface-2'
+                  qtd > 0 ? 'border-brand bg-brand-soft' : 'border-border-token hover:bg-bg-hover'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
@@ -111,7 +111,7 @@ export function StepItens({
                       ? `Diminuir quantidade de ${item.product.name}`
                       : `Remover ${item.product.name} do carrinho`
                   }
-                  className="flex items-center justify-center h-6 w-6 rounded-full border border-border-token text-fg-muted-token hover:bg-surface-2 transition-colors"
+                  className="flex items-center justify-center h-6 w-6 rounded-full border border-border-token text-fg-muted-token hover:bg-bg-hover transition-colors"
                 >
                   <MinusIcon className="h-3 w-3" />
                 </button>
@@ -122,7 +122,7 @@ export function StepItens({
                   type="button"
                   onClick={() => onQtyChange(item.product.id, item.quantity + 1)}
                   aria-label={`Aumentar quantidade de ${item.product.name}`}
-                  className="flex items-center justify-center h-6 w-6 rounded-full border border-border-token text-fg-muted-token hover:bg-surface-2 transition-colors"
+                  className="flex items-center justify-center h-6 w-6 rounded-full border border-border-token text-fg-muted-token hover:bg-bg-hover transition-colors"
                 >
                   <PlusIcon className="h-3 w-3" />
                 </button>

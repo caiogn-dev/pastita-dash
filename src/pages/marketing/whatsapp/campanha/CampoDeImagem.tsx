@@ -66,7 +66,7 @@ export const CampoDeImagem: React.FC<Props> = ({
         </div>
       ) : (
         <label
-          className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-border-token p-6 text-center transition-colors hover:border-brand hover:bg-surface-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand"
+          className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-border-token p-6 text-center transition-colors hover:border-brand hover:bg-bg-hover focus-within:border-brand focus-within:ring-2 focus-within:ring-brand"
         >
           <PhotoIcon className="h-8 w-8 text-fg-muted-token" aria-hidden />
           <span className="text-body font-medium text-fg-token">Escolher imagem</span>

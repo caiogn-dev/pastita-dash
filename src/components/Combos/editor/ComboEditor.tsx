@@ -189,7 +189,7 @@ export const ComboEditor: React.FC<ComboEditorProps> = ({
                     className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${
                       r.precoPelaSoma === pelaSoma
                         ? 'border-brand bg-brand-soft text-fg-token'
-                        : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+                        : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
                     }`}
                   >
                     <Icone className="h-5 w-5" />
@@ -241,14 +241,14 @@ export const ComboEditor: React.FC<ComboEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => adicionarGrupo('produtos')}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-4 text-sm font-semibold text-fg-token hover:border-brand hover:bg-surface-2"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-4 text-sm font-semibold text-fg-token hover:border-brand hover:bg-bg-hover"
                 >
                   <PlusIcon className="h-5 w-5" /> Escolha entre produtos
                 </button>
                 <button
                   type="button"
                   onClick={() => adicionarGrupo('variantes')}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-4 text-sm font-semibold text-fg-token hover:border-brand hover:bg-surface-2"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-4 text-sm font-semibold text-fg-token hover:border-brand hover:bg-bg-hover"
                 >
                   <PlusIcon className="h-5 w-5" /> Escolha de sabor ou tamanho
                 </button>

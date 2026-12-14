@@ -1016,7 +1016,7 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                       isSelected
                         ? 'border-brand bg-brand-soft'
-                        : 'border-border-token bg-surface hover:bg-surface-2',
+                        : 'border-border-token bg-surface hover:bg-bg-hover',
                     )}
                   >
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-surface-2">
@@ -1387,7 +1387,7 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
                 {systemContacts.map((contact) => (
                   <label
                     key={contact.phone}
-                    className="flex cursor-pointer items-center gap-3 rounded p-2 hover:bg-surface-2"
+                    className="flex cursor-pointer items-center gap-3 rounded p-2 hover:bg-bg-hover"
                   >
                     <input
                       type="checkbox"

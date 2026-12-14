@@ -99,7 +99,7 @@ export function ChoiceCards<T extends string = string>({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                 escolhida
                   ? 'border-brand bg-brand-soft'
-                  : 'border-border-token bg-surface hover:bg-surface-2'
+                  : 'border-border-token bg-surface hover:bg-bg-hover'
               )}
             >
               <span

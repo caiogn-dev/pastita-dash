@@ -74,7 +74,7 @@ export function ModalVincularCodigo<T extends CandidatoDeVinculo>({
               type="button"
               disabled={vinculando}
               onClick={() => onEscolher(c)}
-              className="flex w-full items-center justify-between gap-2 rounded px-2 py-2.5 text-left transition-colors hover:bg-surface-2 disabled:opacity-60"
+              className="flex w-full items-center justify-between gap-2 rounded px-2 py-2.5 text-left transition-colors hover:bg-bg-hover disabled:opacity-60"
             >
               <span className="min-w-0">
                 <span className="block truncate">{c.product.name}</span>

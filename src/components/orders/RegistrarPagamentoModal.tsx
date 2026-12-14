@@ -115,7 +115,7 @@ export function RegistrarPagamentoModal({ isOpen, order, storeSlug, onClose, onR
                 className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
                   forma === f.valor
                     ? 'border-[var(--brand)] bg-brand-soft font-semibold text-fg-token'
-                    : 'border-border-token text-fg-token hover:bg-surface-2'
+                    : 'border-border-token text-fg-token hover:bg-bg-hover'
                 }`}
               >
                 <input

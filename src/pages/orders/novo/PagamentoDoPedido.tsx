@@ -45,7 +45,7 @@ function Opcao({ ativo, onClick, children, rotulo, icone, compacta = false }: {
         'flex items-center gap-2 rounded-lg border text-sm font-medium transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         compacta ? 'px-3 py-1.5' : 'h-11 px-3',
-        ativo ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token bg-surface text-fg-token hover:bg-surface-2',
+        ativo ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token bg-surface text-fg-token hover:bg-bg-hover',
       )}
     >
       {icone && <span aria-hidden className="flex shrink-0">{icone}</span>}

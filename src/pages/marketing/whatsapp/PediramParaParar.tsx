@@ -42,7 +42,7 @@ export const PediramParaParar: React.FC<{ accountId?: string }> = ({ accountId }
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className="rounded-lg px-3 py-1.5 text-sm font-semibold border border-border-token text-fg-token hover:bg-surface-2"
+          className="rounded-lg px-3 py-1.5 text-sm font-semibold border border-border-token text-fg-token hover:bg-bg-hover"
         >
           Ver quem
         </button>

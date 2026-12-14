@@ -85,7 +85,7 @@ const CartaoDoCombo: React.FC<{
           onClick={onToggleFeatured}
           aria-pressed={combo.featured}
           aria-label={combo.featured ? `Tirar destaque de ${combo.name}` : `Destacar ${combo.name}`}
-          className="ml-auto rounded-lg p-1.5 text-fg-muted-token hover:bg-surface-2"
+          className="ml-auto rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover"
         >
           {combo.featured ? <StarSolidIcon className="h-5 w-5 text-warning-token" /> : <StarIcon className="h-5 w-5" />}
         </button>
@@ -95,7 +95,7 @@ const CartaoDoCombo: React.FC<{
             onClick={() => setMenuAberto(v => !v)}
             aria-expanded={menuAberto}
             aria-label={`Mais ações de ${combo.name}`}
-            className="rounded-lg p-1.5 text-fg-muted-token hover:bg-surface-2"
+            className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover"
           >
             <EllipsisVerticalIcon className="h-5 w-5" />
           </button>
@@ -110,7 +110,7 @@ const CartaoDoCombo: React.FC<{
                   type="button"
                   role="menuitem"
                   onClick={() => { setMenuAberto(false); onDuplicate(); }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-fg-token hover:bg-surface-2"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-fg-token hover:bg-bg-hover"
                 >
                   <DocumentDuplicateIcon className="h-4 w-4" /> Duplicar
                 </button>
@@ -172,7 +172,7 @@ export const ComboList: React.FC<ComboListProps> = ({
               aria-selected={filtro === f.id}
               onClick={() => setFiltro(f.id)}
               className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                filtro === f.id ? 'border-brand bg-brand text-on-brand' : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+                filtro === f.id ? 'border-brand bg-brand text-on-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
               {f.rotulo} <span className="opacity-70">{contagem[f.id]}</span>

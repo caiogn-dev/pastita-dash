@@ -202,7 +202,7 @@ export const InspetorDaVitrine: React.FC<InspetorDaVitrineProps> = (p) => {
                   className={cn(
                     'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                    escolhido ? 'border-brand bg-brand-soft' : 'border-border-token hover:bg-surface-2'
+                    escolhido ? 'border-brand bg-brand-soft' : 'border-border-token hover:bg-bg-hover'
                   )}
                 >
                   <span className="text-lg leading-none" aria-hidden>{t.preview}</span>

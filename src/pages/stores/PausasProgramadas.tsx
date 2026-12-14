@@ -41,7 +41,7 @@ export const PausasProgramadas: React.FC<Props> = ({ pausas, onChange }) => {
                 type="button"
                 aria-label={`Remover pausa ${i + 1}`}
                 onClick={() => onChange(pausas.filter((_, j) => j !== i))}
-                className="mb-1 rounded p-1.5 text-fg-muted-token hover:bg-surface-2 hover:text-danger-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="mb-1 rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-danger-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <TrashIcon className="h-4 w-4" aria-hidden />
               </button>

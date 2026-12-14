@@ -251,7 +251,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                   className={`inline-flex min-h-9 items-center rounded-pill border px-3.5 text-sm font-semibold transition-colors ${
                     ativo
                       ? 'border-brand bg-brand-soft text-brand-ink'
-                      : 'border-border-token bg-surface text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                      : 'border-border-token bg-surface text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                   }`}
                 >
                   {p.label}

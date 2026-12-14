@@ -190,7 +190,7 @@ export const FormStepper: React.FC<FormStepperProps> = ({
                   'disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-fg-muted-token',
                   ativo
                     ? 'bg-brand-soft text-brand-ink'
-                    : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                    : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                 )}
               >
                 {passado ? (

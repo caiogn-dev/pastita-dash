@@ -170,7 +170,7 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
           type="button"
           onClick={onFechar}
           aria-label="Fechar"
-          className="rounded p-1.5 text-fg-muted-token transition hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="rounded p-1.5 text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <XMarkIcon className="h-5 w-5" aria-hidden />
         </button>

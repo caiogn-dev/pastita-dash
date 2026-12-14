@@ -145,7 +145,7 @@ export function ResumoDoPedido({ wiz }: { wiz: NewOrderWizard }) {
               className={cn(
                 'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                aberto === id ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token text-fg-muted-token hover:bg-surface-2 hover:text-fg-token',
+                aberto === id ? 'border-brand bg-brand-soft text-brand-ink' : 'border-border-token text-fg-muted-token hover:bg-bg-hover hover:text-fg-token',
               )}
             >
               <Icone aria-hidden className="h-3.5 w-3.5" />

@@ -145,7 +145,7 @@ export const NewOrderDrawer: React.FC<NewOrderDrawerProps> = ({
             type="button"
             onClick={doClose}
             aria-label="Fechar"
-            className="p-1.5 rounded-lg text-fg-muted-token hover:text-fg-token hover:bg-surface-2 transition-colors"
+            className="p-1.5 rounded-lg text-fg-muted-token hover:text-fg-token hover:bg-bg-hover transition-colors"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
@@ -188,7 +188,7 @@ export const NewOrderDrawer: React.FC<NewOrderDrawerProps> = ({
             type="button"
             onClick={wiz.back}
             disabled={wiz.step === 0 || wiz.submitting}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-token text-sm text-fg-muted-token hover:bg-surface-2 disabled:opacity-40 disabled:cursor-default transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-token text-sm text-fg-muted-token hover:bg-bg-hover disabled:opacity-40 disabled:cursor-default transition-colors"
           >
             <ChevronLeftIcon className="h-4 w-4" />
             Voltar

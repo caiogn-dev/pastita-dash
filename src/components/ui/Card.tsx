@@ -120,7 +120,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           variantClasses[resolvedVariant],
           // Sobe um degrau de elevação no hover, além da cor: movimento diz
           // "isto responde" mais rápido que mudança de tom.
-          hoverable && 'transition-all hover:bg-surface-2 hover:shadow-hover',
+          hoverable && 'transition-all hover:bg-bg-hover hover:shadow-hover',
           className
         )}
         {...props}

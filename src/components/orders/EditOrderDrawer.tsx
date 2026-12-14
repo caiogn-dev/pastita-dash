@@ -193,7 +193,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
             type="button"
             aria-label="Fechar edição de pedido"
             onClick={onClose}
-            className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-surface-2"
+            className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-bg-hover"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
@@ -386,7 +386,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
         <div className="px-6 py-4 border-t border-border-token flex gap-2">
           <button
             onClick={onClose}
-            className="flex-1 py-2 rounded-xl border border-border-token text-sm font-semibold text-fg-token hover:bg-surface-2"
+            className="flex-1 py-2 rounded-xl border border-border-token text-sm font-semibold text-fg-token hover:bg-bg-hover"
           >
             Cancelar
           </button>

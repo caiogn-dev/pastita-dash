@@ -137,7 +137,7 @@ export const StoreSelector: React.FC<StoreSelectorProps> = ({
                 estreito && 'justify-center px-0',
                 aberto
                   ? 'border-brand bg-brand-soft'
-                  : 'border-border-token hover:border-brand hover:bg-surface-2',
+                  : 'border-border-token hover:border-brand hover:bg-bg-hover',
               )
             : cn(
                 'max-w-[200px] px-2 py-1.5 text-chrome-fg',
@@ -213,7 +213,7 @@ export const StoreSelector: React.FC<StoreSelectorProps> = ({
                         'flex w-full items-center gap-2.5 px-3 py-2 text-left text-body transition-colors',
                         ehAtual
                           ? 'bg-surface-2 font-semibold text-fg-token'
-                          : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                          : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                       )}
                     >
                       <Avatar nome={s.name} logo={(s as { logo_url?: string }).logo_url} />

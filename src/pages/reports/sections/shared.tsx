@@ -62,7 +62,7 @@ export const SectionError: React.FC<{ onRetry?: () => void }> = ({ onRetry }) =>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-1 rounded-lg border border-border-token px-3 py-1.5 text-sm font-medium text-fg-token hover:bg-surface-2 transition-colors"
+        className="mt-1 rounded-lg border border-border-token px-3 py-1.5 text-sm font-medium text-fg-token hover:bg-bg-hover transition-colors"
       >
         Tentar novamente
       </button>

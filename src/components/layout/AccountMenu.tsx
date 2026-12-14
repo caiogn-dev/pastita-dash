@@ -101,7 +101,7 @@ export const AccountMenu: React.FC = () => {
                   onClick={close}
                   className={({ isActive }) =>
                     `flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
-                      isActive ? 'bg-brand text-on-brand font-medium' : 'text-fg-token hover:bg-surface-2'
+                      isActive ? 'bg-brand text-on-brand font-medium' : 'text-fg-token hover:bg-bg-hover'
                     }`
                   }
                 >
@@ -113,7 +113,7 @@ export const AccountMenu: React.FC = () => {
           })}
           <button
             onClick={() => { close(); logout(); navigate('/login'); }}
-            className="mt-1 w-full flex items-center gap-2.5 px-3 py-2 text-sm text-fg-token hover:bg-surface-2 border-t border-border-token transition-colors"
+            className="mt-1 w-full flex items-center gap-2.5 px-3 py-2 text-sm text-fg-token hover:bg-bg-hover border-t border-border-token transition-colors"
           >
             <ArrowRightOnRectangleIcon className="w-4 h-4 flex-shrink-0" />
             <span>Sair</span>

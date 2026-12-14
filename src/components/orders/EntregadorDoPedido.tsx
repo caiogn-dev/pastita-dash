@@ -89,7 +89,7 @@ export const EntregadorDoPedido: React.FC<Props> = ({ storeSlug, pedidoId, atual
     }
   };
 
-  const botao = 'inline-flex items-center rounded-lg border border-border-token p-2 text-fg-token transition hover:bg-surface-2';
+  const botao = 'inline-flex items-center rounded-lg border border-border-token p-2 text-fg-token transition hover:bg-bg-hover';
 
   return (
     <>

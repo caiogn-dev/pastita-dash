@@ -150,7 +150,7 @@ export function StepConfirmar({
                     className={`flex-1 py-1.5 rounded-xl text-sm font-semibold border transition-colors ${
                       discountType === t
                         ? 'bg-brand border-brand text-on-brand'
-                        : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+                        : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
                     }`}
                   >
                     {t === 'percent' ? '%' : 'R$'}
@@ -208,7 +208,7 @@ export function StepConfirmar({
               className={`py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
                 paymentMethod === m
                   ? 'bg-brand border-brand text-on-brand'
-                  : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+                  : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
               {PAYMENT_LABELS[m]}

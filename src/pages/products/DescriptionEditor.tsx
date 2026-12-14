@@ -103,7 +103,7 @@ export default function DescriptionEditor({ value, onChange, rows = 5, placehold
             title={m.title}
             aria-label={m.title}
             onClick={() => applyMark(m.mark)}
-            className="w-8 h-8 flex items-center justify-center rounded border border-border-token bg-surface text-fg-token hover:bg-surface-2 text-sm"
+            className="w-8 h-8 flex items-center justify-center rounded border border-border-token bg-surface text-fg-token hover:bg-bg-hover text-sm"
           >
             {m.label}
           </button>
@@ -113,7 +113,7 @@ export default function DescriptionEditor({ value, onChange, rows = 5, placehold
           title="Lista (- item)"
           aria-label="Lista (- item)"
           onClick={insertList}
-          className="w-8 h-8 flex items-center justify-center rounded border border-border-token bg-surface text-fg-token hover:bg-surface-2 text-sm"
+          className="w-8 h-8 flex items-center justify-center rounded border border-border-token bg-surface text-fg-token hover:bg-bg-hover text-sm"
         >
           ≔
         </button>

@@ -31,12 +31,12 @@ import { ContagemRegressiva } from './ContagemRegressiva';
 const ATUALIZAR_A_CADA_MS = 30_000;
 
 const botao =
-  'inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-surface-2 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 const CANCELANDO = new Set(['CANCELLATION_REQUESTED', 'DELIVERY_CANCELLATION_REQUESTED']);
 
 const icone =
-  'inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted-token transition hover:bg-surface-2 hover:text-fg-token disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 const SEM_CANCELAMENTO = 'O iFood não permite mais cancelar esta entrega';
 
@@ -83,7 +83,7 @@ const CancelarEntregador: React.FC<{
             <label
               key={m.codigo}
               className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-                codigo === m.codigo ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-token hover:bg-surface-2'
+                codigo === m.codigo ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-token hover:bg-bg-hover'
               }`}
             >
               <input
@@ -199,7 +199,7 @@ export const EntregadorIfood: React.FC<Props> = ({ pedidoId, aoMudarPedido, como
     const cancelavel = entrega.chamado && entrega.ativo && !CANCELANDO.has(entrega.status);
     const codigoGrande = 'font-mono text-2xl font-bold tracking-[0.2em] text-fg-token';
     const iconeGrande =
-      'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-token text-fg-muted-token transition hover:bg-surface-2 hover:text-fg-token disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+      'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-token text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
     return (
       <section aria-label="Entrega iFood" className="superficie p-5">

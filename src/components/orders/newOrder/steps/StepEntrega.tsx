@@ -76,7 +76,7 @@ export function StepEntrega({
             className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-colors ${
               deliveryMethod === m
                 ? 'bg-brand border-brand text-on-brand'
-                : 'border-border-token text-fg-token hover:bg-surface-2'
+                : 'border-border-token text-fg-token hover:bg-bg-hover'
             }`}
           >
             {m === 'delivery' ? '🚚 Entrega' : '🏠 Retirada'}
@@ -101,7 +101,7 @@ export function StepEntrega({
                     className={`w-full text-left px-3 py-2 rounded-xl border text-sm transition-colors ${
                       selectedAddress?.id === addr.id
                         ? 'border-brand bg-brand-soft text-brand-ink'
-                        : 'border-border-token text-fg-token hover:bg-surface-2'
+                        : 'border-border-token text-fg-token hover:bg-bg-hover'
                     }`}
                   >
                     <span className="font-semibold">{addr.label}</span>: {rotuloDoEndereco(addr)}
@@ -154,7 +154,7 @@ export function StepEntrega({
                 type="button"
                 disabled={!freeAddressText.trim() || calculatingRoute}
                 onClick={() => onCalculateRoute(freeAddressText.trim())}
-                className="px-3 py-2 rounded-xl bg-surface-2 text-sm font-semibold text-fg-token hover:bg-surface-2 disabled:opacity-50 transition-colors whitespace-nowrap"
+                className="px-3 py-2 rounded-xl bg-surface-2 text-sm font-semibold text-fg-token hover:bg-bg-hover disabled:opacity-50 transition-colors whitespace-nowrap"
               >
                 {calculatingRoute ? 'Calc...' : 'Calcular'}
               </button>

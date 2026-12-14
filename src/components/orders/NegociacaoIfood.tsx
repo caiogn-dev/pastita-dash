@@ -83,7 +83,7 @@ type Resposta =
   | { tipo: 'alternativa'; alternativa: AlternativaDaDisputa };
 
 const botao =
-  'inline-flex h-9 items-center justify-center rounded-lg border border-border-token bg-surface px-3 text-xs font-semibold text-fg-token transition hover:bg-surface-2 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'inline-flex h-9 items-center justify-center rounded-lg border border-border-token bg-surface px-3 text-xs font-semibold text-fg-token transition hover:bg-bg-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 const botaoPrincipal =
   'inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 

@@ -232,7 +232,7 @@ export const PaymentsPage: React.FC = () => {
                 href={finalPaymentLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded border border-border-token bg-surface px-2.5 text-sm font-medium text-fg-token transition-colors hover:bg-surface-2"
+                className="inline-flex h-8 items-center gap-1.5 rounded border border-border-token bg-surface px-2.5 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover"
                 onClick={(e) => e.stopPropagation()}
               >
                 <LinkIcon className="w-4 h-4 text-fg-muted-token" aria-hidden />
@@ -245,7 +245,7 @@ export const PaymentsPage: React.FC = () => {
                   if (ok) toast.success('Link copiado! Envie para o cliente.');
                   else toast.error('Não foi possível copiar. Copie manualmente.');
                 }}
-                className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token"
+                className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token"
                 title="Copiar link"
                 aria-label="Copiar link de pagamento"
               >

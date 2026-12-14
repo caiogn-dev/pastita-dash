@@ -107,7 +107,7 @@ export const PixInvoicePanel: React.FC<PixInvoicePanelProps> = ({
             <button
               type="button"
               onClick={() => handleCopy(pixCode)}
-              className="shrink-0 rounded-full border border-token px-3 py-2 text-xs font-medium text-fg-token hover:bg-surface-2"
+              className="shrink-0 rounded-full border border-token px-3 py-2 text-xs font-medium text-fg-token hover:bg-bg-hover"
             >
               Copiar
             </button>
@@ -132,7 +132,7 @@ export const PixInvoicePanel: React.FC<PixInvoicePanelProps> = ({
           href={ticketUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex rounded-full border border-token px-4 py-2 text-sm font-medium text-fg-token hover:bg-surface-2"
+          className="inline-flex rounded-full border border-token px-4 py-2 text-sm font-medium text-fg-token hover:bg-bg-hover"
         >
           Abrir link de pagamento
         </a>

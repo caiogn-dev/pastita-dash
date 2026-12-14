@@ -197,7 +197,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({
               onClick={() => onEdit(agent.id)}
               className={cn(
                 "p-2 rounded-lg transition-colors",
-                "text-fg-muted-token hover:text-fg-token hover:bg-surface-2"
+                "text-fg-muted-token hover:text-fg-token hover:bg-bg-hover"
               )}
               title="Editar"
             >

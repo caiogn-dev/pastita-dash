@@ -239,7 +239,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
           <button
             onClick={onClose}
             aria-label="Fechar"
-            className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-surface-2 transition-colors"
+            className="p-2 rounded text-fg-muted-token hover:text-fg-token hover:bg-bg-hover transition-colors"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
@@ -388,7 +388,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                         onClick={() => onExcluirEndereco(customer, a)}
                         aria-label={`Excluir endereço ${linhaDoEndereco(a) || i + 1}`}
                         title="Excluir endereço"
-                        className="ml-auto -my-1 shrink-0 rounded-lg p-2 text-fg-muted-token hover:bg-surface-2 hover:text-danger-token focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                        className="ml-auto -my-1 shrink-0 rounded-lg p-2 text-fg-muted-token hover:bg-bg-hover hover:text-danger-token focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>

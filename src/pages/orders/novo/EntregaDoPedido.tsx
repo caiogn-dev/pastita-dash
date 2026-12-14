@@ -51,7 +51,7 @@ function CartaoDeLugar({
       className={cn(
         'group relative flex min-h-[4.25rem] items-start gap-3 rounded-lg border p-3 text-left transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60',
-        ativo ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-surface-2',
+        ativo ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:border-border-strong-token hover:bg-bg-hover',
       )}
     >
       {icone}

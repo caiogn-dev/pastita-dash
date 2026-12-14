@@ -151,7 +151,7 @@ const PauseProductButton: React.FC<PauseProductButtonProps> = ({ productId, isPa
               role="menuitem"
               tabIndex={-1}
               onClick={() => handlePause(opt.minutes)}
-              className="block w-full px-3 py-1.5 text-left text-xs hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
+              className="block w-full px-3 py-1.5 text-left text-xs hover:bg-bg-hover focus:bg-surface-2 focus:outline-none"
             >
               {opt.label}
             </button>

@@ -67,7 +67,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                       type="button"
                       aria-label={`Tirar turno ${i + 1} de ${day.label}`}
                       onClick={() => gravar(comTurnos(h, turnos.filter((_, j) => j !== i)))}
-                      className="rounded p-1.5 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <XMarkIcon className="h-4 w-4" aria-hidden />
                     </button>
@@ -79,7 +79,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                         aria-label={`Adicionar turno em ${day.label}`}
                         title="Adicionar turno"
                         onClick={() => gravar(comTurnos(h, [...turnos, { open: '', close: '' }]))}
-                        className="rounded p-1.5 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         <PlusIcon className="h-4 w-4" aria-hidden />
                       </button>
@@ -88,7 +88,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                         aria-label={`Copiar horário de ${day.label} para os outros dias abertos`}
                         title="Copiar para os outros dias abertos"
                         onClick={() => onChange(copiarParaOsOutrosDias(horas, day.key))}
-                        className="rounded p-1.5 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         <DocumentDuplicateIcon className="h-4 w-4" aria-hidden />
                       </button>

@@ -89,7 +89,7 @@ export const OverviewSummarySection: React.FC<{ range: DateRange; enabled: boole
               <button
                 type="button"
                 onClick={() => { void stats.refetch(); }}
-                className="rounded-lg border border-border-token px-2.5 py-1 text-xs font-medium text-fg-token hover:bg-surface-2 transition-colors"
+                className="rounded-lg border border-border-token px-2.5 py-1 text-xs font-medium text-fg-token hover:bg-bg-hover transition-colors"
               >
                 Tentar novamente
               </button>

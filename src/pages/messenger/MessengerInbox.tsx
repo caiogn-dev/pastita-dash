@@ -214,7 +214,7 @@ export default function MessengerInbox() {
                     aria-current={selecionada ? 'true' : undefined}
                     className={cn(
                       'mb-2 w-full rounded-xl border p-3 text-left transition-colors',
-                      selecionada ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:bg-surface-2',
+                      selecionada ? 'border-brand bg-brand-soft' : 'border-border-token bg-surface hover:bg-bg-hover',
                     )}
                   >
                     <div className="flex items-start gap-3">

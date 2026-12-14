@@ -83,7 +83,7 @@ export const SeletorDeProdutos: React.FC<Props> = ({ aberto, produtos, jaEscolhi
               className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                 categoria === nome
                   ? 'border-brand bg-brand text-on-brand'
-                  : 'border-border-token text-fg-muted-token hover:bg-surface-2'
+                  : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
               {nome || 'Todas'} <span className="opacity-70">{qtd}</span>
@@ -119,7 +119,7 @@ export const SeletorDeProdutos: React.FC<Props> = ({ aberto, produtos, jaEscolhi
                   disabled={ja}
                   aria-pressed={marcado}
                   className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                    marcado ? 'bg-brand-soft' : 'hover:bg-surface-2'
+                    marcado ? 'bg-brand-soft' : 'hover:bg-bg-hover'
                   } ${ja ? 'cursor-default opacity-60' : ''}`}
                 >
                   <span

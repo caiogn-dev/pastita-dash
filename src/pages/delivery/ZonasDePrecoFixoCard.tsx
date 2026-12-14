@@ -170,7 +170,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
                   type="button"
                   onClick={() => remover(i)}
                   aria-label={`Remover zona ${z.nome || i + 1}`}
-                  className="rounded-lg p-2 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-[var(--danger)]"
+                  className="rounded-lg p-2 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-[var(--danger)]"
                 >
                   <TrashIcon className="h-5 w-5" />
                 </button>

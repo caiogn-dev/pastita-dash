@@ -125,7 +125,7 @@ const AssinantesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAberto(a)}
-                  className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-surface-2 sm:grid-cols-[1.4fr_1fr_1.2fr_auto]"
+                  className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-bg-hover sm:grid-cols-[1.4fr_1fr_1.2fr_auto]"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-fg-token">{a.nome || a.phone}</span>
@@ -306,7 +306,7 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
           <p className="truncate font-bold text-fg-token">{a.nome || a.phone}</p>
           <p className="text-xs text-fg-muted-token">{a.phone}</p>
         </div>
-        <button onClick={onClose} aria-label="Fechar" className="rounded p-2 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token">
+        <button onClick={onClose} aria-label="Fechar" className="rounded p-2 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token">
           <XMarkIcon className="h-5 w-5" />
         </button>
       </div>
@@ -555,7 +555,7 @@ const LancarPlano: React.FC<LancarProps> = ({ storeSlug, onClose, onLancado }) =
     <Gaveta ariaLabel="Lançar plano" onClose={onClose} className="max-w-md">
       <div className="flex items-center justify-between border-b border-border-token px-6 py-4">
         <p className="font-bold text-fg-token">Lançar plano vendido</p>
-        <button onClick={onClose} aria-label="Fechar" className="rounded p-2 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token">
+        <button onClick={onClose} aria-label="Fechar" className="rounded p-2 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token">
           <XMarkIcon className="h-5 w-5" />
         </button>
       </div>

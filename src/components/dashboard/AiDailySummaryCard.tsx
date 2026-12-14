@@ -115,7 +115,7 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
             disabled={refreshing || isLoading}
             aria-label="Regenerar resumo IA"
             title="Regenerar resumo"
-            className="p-1.5 rounded-lg text-fg-muted-token hover:text-fg-token hover:bg-surface-2
+            className="p-1.5 rounded-lg text-fg-muted-token hover:text-fg-token hover:bg-bg-hover
                        disabled:opacity-50 transition-colors"
           >
             <ArrowPathIcon className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />

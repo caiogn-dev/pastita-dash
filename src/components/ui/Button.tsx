@@ -51,11 +51,11 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-hover',
   // `bg-surface` explícito: sem fundo próprio, dentro de um Card (que já é
   // bg-surface) sobra 1px de borda e o controle deixa de parecer clicável.
-  outline: 'border border-border-token bg-surface text-fg-token hover:bg-surface-2',
+  outline: 'border border-border-token bg-surface text-fg-token hover:bg-bg-hover',
   // Ghost não pinta fundo — mas escreve na cor de texto PRINCIPAL. Com
   // `text-fg-muted-token` (a cor de legenda) o rótulo reprovava na WCAG AA, e
   // ghost é a variante das ações de tabela: "Editar", "Duplicar".
-  ghost: 'text-fg-token hover:bg-surface-2',
+  ghost: 'text-fg-token hover:bg-bg-hover',
   danger: 'border border-[var(--danger)] text-[var(--danger)] hover:bg-[var(--danger-soft)]',
   success: 'border border-[var(--success)] bg-[var(--success)] text-white hover:bg-[var(--success-strong)]',
   warning: 'border border-[var(--warning)] bg-[var(--warning)] text-white hover:brightness-95',
@@ -65,7 +65,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   // de contraste tinha ficado só na variante nova e o alias legado — usado por
   // metade do painel — continuava reprovado.
   solid: 'bg-brand text-on-brand hover:bg-brand-hover',
-  secondary: 'border border-border-token bg-surface text-fg-token hover:bg-surface-2',
+  secondary: 'border border-border-token bg-surface text-fg-token hover:bg-bg-hover',
   link: 'text-brand-ink hover:underline px-0 py-0',
 };
 

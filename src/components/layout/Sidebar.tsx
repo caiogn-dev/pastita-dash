@@ -110,7 +110,7 @@ const ItemDeMenu: React.FC<{
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
     itemAtivo
       ? 'bg-brand-soft font-semibold text-brand-ink'
-      : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+      : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
   );
 
   const miolo = (
@@ -376,7 +376,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
           // com os 8px pedidos.
           const cabecalhoDoGrupo = primeiraDoGrupo ? (
             <li aria-hidden className="py-2">
-              <div className="mx-auto h-px w-6 bg-border-token" />
+              {/* Fio na largura da coluna (14/12): o tracinho de 24px no meio lia como defeito. */}
+              <div className={cn('h-px bg-border-token', miolo ? 'mx-auto w-6' : 'mx-2.5')} />
             </li>
           ) : null;
 
@@ -397,7 +398,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     estaAtiva
                       ? 'bg-brand-soft text-brand-ink'
-                      : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                      : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                   )}
                 >
                   {/* Barra da marca que ESTICA ao entrar.
@@ -465,9 +466,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                   miolo ? 'justify-center px-0' : 'px-2.5',
                   'transition-colors duration-200',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                  estaAtiva
+                  // Seção com filhos aberta: quem acende é a FOLHA ativa lá dentro.
+                  // Acender os dois (seção e item) era dourado em dobro. Recolhida,
+                  // a seção é a única pista e continua acesa.
+                  estaAtiva && (miolo || !estaAberta)
                     ? 'bg-brand-soft text-brand-ink'
-                    : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'
+                    : estaAtiva
+                      ? 'text-fg-token'
+                      : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                 )}
               >
                 <span
@@ -540,7 +546,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
           className={cn(
             'flex w-full items-center gap-2.5 rounded-md py-2 text-body font-medium',
             miolo ? 'justify-center px-0' : 'px-2.5',
-            'text-fg-muted-token transition-colors duration-200 hover:bg-surface-2 hover:text-fg-token',
+            'text-fg-muted-token transition-colors duration-200 hover:bg-bg-hover hover:text-fg-token',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
           )}
         >

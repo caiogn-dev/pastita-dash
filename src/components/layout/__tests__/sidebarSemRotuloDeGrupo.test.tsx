@@ -25,7 +25,9 @@ describe('coluna sem rótulo de categoria', () => {
   });
 
   it('a separação continua existindo, como traço', () => {
-    expect(fonte).toMatch(/h-px w-6 bg-border-token/);
+    // 14/12: o fio passou a ocupar a largura da coluna (aberta); recolhida segue w-6.
+    expect(fonte).toMatch(/h-px bg-border-token/);
+    expect(fonte).toMatch(/mx-auto w-6/);
   });
 
   it('clicar num grupo recolhido não muda a preferência de largura', () => {

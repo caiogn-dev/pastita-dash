@@ -100,7 +100,7 @@ export const LocalizacaoNoGoogle: React.FC<Props> = ({ storeSlug, onEscolher }) 
                   aria-selected={false}
                   onClick={() => escolher(s)}
                   disabled={s.lat == null || s.lng == null}
-                  className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-surface-2 disabled:opacity-50"
+                  className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-bg-hover disabled:opacity-50"
                 >
                   <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
                   <span className="min-w-0">

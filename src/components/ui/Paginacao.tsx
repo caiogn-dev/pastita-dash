@@ -15,7 +15,7 @@ export interface PaginacaoProps {
 
 const botao =
   'superficie px-3 py-1.5 text-sm font-medium ' +
-  'text-fg-token transition-colors hover:bg-surface-2 ' +
+  'text-fg-token transition-colors hover:bg-bg-hover ' +
   'disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
@@ -92,7 +92,7 @@ export const Paginacao: React.FC<PaginacaoProps> = ({
                     // `text-on-brand`, não `text-white`: branco sobre o ouro
                     // da marca dá 2.40:1, e a AA pede 4.5:1.
                     ? 'bg-brand text-on-brand'
-                    : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token',
+                    : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token',
                 )}
               >
                 {n}

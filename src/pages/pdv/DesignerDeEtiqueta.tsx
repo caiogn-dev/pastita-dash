@@ -81,7 +81,7 @@ const Ferramenta: React.FC<{ rotulo: string; dica?: string; ativo?: boolean; des
   <button
     type="button" title={dica ?? rotulo} aria-label={rotulo} aria-pressed={ativo} disabled={desabilitado} onClick={onClick}
     data-testid={resto['data-testid']}
-    className={`inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-sm transition-colors disabled:opacity-40 ${ativo ? 'bg-brand/20 text-fg-token' : 'text-fg-muted-token hover:bg-surface-2 hover:text-fg-token'}`}
+    className={`inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-sm transition-colors disabled:opacity-40 ${ativo ? 'bg-brand/20 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'}`}
   >
     {children}
   </button>
@@ -463,7 +463,7 @@ const DesignerDeEtiqueta: React.FC = () => {
           <p className="px-1 pb-1 text-sm font-semibold text-fg-token">Camadas</p>
           <ul className="space-y-0.5">
             {[...layout.elementos].reverse().map((e) => (
-              <li key={e.id} className={`flex items-center gap-1 rounded-md px-1.5 py-1 text-sm ${e.id === selecionado ? 'bg-brand/15 text-fg-token' : selecionados.includes(e.id) ? 'bg-info-token/10 text-fg-token' : 'text-fg-muted-token hover:bg-surface-2'}`}>
+              <li key={e.id} className={`flex items-center gap-1 rounded-md px-1.5 py-1 text-sm ${e.id === selecionado ? 'bg-brand/15 text-fg-token' : selecionados.includes(e.id) ? 'bg-info-token/10 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover'}`}>
                 <span className="w-4 shrink-0 text-fg-muted-token" aria-hidden="true">
                   {e.tipo === 'texto' ? <T /> : e.tipo === 'qr' ? <QrCodeIcon className="w-4 h-4" /> : e.tipo === 'barras' ? <Bars3Icon className="w-4 h-4 rotate-90" /> : e.tipo === 'linha' ? <MinusIcon className="w-4 h-4" /> : e.tipo === 'tabela' ? <TableCellsIcon className="w-4 h-4" /> : e.tipo === 'imagem' ? <PhotoIcon className="w-4 h-4" /> : <StopIcon className="w-4 h-4" />}
                 </span>

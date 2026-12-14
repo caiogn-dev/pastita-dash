@@ -42,7 +42,7 @@ export const Recolhivel: React.FC<RecolhivelProps> = ({
         onClick={alternar}
         aria-expanded={estaAberto}
         aria-controls={id}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-fg-token hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-fg-token hover:bg-bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <ChevronDownIcon
           aria-hidden

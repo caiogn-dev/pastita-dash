@@ -114,7 +114,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
             'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg',
             'transition-all duration-150 ease-out',
             // States
-            !item.disabled && !item.danger && 'hover:bg-surface-2',
+            !item.disabled && !item.danger && 'hover:bg-bg-hover',
             !item.disabled && item.danger && 'hover:bg-danger-soft text-danger-token',
             item.disabled && 'opacity-50 cursor-not-allowed',
             // Active submenu
@@ -224,7 +224,7 @@ export const DropdownButton: React.FC<DropdownButtonProps> = ({
         'text-sm font-medium text-fg-token',
         'bg-surface border border-border-token',
         'rounded-lg shadow-sm',
-        'hover:bg-surface-2',
+        'hover:bg-bg-hover',
         'focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2',
         'transition-all duration-150',
         className

@@ -98,7 +98,7 @@ export const ListaDeTarefas: React.FC<ListaDeTarefasProps> = ({
           <li
             key={t.chave}
             data-tarefa={t.chave}
-            className="relative flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-2"
+            className="relative flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-bg-hover"
           >
             <span
               className={cn('flex w-9 shrink-0 justify-end text-xl font-bold leading-none tabular-nums', TOM_DO_NUMERO[tom])}

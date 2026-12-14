@@ -59,7 +59,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
       type="button"
       role="option"
       aria-selected={false}
-      className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-surface-2 transition-colors"
+      className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-bg-hover transition-colors"
       onClick={() => {
         // Cliente novo: o que foi digitado vira nome, ou telefone se for número.
         const soDigitos = query.replace(/\D/g, '');
@@ -134,7 +134,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
             type="button"
             aria-label="Limpar busca"
             onClick={() => search('')}
-            className="rounded-full p-1 text-fg-muted-token hover:bg-surface-2 hover:text-fg-token flex-shrink-0"
+            className="rounded-full p-1 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token flex-shrink-0"
           >
             <XMarkIcon className="h-4 w-4" />
           </button>
@@ -161,7 +161,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
                 role="option"
                 aria-selected={false}
                 onClick={() => handleSelect(customer)}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-surface-2 transition-colors border-b border-border-token last:border-0"
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-bg-hover transition-colors border-b border-border-token last:border-0"
               >
                 {/* Avatar */}
                 <span className="flex items-center justify-center h-9 w-9 rounded-full bg-brand-soft text-brand-ink text-xs font-bold flex-shrink-0">

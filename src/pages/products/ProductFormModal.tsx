@@ -512,7 +512,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               aria-label="Produto anterior"
               disabled={idx <= 0}
               onClick={() => goto(-1)}
-              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <ChevronLeftIcon className="h-4 w-4" />
             </button>
@@ -521,7 +521,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               aria-label="Próximo produto"
               disabled={idx >= flatProducts.length - 1}
               onClick={() => goto(1)}
-              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-surface-2 hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <ChevronRightIcon className="h-4 w-4" />
             </button>
@@ -1042,7 +1042,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     />
                     <label
                       htmlFor="product-image"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-surface border border-border-token rounded cursor-pointer hover:bg-surface-2 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-surface border border-border-token rounded cursor-pointer hover:bg-bg-hover transition-colors"
                     >
                       <PhotoIcon className="w-5 h-5" />
                       Escolher Imagem

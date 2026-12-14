@@ -426,7 +426,7 @@ export const PaymentLinkPage: React.FC = () => {
                         href={c.payment_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-8 items-center rounded border border-border-token bg-surface px-3 text-sm font-medium text-fg-token transition-colors hover:bg-surface-2"
+                        className="inline-flex h-8 items-center rounded border border-border-token bg-surface px-3 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover"
                       >
                         Abrir
                       </a>

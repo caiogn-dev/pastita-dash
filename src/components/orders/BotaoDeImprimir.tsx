@@ -57,7 +57,7 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
     onImprimir(via, destino);
   };
 
-  const item = 'block w-full px-3 py-2 text-left text-sm text-fg-token hover:bg-surface-2 focus:bg-surface-2 focus:outline-none';
+  const item = 'block w-full px-3 py-2 text-left text-sm text-fg-token hover:bg-bg-hover focus:bg-surface-2 focus:outline-none';
 
   return (
     <div ref={raiz} className="relative inline-flex">
@@ -65,7 +65,7 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
         type="button"
         onClick={() => onImprimir('pedido', 'impressora')}
         disabled={ocupado}
-        className="inline-flex items-center gap-1.5 rounded-l-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-surface-2 disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-l-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover disabled:opacity-60"
       >
         <PrinterIcon className={cn('h-4 w-4', ocupado && 'animate-pulse')} />
         Imprimir
@@ -76,7 +76,7 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => setAberto((v) => !v)}
-        className="-ml-px inline-flex items-center rounded-r-lg border border-border-token px-2 py-2 text-fg-token transition hover:bg-surface-2"
+        className="-ml-px inline-flex items-center rounded-r-lg border border-border-token px-2 py-2 text-fg-token transition hover:bg-bg-hover"
       >
         <ChevronUpIcon className={cn('h-4 w-4 transition-transform', !aberto && 'rotate-180')} />
       </button>
