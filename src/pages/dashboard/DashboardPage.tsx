@@ -1,74 +1,49 @@
+/**
+ * Início — a central de comando da loja (molde M1, redesign aprovado em 04/12).
+ *
+ *   Seu dia            recebido × agendado e a régua do dia, no topo
+ *   Para fazer agora   tarefas com contagem, cada uma com o botão que leva lá
+ *   Próximos 7 dias    as encomendas em barras clicáveis
+ *   Chame hoje         clientes parando de pedir, com o botão de chamar
+ *
+ * Saíram: os quatro cartões grandes (às 8h todos diziam "0") e as barras
+ * "Onde estão seus pedidos", que repetiam o quadro. A tabela de 10 pedidos
+ * recentes já tinha saído em 04/12; com ela sai a busca que a alimentava.
+ *
+ * Esta página só busca e compõe. Os números novos moram em funções puras
+ * (`paraFazerAgora`, `seuDia`, `proximosSeteDias`); os serviços são os de
+ * sempre.
+ */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  CheckCircleIcon,
-  ArrowRightIcon,
-  ArrowPathIcon,
-  BellAlertIcon,
-  ShoppingBagIcon,
-  BanknotesIcon,
-  ChatBubbleLeftRightIcon,
-  BuildingStorefrontIcon,
-} from '@heroicons/react/24/outline';
+import { ArrowPathIcon, ArrowRightIcon, BuildingStorefrontIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
-import {
-  Button,
-  EmptyState,
-  FalhaAoCarregar,
-  InsightList,
-  KpiGrid,
-  PageShell,
-  Progresso,
-  Secao,
-  Skeleton,
-  estadoDePedido,
-} from '../../components/ui';
+
+import { Button, EmptyState, FalhaAoCarregar, ListaDeTarefas, PageShell, Secao } from '../../components/ui';
 import OnboardingChecklist from '../../components/onboarding/OnboardingChecklist';
-import { itensDeSaude, type AlertaDeSaude } from './alertasDeSaude';
 import OnboardingWizard from '../../components/onboarding/wizard/OnboardingWizard';
 import { buildWizardSteps } from '../../components/onboarding/wizard/buildWizardSteps';
 import { getChecklist, markWizardSeen } from '../../services/onboarding';
 import { useStore, useOrderDetailModal } from '../../hooks';
 import { useAuthStore } from '../../stores/authStore';
 import { useOrderSound } from '../../hooks/useOrderSound';
-import { getOrders, getOrderStats, updateOrderStatus, StoreOrder } from '../../services/storesApi';
+import { getOrders, getOrderStats, type StoreOrder } from '../../services/storesApi';
 import { dashboardService } from '../../services';
 import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import { AiDailySummaryCard } from '../../components/dashboard/AiDailySummaryCard';
 import { VigiasDoDiaCard } from '../../components/dashboard/VigiasDoDiaCard';
 import ForecastPanel from '../../components/dashboard/ForecastPanel';
-import { ProximosDias } from './ProximosDias';
-import { separarAgenda } from '../orders/quadroDoDia';
-import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
-import type { Order } from '../../types';
-import type { ProjectHealth } from '../../types/dashboard';
 import { CarrinhosAbandonadosCard } from '../../components/dashboard/CarrinhosAbandonadosCard';
+import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
+import type { ProjectHealth } from '../../types/dashboard';
+import { separarAgenda } from '../orders/quadroDoDia';
+import type { AlertaDeSaude } from './alertasDeSaude';
+import { tarefasDoInicio } from './paraFazerAgora';
+import { SeuDia } from './SeuDia';
+import { ProximosDias } from './ProximosDias';
+import { ChameHoje } from './ChameHoje';
 import { AvaliacoesDoInicio } from './AvaliacoesDoInicio';
 import { SaudeDoSistema } from './SaudeDoSistema';
-import { formatCurrency } from '../../utils/formatters';
-import { proximaAcaoDoPedido } from '../orders/proximaAcao';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * As etapas do pedido, na ordem em que ele anda. Uma cor só (a da marca): a
- * etapa já está escrita ao lado e a barra só mede quantos — cinco cores aqui
- * eram decoração, e competiam com o amarelo/vermelho que significa atenção.
- */
-const PIPELINE = [
-  { key: 'pending',          label: 'Pendentes' },
-  { key: 'confirmed',        label: 'Confirmados' },
-  { key: 'preparing',        label: 'Preparando' },
-  { key: 'out_for_delivery', label: 'A caminho' },
-  { key: 'delivered',        label: 'Entregues hoje' },
-];
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Dashboard
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Saudação por faixa do dia.
@@ -85,28 +60,22 @@ function saudacaoDoDia(): string {
   return 'Boa noite';
 }
 
+type Comparativo = { variacao_pct: number | null; rotulo: string };
+
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { store, storeId, storeSlug } = useStore();
   const storeRoute = storeSlug || storeId || '';
 
-  // Detalhe do pedido em modal (?pedido=<id>) — abre sem sair do dashboard.
+  // Detalhe do pedido em modal (?pedido=<id>) — abre sem sair do Início.
   const { openOrder } = useOrderDetailModal();
-  // Reflete no card da lista "pedidos recentes" o que mudar dentro do modal.
-  const handleOrderChanged = useCallback((updated: Order) => {
-    setRecentOrders((prev) =>
-      prev.map((o) =>
-        o.id === updated.id
-          ? { ...o, status: updated.status, payment_status: updated.payment_status ?? o.payment_status }
-          : o,
-      ),
-    );
-    // Os números do topo (pendentes, receita de hoje, funil) também mudam —
-    // antes ficavam velhos até o F5 (01/12). loadData vem depois: via ref.
+  const recarregarRef = useRef<((silencioso?: boolean) => Promise<void>) | null>(null);
+  // O que mudar dentro do modal muda os números e as tarefas: recarrega em
+  // silêncio (antes ficavam velhos até o F5, 01/12). loadData vem depois: via ref.
+  const handleOrderChanged = useCallback(() => {
     void recarregarRef.current?.(true);
   }, []);
-  const recarregarRef = useRef<((silencioso?: boolean) => Promise<void>) | null>(null);
   const [versaoDoChecklist, setVersaoDoChecklist] = useState(0);
 
   // Onboarding wizard: auto-abre 1× no 1º login de loja incompleta (derivado
@@ -126,161 +95,154 @@ export const DashboardPage: React.FC = () => {
 
   const { checkAndNotify } = useOrderSound();
 
-  const [ordersToday, setOrdersToday]           = useState(0);
-  const [revenueToday, setRevenueToday]         = useState(0);
-  // Comparativo com ontem. Número sozinho não informa: R$ 137 pode ser um dia
-  // bom ou metade do normal, e quem olha o card não tem como saber.
-  const [cmpHoje, setCmpHoje] = useState<{ variacao_pct: number | null; rotulo: string } | undefined>();
-  const [pendingCount, setPendingCount]         = useState(0);
-  const [conversationsOpen, setConversationsOpen] = useState(0);
-  // Série curta dos últimos 14 dias, por KPI. Vem do overview.
-  const [sparkline, setSparkline] = useState<{ revenue: number[]; orders: number[] }>({
-    revenue: [],
-    orders: [],
-  });
-  const [recentOrders, setRecentOrders]         = useState<StoreOrder[]>([]);
-  const [pipelineCounts, setPipelineCounts]     = useState<Record<string, number>>({});
-  const [projectHealth, setProjectHealth]       = useState<ProjectHealth | null>(null);
-  // Três gates independentes: os KPIs (Pedidos/Receita/Aguardando + pipeline)
-  // saem SÓ do /stats e não devem esperar o overview (18 queries) nem a lista.
-  // Cada bloco pinta assim que a SUA fonte volta — antes o Promise.allSettled
-  // prendia tudo até o request mais lento dos três.
-  const [kpisLoading, setKpisLoading]           = useState(true);
-  const [ordersLoading, setOrdersLoading]       = useState(true);
-  const [overviewLoading, setOverviewLoading]   = useState(true);
-  const [loadError, setLoadError]               = useState(false);
-  const [healthLoading, setHealthLoading]       = useState(true);
-  const [advancing, setAdvancing]               = useState<string | null>(null);
-  const [refreshedAt, setRefreshedAt]           = useState(new Date());
+  // Recebido hoje (today_revenue do /stats). `null` = ainda não se sabe.
+  const [recebido, setRecebido] = useState<number | null>(null);
+  // Comparativo com ontem: número sozinho não diz se o dia é bom.
+  const [cmpHoje, setCmpHoje] = useState<Comparativo | undefined>();
+  // Últimos 14 dias da receita, do overview.
+  const [serieDaReceita, setSerieDaReceita] = useState<number[]>([]);
+  // Conversas esperando resposta. `null` = o overview não respondeu.
+  const [conversasEsperando, setConversasEsperando] = useState<number | null>(null);
+  // O quadro (em aberto de qualquer dia + entregues de hoje): fonte das
+  // tarefas, do "agendado", da régua e dos próximos 7 dias. Uma busca só —
+  // antes eram duas iguais (a página e o "Próximos 7 dias"), mais a dos 10
+  // recentes, que nenhum bloco mostrava mais.
+  const [quadro, setQuadro] = useState<StoreOrder[] | null>(null);
+  const [quadroFalhou, setQuadroFalhou] = useState(false);
+  const [projectHealth, setProjectHealth] = useState<ProjectHealth | null>(null);
+  // Um gate por fonte: cada bloco pinta quando a SUA fonte volta. O /stats
+  // (recebido) não espera o overview (18 queries) nem o quadro.
+  const [kpisLoading, setKpisLoading] = useState(true);
+  const [quadroLoading, setQuadroLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [healthLoading, setHealthLoading] = useState(true);
+  const [refreshedAt, setRefreshedAt] = useState(new Date());
+  // Resposta velha não pinta por cima da nova (troca de loja, recarga
+  // seguida depois de mexer em dois pedidos).
+  const geracao = useRef(0);
 
-  // Mesmo hook (e mesma queryKey) do AiDailySummaryCard: o react-query dedupa,
-  // então não há requisição extra. O forecast já vinha no payload e estava sendo
-  // descartado — o card só renderizava o `summary` em texto.
+  // Mesmo hook (e mesma queryKey) do AiDailySummaryCard: o react-query dedupa.
   const { data: aiSummary, isLoading: aiSummaryLoading } = useAiDailySummary(storeSlug || storeId);
 
   const loadData = useCallback(async (silencioso = false) => {
     if (!storeId) return;
+    const minha = ++geracao.current;
+    const atual = () => minha === geracao.current;
     // Silencioso = recarga depois de uma ação: os números trocam no lugar, sem
-    // piscar "—" e esqueleto a cada pedido mexido.
+    // piscar esqueleto a cada pedido mexido.
     if (!silencioso) {
       setKpisLoading(true);
-      setOrdersLoading(true);
-      setOverviewLoading(true);
+      setQuadroLoading(true);
     }
     setLoadError(false);
 
     // O card "Saúde do sistema" SÓ é renderizado p/ is_staff (admin). Pra dono de
     // loja comum ele nunca aparece — então NÃO buscar é o certo: era o request mais
     // caro do dashboard (~24 queries, ~4s no cache frio) sendo pago por todo mundo
-    // p/ um widget que ninguém via. Staff: fica fora do caminho crítico (não trava KPIs).
+    // p/ um widget que ninguém via. Staff: fica fora do caminho crítico.
     if (user?.is_staff) {
       setHealthLoading(true);
       dashboardService.getProjectHealth({ store: storeId })
-        .then((h) => setProjectHealth(h))
+        .then((h) => { if (atual()) setProjectHealth(h); })
         .catch(() => {})
         .finally(() => setHealthLoading(false));
     } else {
       setHealthLoading(false);
     }
 
-    // As 3 chamadas disparam juntas (paralelo), mas cada uma pinta o SEU bloco
-    // ao voltar — sem barreira única no fim. Só os 10 recentes p/ a tabela; o
-    // /stats agrega por status p/ qualquer volume; o overview traz sparkline +
-    // conversas (18 queries, o mais lento — por isso não pode segurar os KPIs).
-    const ordersP   = getOrders({ store: storeId, page_size: 10, ordering: '-created_at' });
-    const statsP    = getOrderStats(storeId);
+    const quadroP = getOrders({ store: storeId, quadro: 1 });
+    const statsP = getOrderStats(storeId);
     const overviewP = dashboardService.getOverview({ store: storeId });
 
-    // ── KPIs + pipeline: pintam assim que o /stats resolve.
+    // ── Recebido: pinta assim que o /stats resolve.
     statsP
       .then((stats) => {
-        if (!stats) return;
-        setOrdersToday(Number(stats.total_orders || 0));
-        setRevenueToday(Number(stats.today_revenue || 0));
+        if (!stats || !atual()) return;
+        setRecebido(Number(stats.today_revenue || 0));
         setCmpHoje(stats.comparativo?.today);
-        const byStatus = stats.by_status || {};
-        // Em aberto é em aberto, qualquer que seja o dia; "Entregues" é só hoje
-        // (pela data da entrega). by_status.delivered é desde sempre — 622.
-        setPipelineCounts({ ...byStatus, delivered: Number(stats.entregues_hoje ?? 0) });
-        const pend = Number(byStatus.pending || 0);
-        setPendingCount(pend);
+        const pend = Number(stats.by_status?.pending || 0);
         checkAndNotify(pend);
       })
       .catch(() => {})
-      .finally(() => setKpisLoading(false));
+      .finally(() => { if (atual()) setKpisLoading(false); });
 
-    // ── Tabela de pedidos recentes: skeleton próprio.
-    ordersP
-      .then((resp) => setRecentOrders(resp.results.slice(0, 10)))
-      .catch(() => {})
-      .finally(() => setOrdersLoading(false));
+    // ── Quadro: tarefas, agendado, régua e próximos 7 dias.
+    quadroP
+      .then((r) => {
+        if (!atual()) return;
+        setQuadro(r.results);
+        setQuadroFalhou(false);
+      })
+      .catch(() => { if (atual()) setQuadroFalhou(true); })
+      .finally(() => { if (atual()) setQuadroLoading(false); });
 
-    // ── Overview: conversas + sparkline (o card "Esperando resposta").
-    overviewP
+    // ── Overview: conversas esperando + série da receita.
+    //
+    // O serviço NUNCA rejeita: na falha devolve um overview zerado com
+    // `timestamp: null`. Ler esse zero como dado diria "ninguém esperando
+    // resposta" com a conexão caída — por isso o null conta como falha aqui.
+    const overviewValido = overviewP.then((o) => {
+      if (o && o.timestamp === null) throw new Error('overview indisponível');
+      return o;
+    });
+    overviewValido
       .then((overview) => {
+        if (!atual()) return;
         const cv = overview?.conversations;
         // waiting_reply e não by_status.open: o status nasce 'open' e nada
         // nunca fecha, então `open` é o total histórico. Fallback p/ backend antigo.
-        if (cv) setConversationsOpen(Number(cv.waiting_reply ?? cv.by_status?.open ?? cv.active ?? 0));
-        const sk = (overview as { sparkline?: { revenue?: number[]; orders?: number[] } })?.sparkline;
-        if (sk) setSparkline({ revenue: sk.revenue ?? [], orders: sk.orders ?? [] });
+        if (cv) setConversasEsperando(Number(cv.waiting_reply ?? cv.by_status?.open ?? cv.active ?? 0));
+        const sk = (overview as { sparkline?: { revenue?: number[] } })?.sparkline;
+        if (sk) setSerieDaReceita(sk.revenue ?? []);
       })
-      .catch(() => {})
-      .finally(() => setOverviewLoading(false));
+      .catch(() => {});
 
-    // ── Fallback dos KPIs: o overview só assume Pedidos/Receita/Aguardando
-    // quando o /stats FALHA. Com stats OK, ele é a fonte (resolve primeiro,
-    // pinta antes) e o overview não sobrescreve. Ambos saem do mesmo banco.
-    Promise.allSettled([statsP, overviewP]).then(([s, o]) => {
+    // ── Fallback do recebido: o overview só assume quando o /stats FALHA.
+    // Com stats OK, ele é a fonte (resolve primeiro, pinta antes).
+    Promise.allSettled([statsP, overviewValido]).then(([s, o]) => {
+      if (!atual()) return;
       if (s.status === 'rejected' && o.status === 'fulfilled') {
         const ov = o.value?.orders;
         if (ov) {
-          const pend = Number(ov.by_status?.pending ?? 0);
-          setPendingCount(pend);
-          setRevenueToday(Number(ov.revenue_today ?? 0));
-          setOrdersToday(Number(ov.today ?? 0));
-          checkAndNotify(pend);
+          setRecebido(Number(ov.revenue_today ?? 0));
+          checkAndNotify(Number(ov.by_status?.pending ?? 0));
         }
       }
     });
 
-    // ── Falha TOTAL (os 3 caíram): allSettled nunca rejeita, então uma queda
-    // geral passaria como "loja vazia" (KPIs 0 + "Nenhum pedido ainda"). Detecta
-    // e sinaliza p/ o dono poder tentar de novo.
-    Promise.allSettled([ordersP, statsP, overviewP]).then((rs) => {
+    // ── Falha TOTAL (as 3 caíram): sem isto passaria por "loja vazia".
+    Promise.allSettled([quadroP, statsP, overviewValido]).then((rs) => {
+      if (!atual()) return;
       if (rs.every((r) => r.status === 'rejected')) {
         setLoadError(true);
         toast.error('Erro ao carregar dados');
       }
       setRefreshedAt(new Date());
     });
-  }, [storeId]);
+  }, [storeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   recarregarRef.current = loadData;
-  useEffect(() => { void loadData(); }, [loadData]);
-
-  const [abertos, setAbertos] = useState<StoreOrder[]>([]);
   useEffect(() => {
-    if (!storeId) return;
-    let vivo = true;
-    getOrders({ store: storeId, quadro: 1 })
-      .then((r) => { if (vivo) setAbertos(r.results.filter((o) => !['delivered', 'completed', 'cancelled'].includes(o.status))); })
-      .catch(() => undefined);
-    return () => { vivo = false; };
-  }, [storeId, refreshedAt]);
-
-  const handleAdvance = useCallback(async (orderId: string, nextStatus: string) => {
-    setAdvancing(orderId);
-    try {
-      await updateOrderStatus(orderId, nextStatus);
-      toast.success('Status atualizado ✓');
-      await loadData(true);
-    } catch {
-      toast.error('Erro ao atualizar status');
-    } finally {
-      setAdvancing(null);
-    }
+    // Loja trocada: nada da loja anterior pode aparecer como desta.
+    setQuadro(null);
+    setRecebido(null);
+    setCmpHoje(undefined);
+    setSerieDaReceita([]);
+    setConversasEsperando(null);
+    void loadData();
   }, [loadData]);
+
+  const tarefas = useMemo(
+    () =>
+      tarefasDoInicio({
+        // Encomenda de outro dia não pede nada hoje: ela mora em Próximos 7 dias.
+        pedidos: quadro ? separarAgenda(quadro).doDia : [],
+        conversasEsperando,
+        alertasDeSaude,
+        rotaDaLoja: storeRoute,
+      }),
+    [quadro, conversasEsperando, alertasDeSaude, storeRoute],
+  );
 
   if (!storeId) {
     return (
@@ -288,31 +250,19 @@ export const DashboardPage: React.FC = () => {
         <EmptyState
           icone={<BuildingStorefrontIcon className="h-8 w-8" />}
           titulo="Nenhuma loja selecionada"
-          descricao="Selecione uma loja para ver o dashboard."
           acao={<Button onClick={() => navigate('/stores')}>Selecionar loja</Button>}
         />
       </PageShell>
     );
   }
 
-  // Encomenda de outro dia não pede "Preparar" hoje: ela mora em Próximos 7 dias.
-  // Fonte = o quadro (em aberto de qualquer hora), não os 10 mais recentes: com
-  // 14 entregues no dia, os 10 recentes eram todos entregues e a coluna dizia
-  // "nada esperando" com 6 confirmados parados (Cê, 04/12).
-  const paraVoce = separarAgenda(abertos).doDia
-    .map((o) => ({ o, acao: proximaAcaoDoPedido(o as unknown as Order) }))
-    .filter((x): x is { o: StoreOrder; acao: NonNullable<ReturnType<typeof proximaAcaoDoPedido>> } => !!x.acao)
-    .slice(0, 12);
-  const maxPipeline = Math.max(...PIPELINE.map((s) => pipelineCounts[s.key] || 0), 1);
+  const novoPedido = () => navigate(`/stores/${storeId}/orders/novo`);
+  const quadroSemDados = quadro === null && quadroFalhou;
 
   return (
     <PageShell
-      // A home não tinha título visível — só um h1 `sr-only`. Quem abre o
-      // painel de manhã não sabe de cara em qual loja está, e com multi-loja
-      // isso é um erro caro. A saudação nomeia a loja.
-      titulo={`${saudacaoDoDia()}${store?.name ?`, ${store.name}` : ''}!`}
-      // "Atualizado às" morava num rodapé que ninguém rolava até ver. No
-      // cabeçalho, a hora do dado e o botão de refazer ficam juntos.
+      // A saudação nomeia a loja: com multi-loja, abrir na loja errada é caro.
+      titulo={`${saudacaoDoDia()}${store?.name ? `, ${store.name}` : ''}!`}
       acoes={
         <>
           <span className="text-caption text-fg-muted-token">
@@ -329,208 +279,92 @@ export const DashboardPage: React.FC = () => {
         </>
       }
     >
-      {storeId && (
-        <OnboardingWizard
-          open={wizardOpen}
-          steps={buildWizardSteps(storeId)}
-          // Remontar o cartão refaz a busca: os passos feitos no assistente
-          // ficavam "pendentes" no Início até o F5 (01/12).
-          onClose={() => { setWizardOpen(false); setVersaoDoChecklist((v) => v + 1); }}
-        />
-      )}
-      <OnboardingChecklist key={versaoDoChecklist} onContinue={storeId ? () => setWizardOpen(true) : undefined} />
+      <OnboardingWizard
+        open={wizardOpen}
+        steps={buildWizardSteps(storeId)}
+        // Remontar o cartão refaz a busca: os passos feitos no assistente
+        // ficavam "pendentes" no Início até o F5 (01/12).
+        onClose={() => { setWizardOpen(false); setVersaoDoChecklist((v) => v + 1); }}
+      />
+      <OnboardingChecklist key={versaoDoChecklist} onContinue={() => setWizardOpen(true)} />
 
-      {/* Detalhe do pedido em modal (aberto via ?pedido=<id> ao clicar numa linha) */}
+      {/* Detalhe do pedido em modal (aberto via ?pedido=<id>) */}
       <OrderDetailModal onOrderChanged={handleOrderChanged} />
 
-      {/* ── Falha total no carregamento ── Sem isto, os 3 requests caídos
-          passariam por "loja vazia": KPIs 0 e "Nenhum pedido ainda". */}
-      {loadError && (
-        <FalhaAoCarregar
-          titulo="Não foi possível carregar os dados do dashboard"
-          onTentarDeNovo={() => void loadData()}
-        />
-      )}
+      {loadError ? (
+        // As três fontes caíram: um aviso só, com o botão. Os blocos abaixo
+        // mostrariam três vazios enganosos ("nenhum pedido", "nada a fazer").
+        <FalhaAoCarregar titulo="Não foi possível carregar os dados do dashboard" onTentarDeNovo={() => void loadData()} />
+      ) : (
+        <>
+          <SeuDia
+            recebido={recebido}
+            recebidoCarregando={kpisLoading}
+            comparativo={cmpHoje}
+            serie={serieDaReceita}
+            pedidos={quadro}
+            pedidosCarregando={quadroLoading}
+            pedidosFalharam={quadroFalhou}
+            onTentarDeNovo={() => void loadData()}
+            onAbrirPedido={openOrder}
+            onNovoPedido={novoPedido}
+          />
 
-      {/* ── Números do dia ──
-          Cada número diz o que ELE conta. "Receita hoje R$ 1.557" já foi
-          contestado três vezes porque ninguém sabia se incluía frete, se
-          contava o cancelado, ou se o dia era o do pedido ou o do pagamento —
-          e das três, duas viraram auditoria de backend por engano. A definição
-          fica impressa, não em tooltip: no celular tooltip não existe.
-
-          Tom só onde o número pede ação (pedido parado, cliente sem
-          resposta). Receita em dourado era cor por métrica, não informação. */}
-      <KpiGrid
-        itens={[
-          {
-            label: 'Pedidos hoje',
-            icone: <ShoppingBagIcon />,
-            serie: sparkline.orders,
-            value: kpisLoading ? '—' : ordersToday,
-            definicao:
-              !kpisLoading && ordersToday === 0
-                ? 'Nenhum ainda hoje'
-                : 'Todos os pedidos criados hoje, inclusive cancelados.',
-            onClick: () => navigate(`/stores/${storeRoute}/orders`),
-          },
-          {
-            label: 'Receita hoje',
-            icone: <BanknotesIcon />,
-            serie: sparkline.revenue,
-            value: kpisLoading ? '—' : formatCurrency(revenueToday),
-            definicao: 'Pagos e não cancelados, pela data do pagamento. Sem pedido de teste.',
-            comparativo:
-              cmpHoje && !kpisLoading
-                ? { variacaoPct: cmpHoje.variacao_pct, rotulo: cmpHoje.rotulo }
-                : undefined,
-          },
-          {
-            label: 'Aguardando',
-            icone: <BellAlertIcon />,
-            value: kpisLoading ? '—' : pendingCount,
-            tone: pendingCount > 0 ? 'warning' : 'default',
-            definicao:
-              pendingCount > 0
-                ? 'Pedidos parados esperando você confirmar.'
-                : 'Nenhum pedido parado ✓',
-            onClick: () => navigate(`/stores/${storeRoute}/orders?status=pending`),
-          },
-          {
-            label: 'Esperando resposta',
-            icone: <ChatBubbleLeftRightIcon />,
-            value: overviewLoading ? '—' : conversationsOpen,
-            tone: !overviewLoading && conversationsOpen > 0 ? 'warning' : 'default',
-            definicao:
-              conversationsOpen > 0
-                ? 'Clientes que falaram por último e ainda não foram respondidos (48h).'
-                : 'Ninguém esperando resposta ✓',
-            onClick: () => navigate('/inbox/whatsapp'),
-          },
-        ]}
-      />
-
-      {/* ── O dia em três colunas (redesign 04/12) ──
-          Para você agora (o que pede um clique) · Próximos 7 dias (o que já
-          está vendido) · Onde estão os pedidos. Mesma altura, sem a tabela de
-          10 linhas que repetia o quadro. */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <Secao
-          titulo="Para você agora"
-          contador={ordersLoading ? undefined : paraVoce.length}
-          className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2"
-          acoes={
-            <Button size="sm" variant="ghost" rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />} onClick={() => navigate(`/stores/${storeRoute}/orders`)}>
-              Quadro
-            </Button>
-          }
-        >
-          {ordersLoading ? (
-            <Skeleton count={4} className="h-12" />
-          ) : paraVoce.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-8 text-sm text-fg-muted-token">
-              <CheckCircleIcon className="h-6 w-6 text-success-token" aria-hidden />
-              {recentOrders.length === 0 ? 'Nenhum pedido ainda' : 'Nada esperando você'}
-            </div>
-          ) : (
-            <ul className="flex flex-col">
-              {paraVoce.map(({ o, acao }) => (
-                <li key={o.id} className="flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2">
-                  <Button variant="ghost" onClick={() => openOrder(o.id)} className="h-auto min-w-0 flex-1 flex-col items-start gap-0 px-0 py-0 text-left font-normal hover:bg-transparent">
-                    <span className="w-full truncate text-sm font-medium text-fg-token">{o.customer_name || 'Cliente'}</span>
-                    <span className="text-xs text-fg-muted-token tabular-nums">
-                      {new Date(o.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {formatCurrency(o.total)}
-                    </span>
-                  </Button>
-                  <Button size="xs" variant="outline" isLoading={advancing === o.id} onClick={() => handleAdvance(o.id, acao.status)}>
-                    {acao.rotulo}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Secao>
-
-        {storeId && <ProximosDias storeId={storeId} onAbrir={openOrder} className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2" />}
-
-        <Secao
-          titulo="Onde estão seus pedidos"
-          className="flex flex-col xl:h-[400px] [&>div]:min-h-0 [&>div]:flex-1 [&>div]:overflow-y-auto [&>div]:px-3 [&>div]:py-2"
-                    acoes={
-            <Button
-              size="sm"
-              variant="ghost"
-              rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
-              onClick={() => navigate(`/stores/${storeRoute}/orders`)}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <Secao
+              titulo="Para fazer agora"
+              className="md:col-span-2 xl:col-span-1"
+              acoes={
+                <Button size="sm" variant="ghost" rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />} onClick={() => navigate(`/stores/${storeRoute}/orders`)}>
+                  Quadro
+                </Button>
+              }
             >
-              Gerenciar
-            </Button>
-          }
-        >
-          {kpisLoading ? (
-            <Skeleton count={5} className="h-8" />
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {PIPELINE.map(({ key, label }) => {
-                const count = pipelineCounts[key] || 0;
-                const pct = Math.round((count / maxPipeline) * 100);
-                return (
-                  <li key={key}>
-                    <Button
-                      variant="ghost"
-                      className="h-auto w-full flex-col items-stretch gap-1.5 px-2 py-2 font-normal"
-                      onClick={() => navigate(`/stores/${storeRoute}/orders?status=${key}`)}
-                    >
-                      <span className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-fg-muted-token">{label}</span>
-                        <span className={`text-sm font-bold tabular-nums ${count > 0 ? 'text-fg-token' : 'text-fg-muted-token'}`}>
-                          {count}
-                        </span>
-                      </span>
-                      <Progresso pct={count > 0 ? Math.max(pct, 6) : 0} rotulo={`${label}: ${count}`} />
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Secao>
-      </div>
+              <ListaDeTarefas
+                rotulo="Para fazer agora"
+                tarefas={tarefas.map((t) => ({ ...t, acao: { rotulo: t.acao.rotulo, onClick: () => navigate(t.acao.destino) } }))}
+                carregando={quadro === null && quadroLoading}
+                vazio={
+                  quadroSemDados ? (
+                    // Sem o quadro não dá para afirmar "tudo em dia". O aviso
+                    // com o botão está no "Seu dia", logo acima.
+                    <p className="py-6 text-center text-sm text-fg-muted-token">Pedidos indisponíveis</p>
+                  ) : (
+                    <EmptyState
+                      className="py-6"
+                      icone={<CheckCircleIcon className="h-8 w-8" />}
+                      titulo="Tudo em dia"
+                      acao={<Button size="sm" variant="outline" onClick={() => navigate(`/stores/${storeRoute}/orders`)}>Abrir quadro</Button>}
+                    />
+                  )
+                }
+              />
+            </Secao>
 
-      {/* ── Precisa de você ──
-          Só o que NÃO aparece em outro bloco da tela (26/10): pedido pendente
-          estava em 4 lugares (cartão, tabela, pipeline e aqui) e conversa sem
-          resposta em 2. Os cartões do topo já são clicáveis e mudam de tom;
-          aqui ficam os alertas de saúde. Sem linha, a seção some. */}
-      {!kpisLoading && (
-        <InsightList
-          titulo="Precisa de você"
-          tom="alerta"
-          itens={[
-            ...itensDeSaude(alertasDeSaude, storeRoute, navigate),
-          ].filter(Boolean) as React.ComponentProps<typeof InsightList>['itens']}
-        />
+            <ProximosDias
+              pedidos={quadro}
+              carregando={quadroLoading}
+              falhou={quadroFalhou}
+              onAbrir={openOrder}
+              onNovoPedido={novoPedido}
+            />
+
+            <ChameHoje rotaDaLoja={storeRoute} />
+          </div>
+        </>
       )}
 
-      {/* ── Resumo IA (ontem) ── */}
-      {/* ── Vigias: o que foi avisado no WhatsApp do dono ── */}
       {/* Um embaixo do outro, largura cheia: lado a lado, um cartão vazio ficava
           menor que o vizinho (dono, 04/12). */}
       <div className="flex flex-col gap-5">
-      <VigiasDoDiaCard store={storeSlug || storeId} />
-
-      <AiDailySummaryCard store={storeSlug || storeId} />
-
-      {/* Mesma chamada do resumo (react-query dedupa pela queryKey): o forecast
-          ja vinha no payload e estava sendo descartado como texto. */}
-      <ForecastPanel forecast={aiSummary?.forecast} loading={aiSummaryLoading} />
-
-      {/* ── Carrinhos abandonados ── R$ 7.782,96 em 51 carrinhos numa semana
-          (19/09), guardados em store_carts e nunca mostrados. */}
-      <CarrinhosAbandonadosCard storeSlug={storeSlug || undefined} />
-
-      <AvaliacoesDoInicio loja={storeSlug || storeId} />
-
+        {/* Vigias: o que foi avisado no WhatsApp do dono. */}
+        <VigiasDoDiaCard store={storeSlug || storeId} />
+        <AiDailySummaryCard store={storeSlug || storeId} />
+        {/* Mesma chamada do resumo (react-query dedupa pela queryKey). */}
+        <ForecastPanel forecast={aiSummary?.forecast} loading={aiSummaryLoading} />
+        {/* R$ 7.782,96 em 51 carrinhos numa semana (19/09), nunca mostrados. */}
+        <CarrinhosAbandonadosCard storeSlug={storeSlug || undefined} />
+        <AvaliacoesDoInicio loja={storeSlug || storeId} />
       </div>
 
       {user?.is_staff && (
