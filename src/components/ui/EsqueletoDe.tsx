@@ -38,6 +38,8 @@ export interface EsqueletoDeProps {
   colunas?: number;
   /** Mestre-detalhe: desenha a coluna de contexto da direita. Padrão: true. */
   comContexto?: boolean;
+  /** Tabela: só cabeçalho e linhas — abas e barra de busca já estão na tela (`TabelaIndexada`). */
+  apenasLinhas?: boolean;
   className?: string;
 }
 
@@ -77,17 +79,21 @@ const LinhaDeLista: React.FC<{ i: number; comAvatar?: boolean }> = ({ i, comAvat
   </div>
 );
 
-const Tabela: React.FC<{ linhas: number; colunas: number }> = ({ linhas, colunas }) => (
+const Tabela: React.FC<{ linhas: number; colunas: number; apenasLinhas: boolean }> = ({ linhas, colunas, apenasLinhas }) => (
   <div className="flex flex-col gap-4">
-    <div className="flex gap-6 border-b border-border-token pb-3">
-      {[0, 1, 2, 3].map((i) => <Barra key={i} className={cn('h-4', largura(i + 1))} />)}
-    </div>
-    <div className="flex items-center gap-2">
-      <Barra className="h-10 w-full max-w-xs" />
-      <Barra className="h-8 w-24 max-sm:hidden" />
-      <Barra className="h-8 w-20 max-sm:hidden" />
-      <Barra className="ml-auto h-9 w-20 max-md:hidden" />
-    </div>
+    {!apenasLinhas && (
+      <>
+        <div className="flex gap-6 border-b border-border-token pb-3">
+          {[0, 1, 2, 3].map((i) => <Barra key={i} className={cn('h-4', largura(i + 1))} />)}
+        </div>
+        <div className="flex items-center gap-2">
+          <Barra className="h-10 w-full max-w-xs" />
+          <Barra className="h-8 w-24 max-sm:hidden" />
+          <Barra className="h-8 w-20 max-sm:hidden" />
+          <Barra className="ml-auto h-9 w-20 max-md:hidden" />
+        </div>
+      </>
+    )}
     <div>
       <div className="flex h-10 items-center gap-6 border-b border-border-token px-4">
         {Array.from({ length: colunas }).map((_, c) => (
@@ -218,6 +224,7 @@ export const EsqueletoDe: React.FC<EsqueletoDeProps> = ({
   linhas,
   colunas,
   comContexto = true,
+  apenasLinhas = false,
   className,
 }) => {
   if (molde === 'quadro') {
@@ -225,7 +232,7 @@ export const EsqueletoDe: React.FC<EsqueletoDeProps> = ({
   }
   return (
     <Status rotulo={rotulo} molde={molde} className={cn('w-full', className)}>
-      {molde === 'tabela' && <Tabela linhas={linhas ?? 8} colunas={colunas ?? 5} />}
+      {molde === 'tabela' && <Tabela linhas={linhas ?? 8} colunas={colunas ?? 5} apenasLinhas={apenasLinhas} />}
       {molde === 'editor' && <Editor />}
       {molde === 'central' && <Central linhas={linhas ?? 6} />}
       {molde === 'configuracoes' && <Configuracoes />}
