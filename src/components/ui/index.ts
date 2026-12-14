@@ -111,3 +111,5 @@ export type { GavetaProps } from './Gaveta';
 // Configuração técnica atrás de um clique (26/11): credenciais não ficam na tela.
 export { Recolhivel } from './Recolhivel';
 export type { RecolhivelProps } from './Recolhivel';
+export { FiltroRapido } from './FiltroRapido'; export type { FiltroRapidoProps, OpcaoDeFiltro } from './FiltroRapido';
+export { EsqueletoDoQuadro } from './EsqueletoDoQuadro'; export type { EsqueletoDoQuadroProps } from './EsqueletoDoQuadro';
