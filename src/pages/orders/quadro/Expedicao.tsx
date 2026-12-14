@@ -59,20 +59,25 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   const acao = proximaAcao(o);
   const cobrar = precisaCobrar(o);
   const pag = estadoDePagamento(o.payment_status, o.payment_method);
+  const pago = pag.tone === 'success';
   const troco = num(o.change_due);
   return (
     <li onClick={() => onDetail(o)}
       className="cartao-do-quadro flex cursor-pointer flex-col gap-1.5 px-3 py-2.5">
-      <span className="flex items-center gap-2 text-xs">
-        <span className="font-mono font-semibold tabular-nums text-fg-token">#{numeroCurto(o.order_number)}</span>
-        <span className="tabular-nums text-fg-muted-token">{janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))}</span>
+      {/* Número e total nunca encolhem; a faixa de horário encurta — com
+          três cartões por linha, era o total que saía pela borda. */}
+      <span className="flex min-w-0 items-center gap-2 text-xs">
+        <span className="shrink-0 font-mono font-semibold tabular-nums text-fg-token">#{numeroCurto(o.order_number)}</span>
+        <span className="min-w-0 truncate whitespace-nowrap tabular-nums text-fg-muted-token">{janelaDoPedido(o) || horaNoFuso(new Date(o.created_at))}</span>
         <span className="ml-auto shrink-0 text-sm font-bold tabular-nums text-fg-token">{formatCurrency(o.total)}</span>
       </span>
       <span className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-token">{o.customer_name || 'Cliente'}</span>
-        <span className={`shrink-0 text-xs font-semibold ${cobrar ? 'text-warning-token' : 'text-success-token'}`}
+        {/* "Pago" só quando está pago: PIX/cartão pendente aparecia como
+            "Pago" porque o rótulo só conhecia "Cobrar" ou "Pago". */}
+        <span className={`shrink-0 text-xs font-semibold ${cobrar || !pago ? 'text-warning-token' : 'text-success-token'}`}
           title={cobrar ? `${pag.rotulo}${troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}` : undefined}>
-          {cobrar ? (troco > 0 ? `Cobrar · troco ${formatCurrency(troco)}` : 'Cobrar') : 'Pago'}
+          {cobrar ? (troco > 0 ? `Cobrar · troco ${formatCurrency(troco)}` : 'Cobrar') : pago ? 'Pago' : pag.rotulo}
         </span>
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted-token">

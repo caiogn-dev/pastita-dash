@@ -12,8 +12,17 @@ import { describe, expect, it } from '@jest/globals';
 
 import { COR_CRUA } from '../../../styles/__tests__/coresCruas.test';
 
-// O cartão saiu para quadro/ em 04/12: a identidade vale para a página e as peças.
-const pagina = ['OrdersPage.tsx', 'quadro/CartaoDoPedido.tsx', 'quadro/PecasDoQuadro.tsx']
+// O cartão saiu para quadro/ em 04/12 e a coluna, a agenda, a barra e os
+// entregues em 14/12: a identidade vale para a página e todas as peças.
+const pagina = [
+  'OrdersPage.tsx',
+  'quadro/CartaoDoPedido.tsx',
+  'quadro/PecasDoQuadro.tsx',
+  'quadro/ColunaDoQuadro.tsx',
+  'quadro/AgendaDoQuadro.tsx',
+  'quadro/BarraDoQuadro.tsx',
+  'quadro/EntreguesDeHoje.tsx',
+]
   .map((f) => readFileSync(join(__dirname, '..', f), 'utf8')).join('\n');
 const colunas = readFileSync(join(__dirname, '..', 'orderColumns.ts'), 'utf8');
 
@@ -57,8 +66,13 @@ describe('OrdersPage — identidade única', () => {
     expect(pagina).not.toMatch(/acao\.cor|action\.color/);
   });
 
-  it('as colunas usam a superfície do sistema', () => {
-    expect(pagina).toContain('superficie');
+  // A coluna e o cartão têm superfície própria do quadro em index.css
+  // (coluna rebaixada, cartão levantado com borda forte — 04/12). O que se
+  // trava é que ninguém remonte a superfície à mão.
+  it('as colunas e os cartões usam as superfícies do quadro', () => {
+    expect(pagina).toContain('coluna-do-quadro');
+    expect(pagina).toContain('cartao-do-quadro');
+    expect(pagina).not.toMatch(/rounded-(lg|xl|2xl)\s+border\s+border-border-token\s+bg-surface/);
   });
 });
 
