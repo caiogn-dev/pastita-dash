@@ -10,7 +10,6 @@
  */
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 import { Button, FalhaAoCarregar, Secao, Skeleton } from '../../components/ui';
 import { useAvaliacoesDaLoja } from '../../hooks/queries/useAvaliacoesDaLoja';
@@ -36,7 +35,6 @@ export const AvaliacoesDoInicio: React.FC<{ loja: string }> = ({ loja }) => {
         <Button
           size="sm"
           variant="ghost"
-          rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
           onClick={() => navigate('/avaliacoes')}
         >
           Ver todas

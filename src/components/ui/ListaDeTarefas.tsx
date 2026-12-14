@@ -17,7 +17,7 @@
  *    não carrega sozinha o sentido — o título diz o que é.
  */
 import React from 'react';
-import { ArrowRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 import { cn } from '../../utils/cn';
 import type { BadgeTone } from './Badge';
@@ -101,7 +101,7 @@ export const ListaDeTarefas: React.FC<ListaDeTarefasProps> = ({
             className="relative flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-bg-hover"
           >
             <span
-              className={cn('flex w-9 shrink-0 justify-end text-xl font-bold leading-none tabular-nums', TOM_DO_NUMERO[tom])}
+              className={cn('flex w-9 shrink-0 justify-end font-display text-2xl font-semibold leading-none tabular-nums', TOM_DO_NUMERO[tom])}
             >
               {typeof t.contagem === 'number' ? (
                 t.contagem
@@ -117,13 +117,16 @@ export const ListaDeTarefas: React.FC<ListaDeTarefasProps> = ({
             </span>
             <Button
               size="xs"
-              variant="outline"
-              rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />}
+              variant="ghost"
+              // 14/12: a linha inteira já abre (after:inset-0). O botão com borda e
+              // seta em cada linha era ruído repetido; fica o destino, quieto, e
+              // um chevron — a pista de "linha que abre".
+              rightIcon={<ChevronRightIcon className="h-4 w-4" aria-hidden />}
               // O nome começa pelo texto visível (WCAG 2.5.3) e diz de QUAL
               // tarefa é: dez botões "Abrir" seguidos não dizem nada no leitor.
               aria-label={`${t.acao.rotulo}: ${t.titulo}${typeof t.contagem === 'number' ? ` (${t.contagem})` : ''}`}
               onClick={t.acao.onClick}
-              className="shrink-0 after:absolute after:inset-0 after:content-['']"
+              className="shrink-0 font-medium text-fg-muted-token after:absolute after:inset-0 after:content-['']"
             >
               {/* No celular só a seta: o título da tarefa é que não pode cortar. */}
               <span className="hidden sm:inline">{t.acao.rotulo}</span>

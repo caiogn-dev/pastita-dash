@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRightIcon, ChatBubbleLeftRightIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { ChatBubbleLeftRightIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 
 import { Button, EmptyState, FalhaAoCarregar, Secao, Skeleton } from '../../components/ui';
 import { useCustomers } from '../../hooks/queries/useCustomers';
@@ -72,7 +72,7 @@ export const ChameHoje: React.FC<ChameHojeProps> = ({ rotaDaLoja, className }) =
       className={className}
       acoes={
         estado === 'lista' && total > clientes.length ? (
-          <Button size="sm" variant="ghost" rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />} onClick={verTodos}>
+          <Button size="sm" variant="ghost" onClick={verTodos}>
             Ver todos
           </Button>
         ) : undefined

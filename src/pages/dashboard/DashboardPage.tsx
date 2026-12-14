@@ -16,7 +16,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowPathIcon, ArrowRightIcon, BuildingStorefrontIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, BuildingStorefrontIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 
 import { Button, EmptyState, FalhaAoCarregar, ListaDeTarefas, PageShell, Secao } from '../../components/ui';
@@ -315,7 +315,7 @@ export const DashboardPage: React.FC = () => {
               titulo="Para fazer agora"
               className="md:col-span-2 xl:col-span-1"
               acoes={
-                <Button size="sm" variant="ghost" rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />} onClick={() => navigate(`/stores/${storeRoute}/orders`)}>
+                <Button size="sm" variant="ghost" onClick={() => navigate(`/stores/${storeRoute}/orders`)}>
                   Quadro
                 </Button>
               }

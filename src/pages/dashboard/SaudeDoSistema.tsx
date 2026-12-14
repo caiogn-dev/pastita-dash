@@ -8,7 +8,7 @@
  */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRightIcon, BoltIcon, CubeIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { BoltIcon, CubeIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 import { Button, Progresso, Secao, SeloDeEstado, Skeleton, Verificacao, estadoDeSaude } from '../../components/ui';
 import type { ProjectHealth } from '../../types/dashboard';
@@ -46,7 +46,6 @@ export const SaudeDoSistema: React.FC<SaudeDoSistemaProps> = ({ projectHealth, h
           <Button
             size="sm"
             variant="ghost"
-            rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
             onClick={() => navigate('/analytics')}
           >
             Ver analytics

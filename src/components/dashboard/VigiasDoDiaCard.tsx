@@ -6,7 +6,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRightIcon, EyeIcon } from '@heroicons/react/24/outline';
 
 import { Card } from '../ui';
 import { vigiasService, type AvisoDeVigia } from '../../services/vigias';
@@ -33,15 +32,9 @@ export const VigiasDoDiaCard: React.FC<{ store: string; className?: string }> = 
   return (
     <Card className={className}>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-soft text-brand-ink">
-            <EyeIcon className="h-4 w-4" />
-          </span>
-          <h2 className="text-base font-semibold text-fg-token">Vigias</h2>
-        </div>
-        <Link to="/vigias" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline">
+        <h2 className="text-base font-semibold text-fg-token">Vigias</h2>
+        <Link to="/vigias" className="text-sm font-medium text-brand-ink hover:underline">
           {ativo ? 'Ver todos' : 'Ligar'}
-          <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
       {ativo && !lista.length ? (
@@ -56,7 +49,7 @@ export const VigiasDoDiaCard: React.FC<{ store: string; className?: string }> = 
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-fg-muted-token">Resumo e alertas no seu WhatsApp, toda manhã.</p>
+        <p className="mt-1 text-sm text-fg-muted-token">Resumo e alertas no seu WhatsApp, toda manhã.</p>
       )}
     </Card>
   );
