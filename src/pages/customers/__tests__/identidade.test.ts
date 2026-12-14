@@ -8,23 +8,36 @@
  * Fora da regra de preto e branco: o avatar tem fundo dinâmico (paleta de
  * ouro da marca, `utils/avatar`) e o texto branco sobre ele é proposital.
  */
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 import { describe, expect, it } from '@jest/globals';
 
-const ARQUIVO = 'pages/customers/CustomersPage.tsx';
-const fonte = readFileSync(join(__dirname, '..', '..', '..', ARQUIVO), 'utf8');
+// A tela virou quatro arquivos em 14/12 (página, ficha, formulário e peças);
+// a regra vale para a pasta inteira, não só para o arquivo que sobrou.
+const PASTA = join(__dirname, '..');
+const ARQUIVOS = readdirSync(PASTA).filter((nome) => nome.endsWith('.tsx'));
+const fontes = ARQUIVOS.map((nome) => ({
+  arquivo: `pages/customers/${nome}`,
+  texto: readFileSync(join(PASTA, nome), 'utf8'),
+}));
+const fonte = fontes.map((f) => f.texto).join('\n');
 
 const PALETA =
   'red|green|blue|yellow|amber|orange|gray|slate|zinc|neutral|stone|emerald|rose|indigo|purple|violet|teal|cyan|sky|lime|pink|fuchsia';
 
 const infratores = (regra: RegExp) =>
-  fonte
-    .split('\n')
-    .map((linha, i) => ({ linha, i }))
-    .filter(({ linha }) => regra.test(linha))
-    .map(({ i, linha }) => `${ARQUIVO}:${i + 1}  ${linha.trim()}`);
+  fontes.flatMap(({ arquivo, texto }) =>
+    texto
+      .split('\n')
+      .map((linha, i) => ({ linha, i }))
+      .filter(({ linha }) => regra.test(linha))
+      .map(({ i, linha }) => `${arquivo}:${i + 1}  ${linha.trim()}`),
+  );
+
+it('a varredura enxerga a página, a ficha e o formulário', () => {
+  expect(ARQUIVOS).toEqual(expect.arrayContaining(['CustomersPage.tsx', 'FichaDoCliente.tsx', 'FormularioDoCliente.tsx']));
+});
 
 describe('Clientes — identidade única', () => {
   it('zero cor crua do Tailwind', () => {
