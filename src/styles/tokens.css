@@ -117,8 +117,11 @@
      para LARGURA: o overshoot faz a coluna inteira crescer além do destino e
      voltar, arrastando o layout de tudo que está dentro dela duas vezes. */
   --desliza: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Cinzel', Georgia, serif;
+  /* 14/12: Instrument Sans na interface (números tabulares) e Bricolage
+     Grotesque na voz — título de página e número-herói. Cinzel só no logo. */
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-logo: 'Cinzel', Georgia, serif;
 
   /* ESCALA TIPOGRÁFICA POR PAPEL, não por pixel.
      Antes havia 1.800 tamanhos escritos no call site (57x text-[10px],
@@ -127,12 +130,12 @@
      Quem consome pede o PAPEL — `overline`, `caption` — e o tamanho mora aqui.
      O piso subiu de 10px para 11px: abaixo disso não se lê um painel em pé,
      na cozinha, com o celular na mão. */
-  --text-overline: 0.6875rem;   /* 11px — rótulo de seção, caixa alta */
+  --text-overline: 0.75rem;     /* 12px — rótulo de seção, frase em minúscula (14/12) */
   --text-badge: 0.6875rem;      /* 11px — contador dentro de etiqueta */
-  --text-caption: 0.75rem;      /* 12px — legenda, metadado */
+  --text-caption: 0.8125rem;    /* 13px — legenda, metadado (14/12: 12 era pequeno em grafite) */
   --text-body: 0.875rem;        /* 14px — corpo */
   --text-lead: 1rem;            /* 16px — destaque de leitura */
-  --tracking-overline: 0.08em;
+  --tracking-overline: 0;
 }
 
 .dark {
@@ -141,17 +144,20 @@
   --on-brand: #14100A;
   /* No escuro o ouro já dá 10,06–10,85:1 — é o próprio --brand. */
   --brand-ink: #DEBE79;
-  --border-input: #776047;
+  --border-input: #6B7078;
   --brand-strong: #0B0908;        /* carvão da marca — tinta sobre o ouro */
 
   /* No escuro o cromo continua o que sempre foi: carvão com fio de ouro. */
-  --chrome-bg: #1F1A15;
-  --chrome-bg-to: #0B0908;
-  --chrome-fg: #F5ECDE;
-  --chrome-fg-muted: #A89880;
-  --chrome-border: rgba(222,190,121,.18);
-  --chrome-hover: rgba(245,236,222,.08);
-  --chrome-hairline: rgba(222,190,121,.45);
+  /* 14/12 "Passe": o cromo é o MESMO grafite da página. Barra e coluna não são
+     outro material; o que separa é o fio. O ouro sai da moldura e fica só onde
+     se clica (docs/redesign-painel-2026-12-04/DIRECAO.md). */
+  --chrome-bg: #141517;
+  --chrome-bg-to: #141517;
+  --chrome-fg: #ECE9E4;
+  --chrome-fg-muted: #9EA1A7;
+  --chrome-border: #2A2D31;
+  --chrome-hover: rgba(236,233,228,.06);
+  --chrome-hairline: transparent;
 
   /* No escuro a sombra some contra o fundo; o que dá relevo é a luz na borda
      de cima. Mesmos nomes, técnica diferente — quem consome não precisa saber. */
@@ -160,26 +166,32 @@
      para LARGURA: o overshoot faz a coluna inteira crescer além do destino e
      voltar, arrastando o layout de tudo que está dentro dela duas vezes. */
   --desliza: cubic-bezier(0.22, 1, 0.36, 1);
-  --elev-repouso: 0 1px 0 rgba(245,236,222,.05) inset, 0 2px 6px rgba(0,0,0,.35);
-  --elev-hover: 0 1px 0 rgba(245,236,222,.08) inset, 0 8px 18px rgba(0,0,0,.45);
-  --elev-flutuante: 0 1px 0 rgba(245,236,222,.10) inset, 0 18px 40px rgba(0,0,0,.6);
+  /* Grafite NEUTRO (14/12). O marrom (#0F0D0B/#1A1613/#2A2219) deixava tudo
+     lamacento e roubava o ouro; no cinza neutro o ouro vira o único quente da
+     tela. A superfície levantada é mais CLARA que a página e tem sombra curta —
+     sem filete de luz, sem borda junto. */
+  --elev-repouso: 0 1px 2px rgba(0,0,0,.35);
+  --elev-hover: 0 4px 12px rgba(0,0,0,.40);
+  --elev-flutuante: 0 16px 40px rgba(0,0,0,.55);
   --brand-soft: rgba(222,190,121,.12);
-  --canvas: #0F0D0B;
-  --surface: #1A1613;
-  --surface-2: #131009;
-  --border: #2A2219;
-  --border-strong: #3A2F22;
-  --fg: #F5ECDE;
-  --fg-muted: #A89880;
-  --success: #34d399;
-  --success-strong: #6ee7b7;
-  --success-soft: rgba(6, 95, 70, 0.36);
-  --warning: #fbbf24;
-  --warning-soft: rgba(146, 64, 14, 0.34);
-  --danger: #f87171;
-  --danger-soft: rgba(127, 29, 29, 0.36);
-  --info: #60a5fa;
-  --info-soft: rgba(30, 64, 175, 0.34);
+  --canvas: #141517;
+  --surface: #1C1E21;
+  --surface-2: #101113;
+  --border: #2A2D31;
+  --border-strong: #383C42;
+  --fg: #ECE9E4;
+  --fg-muted: #9EA1A7;
+  /* Folha, âmbar, tomate: cores de cozinha, um pouco abaixo da saturação
+     do Tailwind para não brigar com o ouro. */
+  --success: #7CC490;
+  --success-strong: #A3DBB2;
+  --success-soft: rgba(124,196,144,.14);
+  --warning: #E6A64C;
+  --warning-soft: rgba(230,166,76,.14);
+  --danger: #EE6E5D;
+  --danger-soft: rgba(238,110,93,.14);
+  --info: #80A9E8;
+  --info-soft: rgba(128,169,232,.14);
 }
 
 html,

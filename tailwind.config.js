@@ -254,9 +254,11 @@ const config = {
       // TYPOGRAPHY
       // ============================================
       fontFamily: {
-        display: ['Cinzel', 'Georgia', 'serif'],
+        // 14/12 "Passe": Bricolage é a voz (título e número-herói), Instrument
+        // Sans é a interface. Cinzel fica só no logotipo (`font-brand`).
+        display: ['Bricolage Grotesque', 'Instrument Sans', 'system-ui', 'sans-serif'],
         brand: ['Cinzel', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
       },
       // ============================================
       // SHADOWS

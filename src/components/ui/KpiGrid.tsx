@@ -41,15 +41,29 @@ export interface KpiGridProps {
   className?: string;
 }
 
+/** Colunas pela quantidade: com o fio feito de `gap-px`, célula sobrando vira bloco cinza. */
+const COLUNAS: Record<number, string> = {
+  1: '',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+  4: 'sm:grid-cols-2 xl:grid-cols-4',
+  5: 'sm:grid-cols-5',
+  6: 'sm:grid-cols-3 xl:grid-cols-6',
+};
+
 export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) => {
   if (!itens.length) return null;
 
   return (
     <section className={cn('flex flex-col gap-2', className)} aria-label={titulo}>
       {titulo && <h2 className="overline">{titulo}</h2>}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Uma faixa só, com fio entre os números (14/12). Quatro cartões soltos
+          eram o "mosaico de caixas" que fazia toda tela parecer igual. O fio é
+          o fundo da grade aparecendo pelo `gap-px`. */}
+      <div className={cn('grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-[var(--border)] shadow-repouso', COLUNAS[Math.min(itens.length, 6)])}>
         {itens.map((kpi) => (
           <StatCard
+            plano
             key={kpi.label}
             label={kpi.label}
             value={kpi.value}

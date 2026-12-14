@@ -138,11 +138,10 @@ export const PageShell: React.FC<PageShellProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <h1
                 className={cn(
-                  // `font-display` é o Cinzel da identidade do painel. O chassi
-                  // não o usava, e o `PageTitle` — o cabeçalho paralelo que seis
-                  // páginas usavam — usava: padronizar sem isto TIRAVA a marca
-                  // das telas convertidas, deixando-as mais genéricas.
-                  'font-display font-bold tracking-tight text-fg-token',
+                  // `font-display` é a voz do painel (Bricolage desde 14/12; antes
+                  // Cinzel). Peso 600 e tracking negativo: o título é a âncora
+                  // da tela, não mais um rótulo.
+                  'font-display font-semibold tracking-tight text-fg-token',
                   quadro ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl',
                 )}
               >
@@ -153,7 +152,7 @@ export const PageShell: React.FC<PageShellProps> = ({
             {/* No quadro a descrição não entra: quem trabalha ali já sabe o que
                 a tela faz, e a frase empurra as colunas para baixo. */}
             {descricao && !quadro && (
-              <p className="mt-1 max-w-2xl text-body text-fg-muted-token">{descricao}</p>
+              <p className="mt-1.5 max-w-2xl text-body text-fg-muted-token">{descricao}</p>
             )}
           </div>
           {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}

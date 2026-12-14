@@ -57,6 +57,8 @@ export interface StatCardProps {
   serie?: number[];
   onClick?: () => void;
   className?: string;
+  /** Sem superfície própria: o número mora numa faixa (KpiGrid) que já é a superfície. */
+  plano?: boolean;
 }
 
 const VALUE_TONE: Record<StatCardTone, string> = {
@@ -67,15 +69,6 @@ const VALUE_TONE: Record<StatCardTone, string> = {
   danger: 'text-[var(--danger)]',
 };
 
-/** Fundo do chip do ícone. Tom suave — o valor é que tem de gritar, não o chip. */
-const CHIP_TONE: Record<StatCardTone, string> = {
-  default: 'bg-surface-2 text-fg-muted-token',
-  brand: 'bg-[var(--brand-soft)] text-brand-ink',
-  warning: 'bg-[var(--warning-soft)] text-[var(--warning)]',
-  success: 'bg-[var(--success-soft)] text-[var(--success)]',
-  danger: 'bg-[var(--danger-soft)] text-[var(--danger)]',
-};
-
 export const StatCard: React.FC<StatCardProps> = ({
   label,
   value,
@@ -83,12 +76,12 @@ export const StatCard: React.FC<StatCardProps> = ({
   tone = 'default',
   comparativo,
   ajuda,
-  icone,
   serie,
   valorAnimado,
   formatarValor,
   onClick,
   className,
+  plano = false,
 }) => {
   const clickable = typeof onClick === 'function';
   // Só anima com os DOIS: número cru e formatador. Um sem o outro não sabe
@@ -132,24 +125,18 @@ export const StatCard: React.FC<StatCardProps> = ({
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); }
         },
       } : {})}
+      variant={plano ? 'filled' : undefined}
       className={cn(
         'p-4 transition-colors',
-        clickable && 'cursor-pointer hover:bg-surface-2',
+        plano && 'rounded-none bg-surface',
+        clickable && 'cursor-pointer hover:bg-[var(--bg-hover)]',
         className
       )}
     >
+      {/* 14/12: o ícone em quadradinho colorido saiu (DIRECAO.md). O rótulo e o
+          número dizem o que é; o quadradinho só repetia, em cor. `icone` segue
+          aceito para não quebrar quem passa. */}
       <div className="flex items-start gap-3">
-        {icone && (
-          <span
-            aria-hidden
-            className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded [&>svg]:h-5 [&>svg]:w-5',
-              CHIP_TONE[tone]
-            )}
-          >
-            {icone}
-          </span>
-        )}
         <div className="min-w-0 flex-1">
           <p className="overline" title={ajuda}>
             {label}
@@ -160,7 +147,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               // tabular-nums: sem isso os dígitos mudam de largura e o número
               // "pula" a cada atualização em tempo real — o painel parece
               // instável mesmo quando o dado está certo.
-              'mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums',
+              'mt-1 font-display text-3xl font-semibold leading-none tracking-tight tabular-nums',
               VALUE_TONE[tone]
             )}
           >
@@ -197,7 +184,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           )}
         </p>
       )}
-      {sub && <p className="mt-1 text-xs text-fg-muted-token">{sub}</p>}
+      {sub && <p className="mt-1.5 text-caption text-fg-muted-token">{sub}</p>}
 
       {serie && serie.length > 1 && (
         // Depois do texto, não antes: a linha é contexto do número, e ler

@@ -46,7 +46,8 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
  * `filled` não tem nem uma nem outra — existe para NÃO se destacar.
  */
 const variantClasses: Record<CardVariant, string> = {
-  default: 'bg-surface shadow-repouso',
+  // `cartao` marca a superfície para o CSS achatar cartão dentro de cartão.
+  default: 'cartao bg-surface shadow-repouso',
   outline: 'bg-transparent border border-border-token',
   filled: 'bg-surface-2 border-0',
 };

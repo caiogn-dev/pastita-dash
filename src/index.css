@@ -1,5 +1,5 @@
 @import './styles/tokens.css';
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Cinzel:wght@500;600;700&family=Instrument+Sans:wght@400..700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -28,7 +28,7 @@
   --space-8: clamp(2rem, 1.6rem + 2vw, 3rem);
 
   /* Base Typography */
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
   font-weight: 400;
   color-scheme: light;
@@ -117,43 +117,33 @@
   --cx-border:     #27272a;
   --cx-accent:     #10b981;
 
-  /* Texto com temperatura quente, não zinc puro */
-  --text-primary: #FAF9F7;
-  --text-secondary: #A8998F;
-  /* usado no input::placeholder; #6E6058 dava 3,12:1 sobre a superfície escura.
-     Alinhado ao mesmo tom do Dark Luxe → ~5,3:1. */
-  --text-muted: #A89880;
+  /* Legado do escuro apontando para os tokens (14/12): cada nome antigo tinha
+     o seu marrom. Agora todos leem o grafite de tokens.css. */
+  --text-primary: var(--fg);
+  --text-secondary: var(--fg-muted);
+  --text-muted: var(--fg-muted);
 
-  --border-default: #2C2218;
-  --border-subtle: #1E1812;
-  --border-focus: #F59342;
+  --border-default: var(--border);
+  --border-subtle: var(--border);
+  --border-focus: var(--brand);
 
-  /* Sombras com calor — leve véu âmbar nas camadas */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.4), 0 0 1px rgba(255,180,90,.03);
-  --shadow-md: 0 4px 12px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.3);
-  --shadow-lg: 0 10px 24px rgba(0,0,0,.6), 0 4px 8px rgba(0,0,0,.35);
+  --shadow-sm: var(--elev-repouso);
+  --shadow-md: var(--elev-hover);
+  --shadow-lg: var(--elev-flutuante);
 
-  /* Semantic tokens — dark quente */
-  --fg-primary: #FAF9F7;
-  --fg-secondary: #A8998F;
-  /* idem: o #6E6058 daqui dava 2,99:1 sobre --bg-card e matava o #A89880 do
-     Dark Luxe, que passa com 6,39:1. Vale para a navegação do PWA e o KDS da
-     cozinha, onde o texto secundário some na tela da parede. */
-  --bg-primary: #0D0907;
-  --bg-secondary: #141009;
-  --bg-card: #1C1510;
-  --bg-hover: #251C14;
-  --bg-active: #2E2219;
+  --fg-primary: var(--fg);
+  --fg-secondary: var(--fg-muted);
+  --bg-primary: var(--canvas);
+  --bg-secondary: var(--surface-2);
+  --bg-card: var(--surface);
+  --bg-hover: #24272B;
+  --bg-active: #2B2E33;
 
-  /* Gradiente sutil para sidebar/nav — profundidade lateral */
-  --sidebar-gradient: linear-gradient(180deg, #181210 0%, #0D0907 100%);
+  --sidebar-gradient: var(--canvas);
   --sidebar-active-glow: color-mix(in srgb, var(--primary-500) 12%, transparent);
 }
 
-/* Textura grain sutil — faz o escuro respirar */
-.dark body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
-}
+/* Textura de grão removida em 14/12: no grafite ela só sujava. */
 
 .dark .bg-slate-900,
 .dark .bg-slate-800,
@@ -294,6 +284,37 @@ textarea::placeholder {
     @apply superficie transition-shadow hover:shadow-hover;
   }
 
+  /* 14/12 "Passe": no escuro a superfície se separa pela COR (mais clara que a
+     página) e por sombra curta — borda junto vira moldura dupla. */
+  .dark .superficie,
+  .dark .superficie-alta {
+    border-color: transparent;
+  }
+
+  /* Caixa dentro de caixa: a de dentro deixa de se levantar e vira contorno.
+     Era o padrão mais repetido do painel ("mosaico de retângulos"). */
+  /* Menu, aviso e barra flutuantes usam `.superficie` posicionada e PRECISAM
+     do fundo — por isso o :not(.absolute/.fixed/.sticky). */
+  .superficie .superficie:not(.absolute):not(.fixed):not(.sticky),
+  .superficie .superficie-alta:not(.absolute):not(.fixed):not(.sticky) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .dark .superficie .superficie:not(.absolute):not(.fixed):not(.sticky),
+  .dark .superficie .superficie-alta:not(.absolute):not(.fixed):not(.sticky) {
+    border-color: var(--border);
+  }
+  /* O mesmo para o <Card> do kit, que não usa a classe `.superficie`. Contorno
+     por `outline` porque o cartão padrão não tem borda para recolorir. */
+  .cartao .cartao:not(.absolute):not(.fixed):not(.sticky),
+  .superficie .cartao:not(.absolute):not(.fixed):not(.sticky),
+  .cartao .superficie:not(.absolute):not(.fixed):not(.sticky) {
+    background-color: transparent;
+    box-shadow: none;
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+  }
+
   /* Quadro de pedidos (04/12): a coluna é REBAIXADA e o cartão se levanta.
      Com os dois em bg-surface o cartão sumia na coluna — "texto jogado na
      página", nas palavras do dono. */
@@ -304,7 +325,7 @@ textarea::placeholder {
     @apply rounded-xl border border-border-strong-token bg-surface shadow-repouso transition-shadow hover:shadow-hover;
   }
   .dark .cartao-do-quadro {
-    background-color: #241D17;
+    border-color: transparent;
   }
 
   /* Cards - CORRIGIDO: shadow valido */
@@ -507,19 +528,21 @@ textarea::placeholder {
    Tipografia de exibição + scrollbar quente no dark
    ============================================ */
 
-/* Font display para métricas grandes */
+/* Voz do painel (14/12): título de página e número-herói em Bricolage. */
 .font-display {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
 }
 .metric-display {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .metric-display--italic {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -532,35 +555,15 @@ textarea::placeholder {
   animation: metric-reveal 0.5s cubic-bezier(.25,.46,.45,.94) both;
 }
 
-/* Scrollbar quente no dark — substitui o cinza neutro */
-.dark ::-webkit-scrollbar-track { background: #181210; }
-.dark ::-webkit-scrollbar-thumb { background: #3A2C20; border-radius: 4px; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #4E3C2C; }
+/* Scrollbar no grafite (14/12). */
+.dark ::-webkit-scrollbar-track { background: var(--canvas); }
+.dark ::-webkit-scrollbar-thumb { background: #34373C; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #474B51; }
 
-/* Card warm glow — usado em cards de destaque */
-.card-warm-glow {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--primary-500) 8%, transparent),
-    0 4px 16px color-mix(in srgb, var(--primary-500) 12%, transparent),
-    0 1px 4px rgba(0,0,0,.3);
-  transition: box-shadow 300ms ease;
-}
-.card-warm-glow:hover {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--primary-500) 15%, transparent),
-    0 8px 32px color-mix(in srgb, var(--primary-500) 18%, transparent),
-    0 2px 8px rgba(0,0,0,.4);
-}
-
-/* Sidebar item active state com glow warm */
-.dark .nav-item-active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--primary-500) 14%, transparent) 0%, color-mix(in srgb, var(--primary-500) 6%, transparent) 100%);
-  border-left: 2px solid var(--primary-500);
-}
-
-.font-brand {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-}
+/* `.card-warm-glow` e o gradiente do item ativo saíram em 14/12: brilho
+   dourado em volta de cartão é decoração, e o ouro agora só marca onde se clica.
+   A classe fica neutra para quem ainda a escreve. */
+.card-warm-glow { box-shadow: var(--elev-repouso); }
 
 /* ── Shell mobile: páginas desktop contidas ─────────────────────────────────
    Rotas sem versão mobile renderizam a página desktop dentro do shell.
@@ -595,10 +598,12 @@ textarea::placeholder {
    furando os tokens do tema.
    Uma classe, um lugar para mudar.
    --------------------------------------------------------------------------- */
+/* 14/12: rótulo é frase, não carimbo. Caixa alta com tracking era o tique
+   mais visível de "painel genérico" — e lê pior. */
 .overline {
   font-size: var(--text-overline);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-overline);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--fg-muted);
 }
