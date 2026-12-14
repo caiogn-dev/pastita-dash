@@ -15,9 +15,11 @@
  *   pedido sem atendente — só entra na IA quando o dono aprova;
  * - Resultado (26/10): a antiga "Conversão do bot", órfã fora do menu. Quem
  *   ensina precisa ver se funcionou.
+ * - Testar (14/12): conversa com o robô de verdade, em ensaio — a tela de teste
+ *   apagada em 26/10 voltou a pedido do dono (ver testarOBot.ts).
  */
 import React from 'react';
-import { BookOpenIcon, ChartBarIcon, ChatBubbleLeftEllipsisIcon, LightBulbIcon, QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
+import { BookOpenIcon, ChartBarIcon, ChatBubbleLeftEllipsisIcon, ChatBubbleLeftRightIcon, LightBulbIcon, QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 
 import { PageShell, PageTabs } from '../../components/ui';
 import { NaoEntendiSecao } from './NaoEntendiSecao';
@@ -25,6 +27,7 @@ import { FatosDaLojaSecao } from './FatosDaLojaSecao';
 import { RespostasEnsinadasSecao } from './RespostasEnsinadasSecao';
 import { SugestoesDoBotSecao } from './SugestoesDoBotSecao';
 import { ResultadoDoBotSecao } from './ResultadoDoBotSecao';
+import { TestarOBotSecao } from './TestarOBotSecao';
 
 const ABAS = [
   { id: 'nao-entendeu', rotulo: 'Não entendeu', icone: QuestionMarkCircleIcon },
@@ -32,6 +35,7 @@ const ABAS = [
   { id: 'fatos', rotulo: 'O que a loja sabe', icone: BookOpenIcon },
   { id: 'respostas', rotulo: 'Exemplos de resposta', icone: ChatBubbleLeftEllipsisIcon },
   { id: 'resultado', rotulo: 'Resultado', icone: ChartBarIcon },
+  { id: 'testar', rotulo: 'Testar', icone: ChatBubbleLeftRightIcon },
 ];
 
 export const EnsinarOBotPage: React.FC = () => (
@@ -45,6 +49,7 @@ export const EnsinarOBotPage: React.FC = () => (
           : aba === 'fatos' ? <FatosDaLojaSecao />
           : aba === 'respostas' ? <RespostasEnsinadasSecao />
           : aba === 'resultado' ? <ResultadoDoBotSecao />
+          : aba === 'testar' ? <TestarOBotSecao />
             : <NaoEntendiSecao />
       )}
     </PageTabs>

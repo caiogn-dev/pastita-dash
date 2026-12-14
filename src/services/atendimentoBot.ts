@@ -8,6 +8,7 @@
  * - `conhecimento`: as perguntas e respostas que o dono ensinou à IA.
  */
 import api from './api';
+import type { BotaoDoBot, PassoDoHistorico, RespostaDoTeste } from '../pages/whatsapp/testarOBot';
 
 export interface ItemDoCarrinhoDoBot {
   nome: string;
@@ -157,4 +158,25 @@ export const conhecimentoService = {
     );
     return data;
   },
+};
+
+
+/**
+ * Ensinar o bot › Testar: o robô responde em ensaio (server2 apps/core/ensaio.py) —
+ * nada é mandado no WhatsApp, cobrado ou gravado. `historico` = falas anteriores
+ * do cliente, refeitas no servidor para a conversa ter memória.
+ */
+export const perguntarAoBot = async (
+  storeId: string,
+  historico: PassoDoHistorico[],
+  texto: string,
+  botao?: BotaoDoBot,
+): Promise<RespostaDoTeste> => {
+  const { data } = await api.post<RespostaDoTeste>('/automation/unified/process/', {
+    store_id: storeId,
+    message: texto,
+    ...(botao ? { botao } : {}),
+    historico,
+  });
+  return { ...data, buttons: data.buttons ?? [], enviados: data.enviados ?? [] };
 };
