@@ -312,8 +312,8 @@ const AppContent: React.FC = () => {
         <Route path="atendimento/ensinar-o-bot" element={<PageBoundary><EnsinarOBotPage /></PageBoundary>} />
         {/* 26/10: Conversão do bot virou a aba Resultado de Ensinar o bot. */}
         <Route path="atendimento/conversao-do-bot" element={<Navigate to="/atendimento/ensinar-o-bot?aba=resultado" replace />} />
-        {/* Link antigo da tela "O bot não entendeu" (26/09). */}
-        <Route path="atendimento/nao-entendi" element={<PageBoundary><EnsinarOBotPage /></PageBoundary>} />
+        {/* Link antigo da tela "O bot não entendeu" (26/09): desde 14/12 a primeira aba é Testar. */}
+        <Route path="atendimento/nao-entendi" element={<Navigate to="/atendimento/ensinar-o-bot?aba=nao-entendeu" replace />} />
       </Route>
 
       {/* Catch all — 404 real (não redireciona mais silenciosamente para "/") */}

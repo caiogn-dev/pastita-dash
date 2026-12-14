@@ -32,9 +32,9 @@ const DADOS = {
   ],
 };
 
-const renderizar = () => render(
+const renderizar = (onEnsinar?: () => void) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter><ResultadoDoBotSecao /></MemoryRouter>
+    <MemoryRouter><ResultadoDoBotSecao onEnsinar={onEnsinar} /></MemoryRouter>
   </QueryClientProvider>,
 );
 
@@ -72,6 +72,43 @@ describe('ResultadoDoBotSecao', () => {
   });
 });
 
+// 14/12, o dono: "muito texto". Número com título não precisa de legenda.
+describe('sem texto que repete o título', () => {
+  it('os cartões não explicam o próprio nome; o valor pago fica', async () => {
+    renderizar();
+    await screen.findByText('186');
+    expect(screen.queryByText(/clientes que mandaram mensagem/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/saíram do bot e foram para uma pessoa/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/escolheram item com o bot/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ensine na aba/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/R\$\s?404,39 pagos/)).toBeInTheDocument();
+  });
+
+  it('as seções têm só o título', async () => {
+    renderizar();
+    await screen.findByText('186');
+    expect(screen.getByRole('region', { name: 'Por que foram para atendente' })).toBeInTheDocument();
+    expect(screen.queryByText(/o motivo que o sistema registrou/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/as conversas mais recentes/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('"O bot falhou" leva a ensinar', () => {
+  it('com onEnsinar, o cartão é um botão que chama', async () => {
+    const onEnsinar = jest.fn();
+    renderizar(onEnsinar);
+    fireEvent.click(await screen.findByRole('button', { name: 'O bot falhou' }));
+    expect(onEnsinar).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem onEnsinar, é só um número', async () => {
+    renderizar();
+    await screen.findByText('186');
+    expect(screen.queryByRole('button', { name: 'O bot falhou' })).not.toBeInTheDocument();
+    expect(screen.getByText('O bot falhou')).toBeInTheDocument();
+  });
+});
+
 describe('motivoDeAtendente', () => {
   it('traduz o que o sistema grava; desconhecido passa como está', () => {
     expect(motivoDeAtendente('Synced from conversation mode switch')).toBe('Trocado para humano no painel');
@@ -99,6 +136,8 @@ describe('evolução: período anterior e o que foi ensinado', () => {
     expect(within(secao).getByText('7,5% → 15,5%')).toBeInTheDocument();
     expect(within(secao).getByText('+8,0 pontos')).toBeInTheDocument();
     expect(within(secao).getByText('31 → 20')).toBeInTheDocument();
+    // "Pedidos pelo bot 4 → 9" repetia a seta do cartão "Viraram pedido".
+    expect(within(secao).queryByText('Pedidos pelo bot')).not.toBeInTheDocument();
   });
 
   it('lista o que foi ensinado no período, com a data', async () => {

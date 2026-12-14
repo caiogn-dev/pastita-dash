@@ -12,6 +12,7 @@ jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn() }),
 }));
+const toast = jest.requireMock('react-hot-toast').default as jest.Mock & { success: jest.Mock; error: jest.Mock };
 
 const sugestoes = { listar: jest.fn(), aprovar: jest.fn(), apagar: jest.fn() };
 jest.mock('../../../services/atendimentoBot', () => ({
@@ -52,11 +53,25 @@ it('lista a pergunta e a resposta sugeridas', async () => {
   expect(sugestoes.listar).toHaveBeenCalledWith('loja-1');
 });
 
-it('aprovar permite editar a resposta e tira da lista', async () => {
+// 14/12: "aprovação de um toque" — a sugestão entra como está, sem modal.
+it('aprovar é um toque: entra com a resposta sugerida e sai da lista', async () => {
   sugestoes.listar.mockResolvedValue([SUGESTAO]);
   sugestoes.aprovar.mockResolvedValue({ ...SUGESTAO, source: 'reviewed', is_active: true });
   renderizar();
-  fireEvent.click((await screen.findAllByRole('button', { name: /aprovar/i }))[0]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(sugestoes.aprovar).toHaveBeenCalledWith(
+    'loja-1', 's1', 'Entregamos sim em toda a região sul.',
+  ));
+  await waitFor(() => expect(screen.queryAllByText('vocês entregam na região sul?')).toHaveLength(0));
+  expect(toast.success).toHaveBeenCalled();
+});
+
+it('o lápis deixa editar a resposta antes de aprovar', async () => {
+  sugestoes.listar.mockResolvedValue([SUGESTAO]);
+  sugestoes.aprovar.mockResolvedValue({ ...SUGESTAO, source: 'reviewed', is_active: true });
+  renderizar();
+  fireEvent.click(await screen.findByRole('button', { name: /editar antes de aprovar/i }));
   const dialogo = await screen.findByRole('dialog');
   const campo = within(dialogo).getByLabelText(/a ia responde/i);
   fireEvent.change(campo, { target: { value: 'Entregamos sim, em toda a região sul de Palmas.' } });
@@ -64,7 +79,17 @@ it('aprovar permite editar a resposta e tira da lista', async () => {
   await waitFor(() => expect(sugestoes.aprovar).toHaveBeenCalledWith(
     'loja-1', 's1', 'Entregamos sim, em toda a região sul de Palmas.',
   ));
-  await waitFor(() => expect(screen.queryAllByText('vocês entregam na região sul?')).toHaveLength(0));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.queryAllByText('vocês entregam na região sul?')).toHaveLength(0);
+});
+
+it('falha ao aprovar avisa e a sugestão continua na lista', async () => {
+  sugestoes.listar.mockResolvedValue([SUGESTAO]);
+  sugestoes.aprovar.mockRejectedValue(new Error('rede'));
+  renderizar();
+  fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+  await waitFor(() => expect(toast.error).toHaveBeenCalled());
+  expect(screen.getByText('vocês entregam na região sul?')).toBeInTheDocument();
 });
 
 it('descartar apaga e tira da lista', async () => {

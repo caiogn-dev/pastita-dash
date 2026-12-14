@@ -10,6 +10,9 @@ export { Modal, ConfirmModal, ModalHeader, ModalBody, ModalFooter } from './moda
 export type { ModalProps, ModalHeaderProps, ConfirmModalProps } from './modal';
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeTone } from './Badge';
+// Texto longo cortado em N linhas, inteiro com "Mostrar tudo" (14/12).
+export { TextoQueAbre } from './TextoQueAbre';
+export type { TextoQueAbreProps } from './TextoQueAbre';
 export { Skeleton, TableSkeleton, CardSkeleton, StatsSkeleton } from './skeleton';
 export { Dropdown, DropdownButton } from './dropdown';
 export { Toast, ToastContainer } from './toast';
