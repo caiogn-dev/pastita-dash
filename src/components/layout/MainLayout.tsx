@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { CommandPalette } from './CommandPalette';
+import { CentralDeAtalhos } from '../ui/ModalDeAtalhos';
 import { useNavSections } from './useNavSections';
 import { trilhaDoCaminho } from './navSections';
 import { TrilhaAutomatica } from '../ui/trilhaAutomatica';
@@ -76,6 +77,9 @@ const Casca: React.FC<{
         sections={sections}
         onNavegar={navigate}
       />
+      {/* `?` lista os atalhos da tela (registro de `useAtalho`). Ao lado da
+          paleta: os dois valem em toda tela da casca. */}
+      <CentralDeAtalhos />
     </div>
   );
 };
