@@ -49,10 +49,12 @@ const CLIENTES = [
     whatsapp: '5563999192628', gasto_real: 89.9, pedidos_reais: 9, perfil: 'vip',
     dias_sem_comprar: 5, tags: [], is_active: true, created_at: '2026-01-01T00:00:00Z' },
 ];
-jest.mock('../../../hooks/queries/useCustomers', () => ({
-  useCustomers: () => ({
-    data: { count: 2, results: CLIENTES },
-    isLoading: false, isFetching: false, error: null, refetch: jest.fn(),
+jest.mock('../useBaseDeClientes', () => ({
+  LOTE_DA_BASE: 500,
+  LOTES_NO_MAXIMO: 20,
+  useBaseDeClientes: () => ({
+    clientes: CLIENTES, total: 2, temDados: true, buscando: false, falhou: false, cortada: false,
+    pedidosDoQuadro: [], refetch: jest.fn(),
   }),
 }));
 

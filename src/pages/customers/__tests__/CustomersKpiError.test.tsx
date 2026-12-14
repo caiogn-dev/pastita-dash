@@ -35,14 +35,14 @@ jest.mock('react-router-dom', () => ({
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
 
 // Lista de clientes sempre carregada (não é o alvo do teste); só variamos o stats.
+// Desde o redesign (14/12) a lista é a base inteira (`useBaseDeClientes`).
 const customersRefetch = jest.fn();
-jest.mock('../../../hooks/queries/useCustomers', () => ({
-  useCustomers: () => ({
-    data: { count: 0, results: [] },
-    isLoading: false,
-    isFetching: false,
-    error: null,
-    refetch: customersRefetch,
+jest.mock('../useBaseDeClientes', () => ({
+  LOTE_DA_BASE: 500,
+  LOTES_NO_MAXIMO: 20,
+  useBaseDeClientes: () => ({
+    clientes: [], total: 0, temDados: true, buscando: false, falhou: false, cortada: false,
+    pedidosDoQuadro: [], refetch: customersRefetch,
   }),
 }));
 jest.mock('../../../hooks/queries/useCustomerOrders', () => ({
@@ -75,8 +75,9 @@ test('stats falha sem cache → mostra erro nos KPIs em vez de zeros enganosos',
   expect(screen.queryByText('Receita total')).not.toBeInTheDocument();
   expect(screen.queryByText(/R\$ 0,00/)).not.toBeInTheDocument();
 
-  // Mostra estado de erro acionável.
-  expect(screen.getByText(/não foi possível carregar os indicadores/i)).toBeInTheDocument();
+  // Mostra estado de erro acionável — na linha de resumo, que substituiu os
+  // quatro cartões (redesign 14/12).
+  expect(screen.getByText(/não foi possível carregar a receita/i)).toBeInTheDocument();
   const retry = screen.getByRole('button', { name: /tentar novamente/i });
   fireEvent.click(retry);
   expect(statsRefetch).toHaveBeenCalled();
@@ -90,7 +91,10 @@ test('stats com dados → renderiza os KPIs reais, sem estado de erro', () => {
   };
   render(<CustomersPage />);
 
-  expect(screen.getByText('Receita total')).toBeInTheDocument();
-  expect(screen.getByText('42')).toBeInTheDocument();
-  expect(screen.queryByText(/não foi possível carregar os indicadores/i)).not.toBeInTheDocument();
+  // A receita do servidor (a régua de Pagamentos) vira um trecho do resumo.
+  expect(screen.getByTestId('resumo-da-base')).toHaveTextContent(/R\$\s*1\.500,00 em pedidos pagos/);
+  // "Ativos 30" (cadastro habilitado) saiu: tinha o mesmo nome da aba que
+  // conta quem compra, com outro número.
+  expect(screen.queryByText('Ativos')).not.toBeInTheDocument();
+  expect(screen.queryByText(/não foi possível carregar a receita/i)).not.toBeInTheDocument();
 });

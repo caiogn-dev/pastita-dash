@@ -40,6 +40,28 @@ export const GRUPOS_DE_RITMO: ReadonlyArray<{ id: GrupoDeRitmo; rotulo: string }
   { id: 'nunca_compraram', rotulo: 'Nunca compraram' },
 ];
 
+export const ROTULO_DO_GRUPO = Object.fromEntries(
+  GRUPOS_DE_RITMO.map((g) => [g.id, g.rotulo]),
+) as Record<GrupoDeRitmo, string>;
+
+/** O mesmo grupo dito de UMA pessoa (linha da tabela, ficha). */
+export const ROTULO_DA_PESSOA: Record<GrupoDeRitmo, string> = {
+  no_ritmo: 'No ritmo',
+  hora_de_pedir: 'Hora de pedir',
+  parando: 'Parando',
+  sumidos: 'Sumiu',
+  nunca_compraram: 'Nunca comprou',
+};
+
+/** Cor do selo do grupo: quem ainda dá para recuperar chama mais atenção. */
+export const TOM_DO_GRUPO: Record<GrupoDeRitmo, 'success' | 'warning' | 'danger' | 'neutral'> = {
+  no_ritmo: 'success',
+  hora_de_pedir: 'warning',
+  parando: 'danger',
+  sumidos: 'danger',
+  nunca_compraram: 'neutral',
+};
+
 /**
  * Costume de quem tem um pedido só: um mês. É o mesmo corte de "ativo" do
  * servidor (`DIAS_ATIVO`), então para essa pessoa "No ritmo" e "comprou nos
@@ -92,9 +114,9 @@ type ClienteDoCasamento = Pick<StoreCustomer, 'id' | 'user' | 'phone' | 'whatsap
 const STATUS_QUE_NAO_E_COMPRA = new Set(['cancelled', 'refunded', 'failed']);
 
 /**
- * Últimos 8 dígitos: o que sobra depois de DDI, DDD e nono dígito. A mesma
- * chave de `segmentoDoCliente` — o pedido do WhatsApp chega sem o nono
- * dígito, o do checkout com ele.
+ * Últimos 8 dígitos: o que sobra depois de DDI, DDD e nono dígito. O pedido
+ * do WhatsApp chega sem o nono dígito, o do checkout com ele; comparar a
+ * string crua deixaria de fora justamente quem pede pelos dois.
  */
 function chaveDoTelefone(telefone: string | null | undefined): string | null {
   const digitos = String(telefone ?? '').replace(/\D/g, '');

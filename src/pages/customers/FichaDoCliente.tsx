@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   PhoneIcon,
@@ -14,12 +14,10 @@ import {
   PencilSquareIcon,
   BuildingOffice2Icon,
 } from '@heroicons/react/24/outline';
-import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import toast from 'react-hot-toast';
 import {
   Button, Badge, Input, Tabela, EmptyState, FalhaAoCarregar, SeloDeEstado, Skeleton, Gaveta,
-  estadoDePedido, estadoDeSegmento,
+  estadoDePedido,
 } from '../../components/ui';
 import { getErrorMessage } from '../../services';
 import type { StoreCustomer, StoreCustomerAddress } from '../../services/storesApi';
@@ -35,6 +33,48 @@ import { formatarDocumento } from '../../utils/documento';
 import { cn } from '../../utils/cn';
 import { complementoDoEndereco, linhaDoEndereco, mapaDoEndereco } from './enderecoDoCliente';
 import { TITULO_DE_BLOCO, formatDate } from './formatoDeClientes';
+import { linhaDoTempo } from './linhaDoTempo';
+import {
+  ROTULO_DA_PESSOA, TOM_DO_GRUPO, rotuloDoCostume, ultimoPedido,
+  type GrupoDeRitmo, type PedidoEmAndamento,
+} from './ritmoDaBase';
+
+/**
+ * Pontos dos pedidos nos últimos 6 meses. Quem pede toda semana vira uma
+ * fileira; quem sumiu vira um vazio à direita.
+ */
+const LinhaDoTempoDoCliente: React.FC<{
+  pedidos: Array<{ id: string | number; created_at: string; status: string; total: number | string }>;
+}> = ({ pedidos }) => {
+  const { pontos, marcas } = useMemo(() => linhaDoTempo(pedidos, new Date()), [pedidos]);
+  return (
+    <div className="space-y-1.5">
+      <h3 className={TITULO_DE_BLOCO}>Últimos 6 meses</h3>
+      <div
+        role="img"
+        aria-label={`${pontos.length} ${pontos.length === 1 ? 'pedido' : 'pedidos'} nos últimos 6 meses`}
+        className="relative h-6 rounded-pill bg-surface-2"
+      >
+        {marcas.slice(1).map((m) => (
+          <span key={m.rotulo} aria-hidden className="absolute inset-y-1 w-px bg-border-token" style={{ left: `${m.pct}%` }} />
+        ))}
+        {pontos.map((p) => (
+          <span
+            key={p.id}
+            title={`${formatDate(p.quando.toISOString())} · ${formatCurrency(p.total)}`}
+            className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-brand ring-2 ring-surface"
+            style={{ left: `${Math.min(97, Math.max(3, p.pct))}%` }}
+          />
+        ))}
+      </div>
+      <div aria-hidden className="relative h-4 text-caption text-fg-muted-token">
+        {marcas.map((m) => (
+          <span key={m.rotulo} className="absolute" style={{ left: `${m.pct}%` }}>{m.rotulo}</span>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 // ─── Customer Drawer ──────────────────────────────────────────────────────────
 
@@ -43,16 +83,20 @@ export interface CustomerDrawerProps {
   onClose: () => void;
   onEdit?: (customer: StoreCustomer) => void;
   /**
-   * Segmento RFM (campeão, em risco, perdido…), resolvido pelo pai.
+   * Grupo de ritmo, resolvido pelo pai com a MESMA conta das abas.
    *
-   * Opcional: sem ele a ficha só não mostra o selo. Nenhuma tela deve deixar
-   * de abrir porque um relatório de apoio não respondeu.
+   * Até 14/12 a ficha mostrava o segmento RFM do relatório (campeão, em
+   * risco…) ao lado de uma lista que agora fala em ritmo: "Em risco" na
+   * ficha e "No ritmo" na aba, para a mesma pessoa, era o "Ativos 39 × 15"
+   * de novo. Opcional: sem ele a ficha só não mostra o selo.
    */
-  segmento?: string | null;
+  grupo?: GrupoDeRitmo | null;
+  /** Pedido do quadro deste cliente (em aberto ou entregue hoje), se houver. */
+  emAndamento?: PedidoEmAndamento;
   /**
    * Saldo de cashback, buscado pelo PAI.
    *
-   * Mesma regra do `segmento`: buscar aqui dentro faria uma consulta por ficha
+   * Mesma regra do `grupo`: buscar aqui dentro faria uma consulta por ficha
    * aberta e obrigaria todo teste que monta o drawer isolado a carregar um
    * QueryClient só por causa disso — o arquivo já avisava e eu quebrei a regra
    * uma vez (05/09).
@@ -67,7 +111,7 @@ export interface CustomerDrawerProps {
 }
 
 export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
-  customer, onClose, onEdit, segmento = null, saldo = null, onAjustado, onDelete, onExcluirEndereco,
+  customer, onClose, onEdit, grupo = null, emAndamento, saldo = null, onAjustado, onDelete, onExcluirEndereco,
 }) => {
   const { storeId, storeSlug } = useStore();
   const storeQuery = storeSlug || storeId;
@@ -77,13 +121,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const customerPhone = customer?.phone || customer?.whatsapp || '';
   const ordersQuery = useCustomerOrders(storeQuery, customerPhone);
 
-  // O segmento chega PRONTO do pai, não buscado aqui.
-  //
-  // Buscar o relatório de RFM dentro do drawer significaria uma consulta por
-  // ficha aberta para exibir um selo — e obrigaria todo teste que monta o
-  // drawer isolado a carregar um QueryClient só por causa disso. O pai já
-  // busca uma vez para a página inteira.
-  const orders = ordersQuery.data?.results ?? [];
+  // O grupo de ritmo chega PRONTO do pai, da mesma conta das abas.
+  const orders = useMemo(() => ordersQuery.data?.results ?? [], [ordersQuery.data]);
   // Mesma convenção do kanban: o detalhe do pedido é um modal em `?pedido=`.
   const { openOrder } = useOrderDetailModal();
 
@@ -129,6 +168,15 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const [motivoDoAjuste, setMotivoDoAjuste] = useState('');
   const [ajustando, setAjustando] = useState(false);
 
+  // J/K troca o cliente com a gaveta aberta. Sem zerar, o valor de ajuste
+  // digitado para um cliente ficava pronto para "Creditar" no seguinte.
+  useEffect(() => {
+    setAjusteAberto(false);
+    setExtratoAberto(false);
+    setValorDoAjuste('');
+    setMotivoDoAjuste('');
+  }, [customer?.id]);
+
   const aplicarAjuste = async (sinal: 1 | -1) => {
     const telefone = customer?.whatsapp || customer?.phone || '';
     const valor = valorDoAjuste.replace(',', '.').trim();
@@ -161,7 +209,9 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   if (!customer) return null;
 
   const enderecosDaFicha = customer.address_list ?? [];
-  const estadoDoSegmento = estadoDeSegmento(segmento);
+  const ultimo = ultimoPedido(customer, emAndamento, new Date());
+  const estadoDoUltimo = ultimo.status ? estadoDePedido(ultimo.status) : null;
+  const costume = rotuloDoCostume(customer.intervalo_de_costume, customer.pedidos_reais ?? customer.total_orders);
 
   return (
     <>
@@ -220,6 +270,12 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
 
+          {/* Um ponto por pedido nos últimos 6 meses (protótipo de 04/12):
+              o ritmo da pessoa num relance, antes da tabela do histórico. */}
+          {!loadingOrders && !pedidosFalharam && orders.length > 0 && (
+            <LinhaDoTempoDoCliente pedidos={orders} />
+          )}
+
           {/* Contact */}
           <div className="space-y-2">
             <h3 className={TITULO_DE_BLOCO}>Contato</h3>
@@ -262,20 +318,26 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   <span className="text-sm text-fg-token">{customer.email || publicEmail(customer.user_email)}</span>
                 </div>
               )}
-              {customer.last_order_at && (
+              {/* Último pedido pela MESMA conta da lista. Era o
+                  `last_order_at`, contador gravado por signal, que discorda
+                  dos pedidos; e não via o pedido em preparo ainda não pago. */}
+              {ultimo.quando && (
                 <div className="flex items-center gap-3 px-4 py-3">
                   <CalendarDaysIcon className="h-4 w-4 text-fg-muted-token shrink-0" />
-                  <span className="text-sm text-fg-token">
-                    Último pedido {formatDistanceToNow(new Date(customer.last_order_at), { locale: ptBR, addSuffix: true })}
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-fg-token">
+                    Último pedido: {ultimo.texto.toLowerCase()}
+                    {estadoDoUltimo && (
+                      <SeloDeEstado tone={estadoDoUltimo.tone}>{estadoDoUltimo.rotulo}</SeloDeEstado>
+                    )}
                   </span>
                 </div>
               )}
-              {estadoDoSegmento && (
+              {grupo && (
                 <div className="flex items-center gap-3 px-4 py-3">
                   <SparklesIcon className="h-4 w-4 text-fg-muted-token shrink-0" />
-                  <span className="flex items-center gap-2 text-sm text-fg-token">
-                    <SeloDeEstado tone={estadoDoSegmento.tone}>{estadoDoSegmento.rotulo}</SeloDeEstado>
-                    <span className="text-fg-muted-token">{estadoDoSegmento.dica}</span>
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-fg-token">
+                    <SeloDeEstado tone={TOM_DO_GRUPO[grupo]}>{ROTULO_DA_PESSOA[grupo]}</SeloDeEstado>
+                    {costume !== '—' && <span className="text-fg-muted-token">costuma pedir {costume}</span>}
                   </span>
                 </div>
               )}

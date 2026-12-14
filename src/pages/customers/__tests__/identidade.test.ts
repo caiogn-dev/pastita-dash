@@ -66,11 +66,14 @@ describe('Clientes — identidade única', () => {
     expect(infratores(/<(select|input|textarea)\b/)).toEqual([]);
   });
 
-  it('estado de pedido, de cliente e segmento vêm de estados.ts', () => {
+  it('estado de pedido e de cliente vêm de estados.ts; o do ritmo, de ritmoDaBase', () => {
     expect(fonte).not.toMatch(/const STATUS_COLOR|const STATUS_LABEL|const SEGMENTO_NA_FICHA/);
     expect(fonte).toMatch(/estadoDePedido/);
     expect(fonte).toMatch(/estadoDeCliente/);
-    expect(fonte).toMatch(/estadoDeSegmento/);
+    // Até 14/12 a ficha mostrava o segmento RFM (estadoDeSegmento); agora o
+    // selo é o grupo de ritmo, com a cor da MESMA régua das abas.
+    expect(fonte).toMatch(/TOM_DO_GRUPO/);
+    expect(fonte).not.toMatch(/const TOM_DO_GRUPO/);
     expect(fonte).toMatch(/<SeloDeEstado\b/);
   });
 });

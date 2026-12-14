@@ -9,14 +9,12 @@
  */
 import type { StoreCustomer } from '../../services/storesApi';
 import { publicEmail } from '../../utils/internalEmail';
-import { GRUPOS_DE_RITMO, type GrupoDeRitmo } from './ritmoDaBase';
+import { ROTULO_DO_GRUPO, type GrupoDeRitmo } from './ritmoDaBase';
 
 const CABECALHO = [
   'Nome', 'Telefone', 'E-mail', 'Bairro', 'Ritmo', 'Dias sem comprar', 'Costuma pedir (dias)',
   'Pedidos', 'Total gasto', 'Ticket médio', 'Aceita marketing',
 ];
-
-const ROTULO_DO_GRUPO = Object.fromEntries(GRUPOS_DE_RITMO.map((g) => [g.id, g.rotulo])) as Record<GrupoDeRitmo, string>;
 
 const reais = (v: number) => (Number.isFinite(v) ? v : 0).toFixed(2).replace('.', ',');
 
@@ -62,5 +60,5 @@ export function planilhaDaLista(linhas: Array<{ cliente: ClienteDaPlanilha; grup
       c.accepts_marketing ? 'sim' : 'não',
     ].map(celula).join(';');
   });
-  return `﻿${[CABECALHO.join(';'), ...corpo].join('\r\n')}\r\n`;
+  return `\uFEFF${[CABECALHO.join(';'), ...corpo].join('\r\n')}\r\n`;
 }

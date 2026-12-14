@@ -10,7 +10,7 @@
  * para o agregado; aqui é só a cor da célula. Se divergirem, o pior caso é uma
  * célula amarela um dia antes — não um número errado.
  */
-import { grupoPelaRazao, razaoDoRitmo } from './ritmoDaBase';
+import { ROTULO_DA_PESSOA, grupoPelaRazao, razaoDoRitmo } from './ritmoDaBase';
 
 export type TomDeCrm = 'neutro' | 'atencao' | 'perigo';
 
@@ -51,10 +51,10 @@ export function rotuloDePerfil(perfil: PerfilDeCliente | null | undefined): {
 }
 
 const RITMO_NA_LINHA: Record<ReturnType<typeof grupoPelaRazao>, { rotulo: string; tom: TomDeCrm | 'bom' }> = {
-  no_ritmo: { rotulo: 'No ritmo', tom: 'bom' },
-  hora_de_pedir: { rotulo: 'Hora de pedir', tom: 'atencao' },
-  parando: { rotulo: 'Parando', tom: 'perigo' },
-  sumidos: { rotulo: 'Sumiu', tom: 'perigo' },
+  no_ritmo: { rotulo: ROTULO_DA_PESSOA.no_ritmo, tom: 'bom' },
+  hora_de_pedir: { rotulo: ROTULO_DA_PESSOA.hora_de_pedir, tom: 'atencao' },
+  parando: { rotulo: ROTULO_DA_PESSOA.parando, tom: 'perigo' },
+  sumidos: { rotulo: ROTULO_DA_PESSOA.sumidos, tom: 'perigo' },
 };
 
 /**

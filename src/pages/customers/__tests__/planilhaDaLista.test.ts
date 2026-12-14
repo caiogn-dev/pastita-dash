@@ -24,12 +24,12 @@ const cliente = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const linhas = (texto: string) => texto.replace(/^﻿/, '').split('\r\n').filter(Boolean);
+const linhas = (texto: string) => texto.replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
 
 describe('planilha da lista', () => {
   it('começa com BOM e usa ponto e vírgula, como o Excel em português espera', () => {
     const csv = planilhaDaLista([{ cliente: cliente() as never, grupo: 'parando' }]);
-    expect(csv.startsWith('﻿')).toBe(true);
+    expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(linhas(csv)[0]).toBe(
       'Nome;Telefone;E-mail;Bairro;Ritmo;Dias sem comprar;Costuma pedir (dias);Pedidos;Total gasto;Ticket médio;Aceita marketing',
     );
