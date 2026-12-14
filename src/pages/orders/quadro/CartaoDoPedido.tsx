@@ -137,9 +137,11 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
       <div className="flex min-w-0 items-center gap-2">
         <span className={`shrink-0 text-base font-bold tabular-nums ${urgencia === 'ok' ? 'text-fg-token' : TEXTO_DO_TOM[tom]}`}>{horario}</span>
         {quantoNaTela && (
-          <span className={`flex shrink-0 items-center gap-0.5 text-badge font-semibold ${TEXTO_DO_TOM[urgencia === 'ok' ? 'neutral' : tom]}`} data-testid="prazo-do-cartao">
-            {urgencia !== 'ok' && <ClockIcon className="h-3 w-3" aria-hidden />}
-            {quantoNaTela}
+          // Com a coluna estreita, o "quanto" encurta — nunca empurra o
+          // número para fora do cartão.
+          <span className={`flex min-w-0 items-center gap-0.5 text-badge font-semibold ${TEXTO_DO_TOM[urgencia === 'ok' ? 'neutral' : tom]}`} data-testid="prazo-do-cartao" title={quantoNaTela}>
+            {urgencia !== 'ok' && <ClockIcon className="h-3 w-3 shrink-0" aria-hidden />}
+            <span className="truncate">{quantoNaTela}</span>
           </span>
         )}
         <span className="ml-auto flex min-w-0 items-center gap-1.5 text-badge text-fg-muted-token">
@@ -147,7 +149,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
           {isSuccess && <SeloDeEstado tone="success" className="px-1.5 text-badge">Movido</SeloDeEstado>}
           {origem && <span className="truncate" title={origem.campanha ? `Campanha: ${origem.campanha}` : origem.rotulo}>{origem.rotulo}</span>}
           {doApp ? (
-            <span className="flex items-center gap-1" data-testid="selo-app" title={`Pedido ${order.order_number}`}>
+            <span className="flex shrink-0 items-center gap-1" data-testid="selo-app" title={`Pedido ${order.order_number}`}>
               <MarcaDoApp app={doApp.app} numero={doApp.numero} tamanho="sm" />
             </span>
           ) : (

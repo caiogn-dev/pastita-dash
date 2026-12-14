@@ -88,7 +88,7 @@ export function FiltroRapido<T extends string = string>({
             tabIndex={escolhida || (nenhuma && idx === 0) ? 0 : -1}
             onClick={() => onChange(o.valor)}
             className={cn(
-              'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-caption font-semibold transition-colors',
+              'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-caption font-semibold transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
               escolhida ? 'bg-surface text-fg-token shadow-repouso' : 'text-fg-muted-token hover:text-fg-token',
             )}

@@ -1,10 +1,13 @@
 /**
- * O período do quadro — o filtro do topo (pedido do dono, 04/12).
+ * O que o quadro mostra — o filtro do topo (pedido do dono, 04/12).
  *
  *   Atrasados  o fluxo de hoje, só o que passou da faixa (o vermelho do cartão)
  *   Hoje       o fluxo de hoje, nas colunas de trabalho
  *   Amanhã     a agenda do dia seguinte, fora das colunas
  *   7 dias     a agenda de amanhã até daqui a uma semana, um dia por coluna
+ *   Entregues  o que já saiu hoje (as abas do gestor do iFood: em andamento,
+ *              agendados, concluídos). Era um botão com gaveta; como opção do
+ *              filtro, a barra cabe numa linha com a coluna lateral aberta.
  *
  * Encomenda de outro dia não entra em "Confirmado" com "Preparar": ela mora
  * na agenda (`separarAgenda`). Aqui só se escolhe qual pedaço mostrar.
@@ -13,13 +16,14 @@ import { FUSO_DE_NEGOCIO } from '../../../utils/fusoDeNegocio';
 import type { DiaDaAgenda } from '../quadroDoDia';
 import { prazoDoCartao } from './prazoDoCartao';
 
-export type PeriodoDoQuadro = 'atrasados' | 'hoje' | 'amanha' | 'semana';
+export type PeriodoDoQuadro = 'atrasados' | 'hoje' | 'amanha' | 'semana' | 'entregues';
 
 export const PERIODOS_DO_QUADRO: { valor: PeriodoDoQuadro; rotulo: string }[] = [
   { valor: 'atrasados', rotulo: 'Atrasados' },
   { valor: 'hoje', rotulo: 'Hoje' },
   { valor: 'amanha', rotulo: 'Amanhã' },
   { valor: 'semana', rotulo: '7 dias' },
+  { valor: 'entregues', rotulo: 'Entregues' },
 ];
 
 const DIAS_DA_SEMANA = 7;
