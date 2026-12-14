@@ -151,8 +151,9 @@ export function Tabela<T>({
                 <th
                   key={coluna.chave}
                   scope="col"
+                  // Rótulo é frase (DIRECAO 14/12): sem caixa alta, sem tracking.
                   className={cn(
-                    'px-4 py-3 text-xs font-semibold uppercase tracking-wide text-fg-muted-token',
+                    'px-4 py-3 text-caption font-medium text-fg-muted-token',
                     ALINHA[coluna.alinhamento ?? 'esquerda'],
                     coluna.classe,
                   )}
