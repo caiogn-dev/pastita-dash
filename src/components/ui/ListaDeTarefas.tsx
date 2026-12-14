@@ -125,7 +125,8 @@ export const ListaDeTarefas: React.FC<ListaDeTarefasProps> = ({
               onClick={t.acao.onClick}
               className="shrink-0 after:absolute after:inset-0 after:content-['']"
             >
-              {t.acao.rotulo}
+              {/* No celular só a seta: o título da tarefa é que não pode cortar. */}
+              <span className="hidden sm:inline">{t.acao.rotulo}</span>
             </Button>
           </li>
         );
