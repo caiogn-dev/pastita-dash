@@ -79,7 +79,7 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({
       className={className}
       acoes={
         estado === 'lista' ? (
-          <span className="text-sm font-semibold tabular-nums text-fg-muted-token">{formatCurrency(total)}</span>
+          <span className="font-display text-lg font-bold tabular-nums text-fg-token">{formatCurrency(total)}</span>
         ) : undefined
       }
     >
@@ -117,12 +117,12 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({
                   </span>
                   <span aria-hidden className="flex h-16 items-end">
                     <span
-                      className={cn('w-full rounded-sm', vazio ? 'bg-surface-2' : ativo ? 'bg-brand' : 'bg-brand/40')}
+                      className={cn('w-full rounded-sm', vazio ? 'bg-surface-2' : ativo ? 'bg-brand-ink' : 'bg-border-strong-token')}
                       style={{ height: vazio ? '3px' : `${pct}%` }}
                     />
                   </span>
                   <span aria-hidden className={cn('text-center text-badge', ativo ? 'font-semibold text-brand-ink' : 'text-fg-muted-token')}>{d.semana}</span>
-                  <span aria-hidden className={cn('text-center text-caption font-semibold tabular-nums', ativo ? 'text-brand-ink' : 'text-fg-token')}>{d.numero}</span>
+                  <span aria-hidden className={cn('text-center font-display text-base font-bold leading-none tabular-nums', ativo ? 'text-fg-token' : 'text-fg-muted-token')}>{d.numero}</span>
                 </Button>
               );
             })}
@@ -143,7 +143,7 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({
                       onClick={() => onAbrir(o.id)}
                       className="h-auto justify-start gap-3 px-2 py-2 font-normal"
                     >
-                      <span className="w-20 shrink-0 text-left text-xs font-semibold tabular-nums text-brand-ink">
+                      <span className="w-20 shrink-0 text-left font-display text-sm font-bold tabular-nums text-fg-token">
                         {janelaDoPedido(o) || 'dia todo'}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-left text-sm font-medium text-fg-token">

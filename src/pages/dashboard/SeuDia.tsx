@@ -112,7 +112,7 @@ const ReguaDoDia: React.FC<ReguaProps> = ({ linha, statusPorId, onAbrirPedido })
                         }
                         className={cn(
                           'h-6 w-full min-w-0 gap-1 px-1 text-badge',
-                          feita ? 'text-fg-muted-token' : 'text-brand-ink',
+                          feita ? 'text-fg-muted-token' : 'text-fg-token',
                           horaAberta === hora && 'border-brand',
                         )}
                       >
@@ -137,7 +137,7 @@ const ReguaDoDia: React.FC<ReguaProps> = ({ linha, statusPorId, onAbrirPedido })
           <span
             aria-hidden
             title="agora"
-            className="pointer-events-none absolute inset-y-0 w-0.5 rounded-pill bg-brand"
+            className="pointer-events-none absolute inset-y-0 w-0.5 rounded-pill bg-brand-ink"
             style={{ left: `${linha.agoraPct}%` }}
           />
         </div>

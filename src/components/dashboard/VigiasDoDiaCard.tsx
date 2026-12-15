@@ -34,7 +34,11 @@ export const VigiasDoDiaCard: React.FC<{ store: string; className?: string }> = 
     <Card size="md" className={className}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-fg-token">Vigias</h2>
-        <Link to="/vigias" className="text-sm font-medium text-brand-ink hover:underline">
+        {/* Botão fala (Comanda): ação com cara de botão, não link de ouro. */}
+        <Link
+          to="/vigias"
+          className="inline-flex h-8 shrink-0 items-center rounded border border-border-token bg-surface px-3 text-sm font-semibold text-fg-token transition-colors hover:bg-bg-hover"
+        >
           {ativo ? 'Ver todos' : 'Ligar'}
         </Link>
       </div>

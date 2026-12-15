@@ -29,7 +29,7 @@ export const CarrinhosAbandonadosCard: React.FC<{ storeSlug?: string }> = ({ sto
   return (
     <Card>
       <div className="flex items-center gap-2 px-5 py-4 border-b border-border-token">
-        <ShoppingCartIcon className="h-4 w-4 text-brand-ink" />
+        <ShoppingCartIcon className="h-4 w-4 text-fg-muted-token" />
         <h2 className="text-sm font-semibold text-fg-token">Ficou na sacola (últimos 7 dias)</h2>
       </div>
       <div className="px-5 py-4">

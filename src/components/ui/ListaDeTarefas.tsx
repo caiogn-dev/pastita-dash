@@ -13,8 +13,9 @@
  * 2. Um botão por linha, e a linha inteira é a área de toque dele (o `after`
  *    estica o botão sobre a linha). Um só elemento focável: leitor de tela e
  *    teclado não passam duas vezes pela mesma tarefa.
- * 3. O tom pinta só o número. Amarelo/vermelho é para o que pede ação; a cor
- *    não carrega sozinha o sentido — o título diz o que é.
+ * 3. O número sai em tinta, na letra da comanda. Toda linha aqui já pede ação,
+ *    então cor por linha não separa nada (Comanda, 15/12): só o `danger`
+ *    (loja fora do ar, algo quebrado) pinta o número de tomate.
  */
 import React from 'react';
 import { ChevronRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
@@ -53,11 +54,11 @@ export interface ListaDeTarefasProps {
 }
 
 const TOM_DO_NUMERO: Record<BadgeTone, string> = {
-  brand: 'text-brand-ink',
-  success: 'text-success-token',
-  warning: 'text-warning-token',
+  brand: 'text-fg-token',
+  success: 'text-fg-token',
+  warning: 'text-fg-token',
   danger: 'text-danger-token',
-  info: 'text-info-token',
+  info: 'text-fg-token',
   neutral: 'text-fg-token',
 };
 
@@ -101,7 +102,7 @@ export const ListaDeTarefas: React.FC<ListaDeTarefasProps> = ({
             className="relative flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-bg-hover"
           >
             <span
-              className={cn('flex w-9 shrink-0 justify-end font-display text-2xl font-semibold leading-none tabular-nums', TOM_DO_NUMERO[tom])}
+              className={cn('flex w-9 shrink-0 justify-end font-display text-2xl font-bold leading-none tabular-nums', TOM_DO_NUMERO[tom])}
             >
               {typeof t.contagem === 'number' ? (
                 t.contagem

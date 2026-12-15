@@ -61,17 +61,17 @@ const ESTILO_DO_BLOCO: Record<
   },
   tendencia: {
     icone: ArrowTrendingUpIcon,
-    chip: 'bg-[var(--info-soft)] text-[var(--info)]',
+    chip: 'bg-surface-2 text-fg-muted-token',
     rotulo: 'tendência',
   },
   atencao: {
     icone: ExclamationTriangleIcon,
-    chip: 'bg-[var(--warning-soft)] text-[var(--warning)]',
+    chip: 'bg-surface-2 text-warning-token',
     rotulo: 'requer atenção',
   },
   acao: {
     icone: LightBulbIcon,
-    chip: 'bg-brand-soft text-brand-ink',
+    chip: 'bg-surface-2 text-fg-token',
     rotulo: 'o que fazer hoje',
   },
 };
@@ -100,7 +100,7 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
     <Card className={className}>
       <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-border-token">
         <h2 className="text-sm font-semibold text-fg-token flex items-center gap-2">
-          <SparklesIcon className="h-4 w-4 text-brand-ink" aria-hidden="true" />
+          <SparklesIcon className="h-4 w-4 text-fg-muted-token" aria-hidden="true" />
           Resumo de ontem
         </h2>
         <div className="flex items-center gap-2">

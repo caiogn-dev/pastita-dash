@@ -20,7 +20,7 @@ export interface NumeroComDefinicaoProps {
 export const NumeroComDefinicao: React.FC<NumeroComDefinicaoProps> = ({ rotulo, valor, definicao, children }) => (
   <div className="min-w-0">
     <dt className="text-caption text-fg-muted-token">{rotulo}</dt>
-    <dd className="mt-0.5 text-2xl font-bold leading-tight tracking-tight tabular-nums text-fg-token">{valor}</dd>
+    <dd className="mt-1 font-display text-4xl font-bold leading-none tabular-nums text-fg-token">{valor}</dd>
     <dd className="mt-0.5 text-caption text-fg-muted-token">{definicao}</dd>
     {children}
   </div>
