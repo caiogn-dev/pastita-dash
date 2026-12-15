@@ -12,6 +12,7 @@
  */
 import React, { forwardRef, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { travarRolagemDoBody } from './travaDeRolagem';
 import { cn } from '../../utils/cn';
 
 export interface ModalProps {
@@ -47,12 +48,6 @@ const sizes = {
   xl: 'max-w-4xl',
   full: 'max-w-6xl',
 };
-
-// Ref-count global do lock de scroll do body. Modais aninhados (ex.: modal de
-// pedido + modal de cancelar dentro dele) cada um "segura" o lock; o body só
-// volta a rolar quando o ÚLTIMO fecha. Sem isso, fechar o modal interno
-// resetava overflow='' e o fundo passava a rolar atrás do modal externo.
-let bodyScrollLockCount = 0;
 
 // Seletor de elementos focáveis por teclado dentro do painel do modal.
 const FOCUSABLE_SELECTOR = [
@@ -169,20 +164,11 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
       return () => document.removeEventListener('keydown', handleEscape);
     }, [isVisible, onClose, closeOnEscape]);
 
-    // Lock de scroll do body, ref-contado (ver bodyScrollLockCount). Independente
-    // do closeOnEscape pra não vazar quando um modal externo desliga o Escape.
+    // Trava a rolagem do body, contada (travaDeRolagem.ts, a mesma da Gaveta).
+    // Independente do closeOnEscape pra não vazar quando um modal externo desliga o Escape.
     useEffect(() => {
-      if (!isVisible) return;
-
-      bodyScrollLockCount += 1;
-      document.body.style.overflow = 'hidden';
-
-      return () => {
-        bodyScrollLockCount = Math.max(0, bodyScrollLockCount - 1);
-        if (bodyScrollLockCount === 0) {
-          document.body.style.overflow = '';
-        }
-      };
+      if (!isVisible) return undefined;
+      return travarRolagemDoBody();
     }, [isVisible]);
 
     const handleOverlayClick = (e: React.MouseEvent) => {

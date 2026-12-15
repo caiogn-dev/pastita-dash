@@ -3,25 +3,20 @@
  *
  * Lê `?pedido=<id>` (useOrderDetailModal) e mostra <OrderDetailContent /> numa
  * gaveta à direita, com o quadro à vista atrás (molde do gestor do iFood que
- * o dono mandou em 15/12), ou numa janela larga no molde "comanda".
+ * o dono mandou em 15/12).
  *
  * Fechar: Esc e clique fora (calados enquanto um sub-modal está aberto) e o ✕
  * do próprio conteúdo.
  */
 import React, { useEffect, useState } from 'react';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
-import { useSearchParams } from 'react-router-dom';
-import { Modal } from '../common';
 import { Gaveta } from '../ui/Gaveta';
-import { OrderDetailContent, type MoldeDoPedido } from '../../pages/orders/OrderDetailContent';
+import { OrderDetailContent } from '../../pages/orders/OrderDetailContent';
 import { useOrderDetailModal } from '../../hooks/useOrderDetailModal';
 import type { Order } from '../../types';
 
 const BOTAO_DA_FILA =
   'flex h-10 w-8 items-center justify-center rounded-md text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40';
-
-/** Em teste com o dono (15/12): `&molde=abas|corrida|comanda` na URL troca o arranjo. Sai depois da escolha. */
-const MOLDES: MoldeDoPedido[] = ['abas', 'corrida', 'comanda'];
 
 interface OrderDetailModalProps {
   /**
@@ -40,9 +35,6 @@ interface OrderDetailModalProps {
 
 export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChanged, siblings }) => {
   const { orderId, openOrder, closeOrder } = useOrderDetailModal();
-  const [searchParams] = useSearchParams();
-  const pedido = searchParams.get('molde') as MoldeDoPedido | null;
-  const molde: MoldeDoPedido = pedido && MOLDES.includes(pedido) ? pedido : 'abas';
   // Quando um sub-modal interno (cancelar/editar/pagamento) está aberto, suspende o
   // fechamento por Escape / click-fora — senão o Escape fecharia o pedido inteiro
   // (e destruiria a gaveta de edição no meio, perdendo o que foi digitado).
@@ -99,7 +91,6 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
     <OrderDetailContent
       orderId={orderId}
       variant="modal"
-      molde={molde}
       onClose={closeOrder}
       onOrderChanged={onOrderChanged}
       onNestedOpenChange={setNestedOpen}
@@ -107,24 +98,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
     />
   );
 
-  // Comanda larga: janela central. Abas e corrida: gaveta à direita, com o
-  // quadro à vista atrás (molde do gestor do iFood, dono 15/12).
-  if (molde === 'comanda') {
-    return (
-      <Modal
-        open
-        onClose={closeOrder}
-        size="full"
-        showCloseButton={false}
-        closeOnEscape={!nestedOpen}
-        closeOnOverlayClick={!nestedOpen}
-        className="!max-w-5xl bg-surface text-fg-token"
-      >
-        {conteudo}
-      </Modal>
-    );
-  }
-
+  // Gaveta à direita, com o quadro à vista atrás (molde do gestor do iFood, dono 15/12).
   return (
     <Gaveta ariaLabel="Pedido" onClose={fechar} className="max-w-[40rem]">
       {conteudo}

@@ -26,10 +26,6 @@ export interface AbaDeVisao<T extends string = string> {
   contagem?: number;
   /** Cor da contagem quando ela é maior que zero. */
   tom?: 'neutro' | 'atencao' | 'perigo';
-  /** Aba sem número que pede olho ("Pagamento" com saldo aberto): ponto + o motivo para leitor de tela. */
-  ponto?: { tom: 'atencao' | 'perigo'; motivo: string };
-  /** `id` do painel desta aba, quando cada aba tem o seu. Padrão: `idDoPainel`. */
-  controla?: string;
 }
 
 export interface AbasDeVisaoProps<T extends string = string> {
@@ -111,7 +107,7 @@ export function AbasDeVisao<T extends string = string>({
               type="button"
               role="tab"
               aria-selected={selecionada}
-              aria-controls={aba.controla ?? idDoPainel}
+              aria-controls={idDoPainel}
               tabIndex={selecionada ? 0 : -1}
               onClick={() => onMudar(aba.id)}
               className={cn(
@@ -124,12 +120,6 @@ export function AbasDeVisao<T extends string = string>({
               )}
             >
               {aba.rotulo}
-              {aba.ponto && (
-                <>
-                  <span aria-hidden className={cn('h-2 w-2 rounded-pill', aba.ponto.tom === 'perigo' ? 'bg-[var(--danger)]' : 'bg-[var(--warning)]')} />
-                  <span className="sr-only">({aba.ponto.motivo})</span>
-                </>
-              )}
               {typeof aba.contagem === 'number' && (
                 <span
                   className={cn(

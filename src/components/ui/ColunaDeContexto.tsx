@@ -10,9 +10,7 @@
  * Celular (< lg): vira uma barra fixa no rodapé com um resumo ("Total
  * R$ 54,00") e o botão. Tocar no resumo abre o resto (linhas e corpo) por
  * cima da barra. Um espaçador atrás da barra impede que ela cubra o fim da
- * página. Dentro de um modal, `noCelular="grudada"`: `fixed` dentro de painel
- * com transform se ancora no painel, não na tela — aí a barra gruda no fim
- * da área que rola (sticky) e o espaçador sai.
+ * página.
  *
  * Grade sugerida da página: `grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]`.
  *
@@ -54,8 +52,6 @@ export interface ColunaDeContextoProps {
   acao?: React.ReactNode;
   /** Celular: o que a barra mostra ao lado do botão. Padrão: o título. */
   resumo?: React.ReactNode;
-  /** Celular: `fixa` no rodapé da tela (página) ou `grudada` no fim da área que rola (modal). */
-  noCelular?: 'fixa' | 'grudada';
   className?: string;
 }
 
@@ -67,7 +63,6 @@ export const ColunaDeContexto: React.FC<ColunaDeContextoProps> = ({
   children,
   acao,
   resumo,
-  noCelular = 'fixa',
   className,
 }) => {
   const [abertaNoCelular, setAbertaNoCelular] = useState(false);
@@ -80,9 +75,7 @@ export const ColunaDeContexto: React.FC<ColunaDeContextoProps> = ({
         className={cn(
           'superficie flex min-w-0 flex-col',
           'lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start',
-          noCelular === 'fixa'
-            ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:shadow-flutuante'
-            : 'max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:rounded-b-none max-lg:border-b-0 max-lg:shadow-flutuante',
+          'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:shadow-flutuante',
           className,
         )}
       >
@@ -148,7 +141,7 @@ export const ColunaDeContexto: React.FC<ColunaDeContextoProps> = ({
         </div>
       </aside>
       {/* Lugar da barra fixa do celular: sem ele, ela cobre o fim da página. */}
-      {noCelular === 'fixa' && <div aria-hidden className="h-24 lg:hidden" />}
+      <div aria-hidden className="h-24 lg:hidden" />
     </>
   );
 };

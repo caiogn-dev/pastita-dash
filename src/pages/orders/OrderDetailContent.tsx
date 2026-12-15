@@ -9,12 +9,14 @@
  * the original page. The outer chrome (full-screen background vs modal panel)
  * is provided by the caller so the same content renders in both surfaces.
  *
- * Redesign 14/12 (molde M4, docs/redesign-painel-2026-12-04): conteúdo à
- * esquerda (para quem, para onde, o quê) e a `ColunaDeContexto` à direita com
- * total, pagamento, status e a UMA ação de avançar — o ouro da tela. Imprimir
- * e Editar no topo; o resto (fidelidade, cancelar) no `⋯`.
+ * Gaveta corrida (escolha do dono em 15/12, entre três versões): uma coluna
+ * só, de cima para baixo — cabeçalho com número, nome e ícones (imprimir,
+ * WhatsApp, editar, ⋯, fechar); a etapa em frase ("Em preparo há 3 min") com
+ * a régua; os itens como comanda; entrega; pagamento. Rodapé fixo com o total,
+ * se está pago e a UMA ação de avançar. Antes eram três trilhos rótulo | valor
+ * | ação, que o dono achou "planilha" e com a ordem errada (itens no fim).
  */
-import React, { useEffect, useId, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   ArrowLeftIcon,
   BanknotesIcon,
@@ -32,7 +34,6 @@ import { ptBR } from 'date-fns/locale';
 import toast from 'react-hot-toast';
 
 import {
-  AbasDeVisao,
   Button,
   FalhaAoCarregar,
   RowActions,
@@ -154,11 +155,6 @@ const formatScheduledLabel = (
 // MAIN CONTENT COMPONENT
 // =============================================================================
 
-/** Os três arranjos em teste com o dono (15/12). Depois da escolha, sobra um. */
-export type MoldeDoPedido = 'abas' | 'corrida' | 'comanda';
-
-type AbaDoPedido = 'itens' | 'entrega' | 'pagamento';
-
 /** Botão só de ícone do cabeçalho (imprimir, WhatsApp, editar, fechar). */
 const BOTAO_DE_ICONE =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
@@ -184,14 +180,11 @@ export interface OrderDetailContentProps {
   onNestedOpenChange?: (open: boolean) => void;
   /** Anterior / próximo da fila (modal do quadro): mora no cabeçalho, à direita. */
   navegacao?: React.ReactNode;
-  /** Arranjo da tela. Padrão: `abas` (gaveta do gestor do iFood). */
-  molde?: MoldeDoPedido;
 }
 
 export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   orderId,
   navegacao,
-  molde = 'abas',
   onClose,
   onOrderChanged,
   variant = 'page',
@@ -212,12 +205,6 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   const [chargeAmount, setChargeAmount] = useState<string>('');
   const [registrandoPagamento, setRegistrandoPagamento] = useState(false);
   const [generatingCharge, setGeneratingCharge] = useState(false);
-  // Aba da gaveta: abre sempre em Itens (o que preparar), também ao andar para o próximo pedido.
-  const [aba, setAba] = useState<AbaDoPedido>('itens');
-  const baseId = useId();
-  useEffect(() => {
-    setAba('itens');
-  }, [orderId]);
   const [generatedPix, setGeneratedPix] = useState<
     { pix_code?: string; pix_qr_code?: string; ticket_url?: string; via_link?: boolean } | null
   >(null);
@@ -620,8 +607,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
     : ehDigital ? 'cobrança por link'
     : entrega.bairro ? `entrega em ${entrega.bairro}` : 'entrega';
 
-  // ── Peças da tela. Os três moldes (abas, corrida, comanda) só as arrumam
-  //    de jeitos diferentes; o conteúdo e as regras são os mesmos. ──────────
+  // ── Peças da tela: cabeçalho, agora, itens, entrega, pagamento, rodapé. ──
 
   const cabecalho = (
     <header
@@ -824,6 +810,8 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   // Rodapé: o total, se está pago, e o UM botão de ouro da tela.
   const rodape = (
     <footer
+      role="region"
+      aria-label="Resumo do pedido"
       className={cn(
         'flex items-center gap-4 border-t border-border-token bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
         variant === 'page' && cn('sticky bottom-0 z-20 rounded-b-xl', ACIMA_DA_BARRA_DE_BAIXO),
@@ -853,103 +841,38 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
     </footer>
   );
 
-  const corpoRola = variant === 'modal' && 'min-h-0 flex-1 overflow-y-auto overscroll-contain';
-  const raizDoMolde = cn(
-    'flex min-h-0 flex-col text-fg-token',
-    variant === 'modal' ? 'h-full flex-1' : 'rounded-xl border border-border-token bg-surface',
-  );
   const tituloDaSecao = 'mb-1 font-display text-lead font-semibold text-fg-token';
   const rotuloDaEntrega = ehRetirada ? 'Retirada' : ehDigital ? 'Cliente' : 'Entrega';
 
-  let tela: React.ReactNode;
-  if (molde === 'corrida') {
-    // Tudo à vista, numa rolagem só: agora → itens → entrega → pagamento.
-    tela = (
-      <div ref={raizRef} className={raizDoMolde} data-molde="corrida">
-        {cabecalho}
-        <div className={cn(corpoRola)}>
-          <div className="flex flex-col gap-7 px-5 py-5">
-            {blocoAgora}
-            <section aria-label="Itens">{blocoItens}</section>
-            <section aria-label={rotuloDaEntrega}>
-              <h2 className={tituloDaSecao}>{rotuloDaEntrega}</h2>
-              {blocoEntrega}
-            </section>
-            <section aria-label="Pagamento">
-              <h2 className={tituloDaSecao}>Pagamento</h2>
-              {blocoPagamento}
-            </section>
-          </div>
-        </div>
-        {rodape}
-      </div>
-    );
-  } else if (molde === 'comanda') {
-    // Janela larga: a comanda (itens) à esquerda, quem/onde/como pagou à direita.
-    tela = (
-      <div ref={raizRef} className={raizDoMolde} data-molde="comanda">
-        {cabecalho}
-        <div className={cn(corpoRola)}>
-          <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_26rem]">
-            <div className="flex flex-col gap-6 px-5 py-5 lg:px-7">
-              {blocoAgora}
-              <section aria-label="Itens">{blocoItens}</section>
-            </div>
-            <aside className="flex flex-col gap-6 border-border-token px-5 py-5 max-lg:border-t lg:self-stretch lg:border-l lg:bg-surface-2/40">
-              <section aria-label={rotuloDaEntrega}>
-                <h2 className={tituloDaSecao}>{rotuloDaEntrega}</h2>
-                {blocoEntrega}
-              </section>
-              <section aria-label="Pagamento">
-                <h2 className={tituloDaSecao}>Pagamento</h2>
-                {blocoPagamento}
-              </section>
-            </aside>
-          </div>
-        </div>
-        {rodape}
-      </div>
-    );
-  } else {
-    // Gaveta do gestor do iFood (dono 15/12): o agora em cima e três abas.
-    tela = (
-      <div ref={raizRef} className={raizDoMolde} data-molde="abas">
-        {cabecalho}
-        <div className={cn(corpoRola)}>
-          <div className="px-5 pb-4 pt-5">{blocoAgora}</div>
-          <AbasDeVisao<AbaDoPedido>
-            abas={[
-              { id: 'itens', rotulo: 'Itens', contagem: (order.items ?? []).length, controla: `${baseId}-itens` },
-              { id: 'entrega', rotulo: rotuloDaEntrega, controla: `${baseId}-entrega` },
-              {
-                id: 'pagamento',
-                rotulo: 'Pagamento',
-                ponto: amountDue > 0 ? { tom: 'atencao', motivo: 'falta receber' } : undefined,
-                controla: `${baseId}-pagamento`,
-              },
-            ]}
-            ativa={aba}
-            onMudar={setAba}
-            ariaLabel="Partes do pedido"
-            className={cn('px-5', variant === 'modal' && 'sticky top-0 z-10 bg-surface')}
-          />
-          {/* Os três painéis ficam montados (o entregador escolhido e o PIX
-              gerado não somem ao trocar de aba); `hidden` esconde. Sem classe
-              de display no painel: `flex` venceria o `hidden`. */}
-          <div id={`${baseId}-itens`} role="tabpanel" aria-label="Itens" hidden={aba !== 'itens'} className="px-5 py-4">
-            {blocoItens}
-          </div>
-          <div id={`${baseId}-entrega`} role="tabpanel" aria-label={rotuloDaEntrega} hidden={aba !== 'entrega'} className="px-5 py-2">
+  // Gaveta corrida (escolha do dono, 15/12): tudo à vista numa rolagem só —
+  // o agora, os itens, a entrega e o pagamento — e o botão fixo no rodapé.
+  // Venceu as abas do gestor do iFood e a comanda larga em duas colunas.
+  const tela = (
+    <div
+      ref={raizRef}
+      className={cn(
+        'flex min-h-0 flex-col text-fg-token',
+        variant === 'modal' ? 'h-full flex-1' : 'superficie',
+      )}
+    >
+      {cabecalho}
+      <div className={cn(variant === 'modal' && 'min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
+        <div className="flex flex-col gap-7 px-5 py-5">
+          {blocoAgora}
+          <section aria-label="Itens">{blocoItens}</section>
+          <section aria-label={rotuloDaEntrega}>
+            <h2 className={tituloDaSecao}>{rotuloDaEntrega}</h2>
             {blocoEntrega}
-          </div>
-          <div id={`${baseId}-pagamento`} role="tabpanel" aria-label="Pagamento" hidden={aba !== 'pagamento'} className="px-5 py-4">
+          </section>
+          <section aria-label="Pagamento">
+            <h2 className={tituloDaSecao}>Pagamento</h2>
             {blocoPagamento}
-          </div>
+          </section>
         </div>
-        {rodape}
       </div>
-    );
-  }
+      {rodape}
+    </div>
+  );
 
   return (
     <>

@@ -11,6 +11,7 @@
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../utils/cn';
 import { marcarGavetaAberta } from './gavetaAberta';
+import { travarRolagemDoBody } from './travaDeRolagem';
 
 export interface GavetaProps {
   onClose: () => void;
@@ -47,6 +48,8 @@ export const Gaveta: React.FC<GavetaProps> = ({ onClose, ariaLabel, className, c
 
   // Avisa quem flutua no canto direito (bolinha do WhatsApp) para sair de cima do rodapé.
   useEffect(() => marcarGavetaAberta(), []);
+  // O fundo não rola atrás da gaveta (mesma trava contada do Modal).
+  useEffect(() => travarRolagemDoBody(), []);
 
   useEffect(() => {
     const anterior = document.activeElement as HTMLElement | null;

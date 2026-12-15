@@ -6,22 +6,18 @@
  * surface (e.g. opening `/stores/:storeId/orders/:id` directly, or a hard reload
  * with `?pedido=` deep links). Day-to-day the dashboard opens the modal instead.
  *
- * Molde M4 (redesign 14/12): o conteúdo desenha o próprio cabeçalho (quem,
- * número, hora) e a coluna de contexto; esta página só dá a largura.
+ * A mesma coluna da gaveta do quadro (redesign 15/12), centralizada: o
+ * conteúdo desenha cabeçalho e rodapé; esta página só dá a largura.
  */
 import React, { useMemo } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useStore } from '../../hooks';
-import { OrderDetailContent, type MoldeDoPedido } from './OrderDetailContent';
+import { OrderDetailContent } from './OrderDetailContent';
 import { EsqueletoDoPedido } from './detalhe/EsqueletoDoPedido';
 
 export const OrderDetailPage: React.FC = () => {
   const { id, storeId: routeStoreId } = useParams<{ id: string; storeId?: string }>();
   const navigate = useNavigate();
-  // Em teste com o dono (15/12): `?molde=abas|corrida|comanda`. Sai depois da escolha.
-  const [searchParams] = useSearchParams();
-  const pedido = searchParams.get('molde');
-  const molde: MoldeDoPedido = pedido === 'corrida' || pedido === 'comanda' ? pedido : 'abas';
   const { store, stores } = useStore();
 
   const storeRouteBase = useMemo(() => {
@@ -32,9 +28,9 @@ export const OrderDetailPage: React.FC = () => {
   const ordersRoute = storeRouteBase ? `/stores/${storeRouteBase}/orders` : '/stores';
 
   return (
-    <div className={molde === 'comanda' ? 'mx-auto w-full max-w-5xl pb-16 text-fg-token' : 'mx-auto w-full max-w-2xl pb-16 text-fg-token'}>
+    <div className="mx-auto w-full max-w-2xl pb-16 text-fg-token">
       {id ? (
-        <OrderDetailContent orderId={id} variant="page" molde={molde} onClose={() => navigate(ordersRoute)} />
+        <OrderDetailContent orderId={id} variant="page" onClose={() => navigate(ordersRoute)} />
       ) : (
         <EsqueletoDoPedido />
       )}
