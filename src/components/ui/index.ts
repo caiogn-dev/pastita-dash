@@ -13,7 +13,7 @@ export type { BadgeProps, BadgeTone } from './Badge';
 // Texto longo cortado em N linhas, inteiro com "Mostrar tudo" (14/12).
 export { TextoQueAbre } from './TextoQueAbre';
 export type { TextoQueAbreProps } from './TextoQueAbre';
-export { Skeleton, TableSkeleton, CardSkeleton, StatsSkeleton } from './skeleton';
+export { Skeleton, TableSkeleton, CardSkeleton, StatsSkeleton, BarraDeEsqueleto } from './skeleton';
 export { Dropdown, DropdownButton } from './dropdown';
 export { Toast, ToastContainer } from './toast';
 export { PeriodChips, PERIODOS_PADRAO } from './PeriodChips';
@@ -28,7 +28,7 @@ export type { PageShellProps, TrilhaItem } from './PageShell';
 export { Paginacao } from './Paginacao';
 export type { PaginacaoProps } from './Paginacao';
 export { Tabela } from './Tabela';
-export type { TabelaProps, ColunaDaTabela } from './Tabela';
+export type { TabelaProps, ColunaDaTabela, DensidadeDaTabela, SelecaoDaTabela } from './Tabela';
 export { AbasDeVisao, type AbaDeVisao, type AbasDeVisaoProps } from './AbasDeVisao';
 export { Select } from './Select';
 export type { SelectProps, OpcaoDeSelect } from './Select';
@@ -96,6 +96,7 @@ export { Deslizador } from './Deslizador';
 export type { DeslizadorProps } from './Deslizador';
 export { Propriedade } from './Propriedade';
 export type { PropriedadeProps } from './Propriedade';
+// Nome antigo da BarraDeSalvar (14/12) — mesma peça.
 export { BarraDeAlteracoes } from './BarraDeAlteracoes';
 export type { BarraDeAlteracoesProps } from './BarraDeAlteracoes';
 // Código de verificação (WhatsApp/SMS): 6 caixas em 3 + 3 sobre um campo só.
@@ -119,3 +120,29 @@ export { Recolhivel } from './Recolhivel';
 export type { RecolhivelProps } from './Recolhivel';
 export { FiltroRapido } from './FiltroRapido'; export type { FiltroRapidoProps, OpcaoDeFiltro } from './FiltroRapido';
 export { EsqueletoDoQuadro } from './EsqueletoDoQuadro'; export type { EsqueletoDoQuadroProps } from './EsqueletoDoQuadro';
+
+// ─── Moldes e peças do redesign (Onda 0, 14/12) ─────────────────────────────
+// Ver "Moldes e peças" no CLAUDE.md e o JSDoc de cada arquivo.
+export { TabelaIndexada } from './TabelaIndexada';
+export type { TabelaIndexadaProps } from './TabelaIndexada';
+export { GavetaDeDetalhe } from './GavetaDeDetalhe';
+export type { GavetaDeDetalheProps } from './GavetaDeDetalhe';
+export { ColunaDeContexto } from './ColunaDeContexto';
+export type { ColunaDeContextoProps, LinhaDeContexto } from './ColunaDeContexto';
+export { BotaoQueDizOQueFalta } from './BotaoQueDizOQueFalta';
+export type { BotaoQueDizOQueFaltaProps } from './BotaoQueDizOQueFalta';
+export { Trilha } from './Trilha';
+export type { TrilhaProps, PassoDaTrilha } from './Trilha';
+export { BarraDeSalvar, ProtecaoDeSaida } from './BarraDeSalvar';
+export type { BarraDeSalvarProps, ProtecaoDeSaidaProps } from './BarraDeSalvar';
+export { EsqueletoDe } from './EsqueletoDe';
+export type { EsqueletoDeProps, MoldeDeEsqueleto } from './EsqueletoDe';
+export { ModalDeAtalhos, CentralDeAtalhos, Tecla } from './ModalDeAtalhos';
+export type { ModalDeAtalhosProps, CentralDeAtalhosProps } from './ModalDeAtalhos';
+// Hooks das peças (moram em src/hooks; saem daqui para a tela importar de um lugar só).
+export { useAtalho, useAtalhosRegistrados, teclasParaMostrar } from '../../hooks/useAtalho';
+export type { OpcoesDoAtalho, AtalhoListado, AtalhoFixo } from '../../hooks/useAtalho';
+export { useOQueFalta, oQueFaltaEm, focarCampo } from '../../hooks/useOQueFalta';
+export type { RegraDoQueFalta, OQueFalta } from '../../hooks/useOQueFalta';
+export { useDetalheNaUrl } from '../../hooks/useDetalheNaUrl';
+export type { DetalheNaUrl } from '../../hooks/useDetalheNaUrl';
