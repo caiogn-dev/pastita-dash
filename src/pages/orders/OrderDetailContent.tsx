@@ -77,6 +77,7 @@ import { getLayoutDaComanda, imprimirNoAgente, previaDaComanda } from '../../ser
 import { htmlDaComanda, layoutDaCozinha } from '../../utils/comandaHtml';
 import { EditOrderDrawer } from '../../components/orders/EditOrderDrawer';
 import { RegistrarPagamentoModal } from '../../components/orders/RegistrarPagamentoModal';
+import { DesfazerLancamento } from '../../components/orders/DesfazerLancamento';
 import { CancelarPedidoModal } from '../../components/orders/CancelarPedidoModal';
 import { saldoDoPedido, podeRegistrarPagamento } from './saldoDoPedido';
 import { useStore } from '../../hooks';
@@ -578,6 +579,13 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   // Cobranças que não viraram dinheiro ficam recolhidas: um pedido pago com 3
   // tentativas canceladas mostrava 4 linhas de mesmo valor e mesmo peso, e a
   // que importa é a que entrou.
+  // Registrar e desfazer devolvem o pedido refeito; a lista vem do servidor de novo.
+  const aoMudarPagamento = async (atualizado: Order) => {
+    setOrder(atualizado);
+    onOrderChanged?.(atualizado);
+    const frescas = await paymentsService.getByOrder(atualizado.id).catch(() => payments);
+    setPayments(frescas);
+  };
   const cobrancasVivas = payments.filter((p) => p.status !== 'cancelled' && p.status !== 'failed');
   const cobrancasMortas = payments.filter((p) => p.status === 'cancelled' || p.status === 'failed');
 
@@ -1111,6 +1119,17 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                             Abrir cobrança
                           </a>
                         )}
+                        {/* Só o que foi lançado à mão se desfaz aqui; o do
+                            gateway é estorno (CE-2612151525: débito lançado
+                            em cima do link já pago no crédito). */}
+                        {payment.status === 'completed' && payment.lancamento_manual && !payment.lancamento_manual.desfeito_em && (
+                          <DesfazerLancamento
+                            orderId={order.id}
+                            paymentId={payment.id}
+                            storeSlug={store?.slug || undefined}
+                            onDesfeito={aoMudarPagamento}
+                          />
+                        )}
                         <span className="font-semibold text-fg-token">{formatCurrency(payment.amount)}</span>
                       </span>
                     </li>
@@ -1128,7 +1147,9 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                         <span className="min-w-0 truncate">
                           {rotuloDePagamento(payment.payment_method)}
                           {' · '}
-                          {PAYMENT_RECORD_STATUS_LABELS[payment.status] ?? payment.status}
+                          {payment.lancamento_manual?.desfeito_em
+                            ? `Desfeito${payment.lancamento_manual.desfeito_por ? ` por ${payment.lancamento_manual.desfeito_por}` : ''}`
+                            : (PAYMENT_RECORD_STATUS_LABELS[payment.status] ?? payment.status)}
                         </span>
                         <span className="shrink-0">{formatCurrency(payment.amount)}</span>
                       </li>
@@ -1237,12 +1258,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
         isOpen={registrandoPagamento}
         order={order}
         onClose={() => setRegistrandoPagamento(false)}
-        onRegistrado={async (atualizado) => {
-          setOrder(atualizado);
-          onOrderChanged?.(atualizado);
-          const frescas = await paymentsService.getByOrder(atualizado.id).catch(() => payments);
-          setPayments(frescas);
-        }}
+        onRegistrado={aoMudarPagamento}
       />
 
       {/* Cancelar pede o motivo — 0 dos 37 cancelados tinham motivo em 19/09. */}

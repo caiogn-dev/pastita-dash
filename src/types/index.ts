@@ -499,8 +499,19 @@ export interface Payment {
   paid_at?: string;
   refunded_at?: string;
   metadata?: Record<string, unknown>;
+  /** Lançado à mão (Registrar pagamento). Só nesta linha cabe "Desfazer";
+   *  cobrança do gateway vem `null`. */
+  lancamento_manual?: LancamentoManual | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface LancamentoManual {
+  usuario: string;
+  registrado_em: string | null;
+  observacao: string;
+  desfeito_em: string | null;
+  desfeito_por: string | null;
 }
 
 export interface PaymentGateway {

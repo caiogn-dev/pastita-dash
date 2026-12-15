@@ -366,6 +366,20 @@ export const ordersService = {
     return { ...response.data, order: normalizeOrder(response.data.order) };
   },
 
+  /**
+   * Tira um pagamento LANÇADO À MÃO. Nada é apagado: a cobrança vira
+   * `cancelled` com quem desfez, e o pedido volta ao que sobrou de cobrança
+   * (rótulo, forma de pagamento). Cobrança do gateway o servidor recusa.
+   */
+  desfazerPagamento: async (
+    orderId: string,
+    paymentId: string,
+    storeSlug?: string,
+  ): Promise<{ order: Order; payment: Record<string, unknown> }> => {
+    const response = await api.post(`${getBaseUrl(storeSlug)}/${orderId}/desfazer-pagamento/`, { payment_id: paymentId });
+    return { ...response.data, order: normalizeOrder(response.data.order) };
+  },
+
   addEvent: async (orderId: string, event: { type: string; description: string }, storeSlug?: string): Promise<OrderEvent> => {
     const response = await api.post<OrderEvent>(`${getBaseUrl(storeSlug)}/${orderId}/events/`, event);
     return response.data;
