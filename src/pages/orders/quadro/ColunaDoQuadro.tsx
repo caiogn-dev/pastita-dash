@@ -17,7 +17,6 @@ import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-import { SeloDeEstado } from '../../../components/ui';
 import type { BadgeTone } from '../../../components/ui';
 import type { StoreOrder } from '../../../services/storesApi';
 import { CartaoDoPedido } from './CartaoDoPedido';
@@ -56,7 +55,7 @@ const ColunaQueRecebe: React.FC<{ id: string; children: React.ReactNode }> = ({ 
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 [scrollbar-width:thin] transition-colors ${isOver ? 'bg-brand-soft' : ''}`}
+      className={`flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-lg p-0.5 pb-3 [scrollbar-width:thin] transition-colors ${isOver ? 'bg-surface-2' : ''}`}
     >
       {children}
     </div>
@@ -66,7 +65,8 @@ const ColunaQueRecebe: React.FC<{ id: string; children: React.ReactNode }> = ({ 
 export interface ColunaDoQuadroProps {
   id: string;
   rotulo: string;
-  tom: BadgeTone;
+  /** Sem uso desde a "Comanda" (15/12): coluna não tem cor. */
+  tom?: BadgeTone;
   pedidos: StoreOrder[];
   /** Vazia com outra coluna cheia ao lado: ocupa só a largura do cabeçalho. */
   estreita?: boolean;
@@ -77,16 +77,18 @@ export interface ColunaDoQuadroProps {
 }
 
 export const ColunaDoQuadro: React.FC<ColunaDoQuadroProps> = ({
-  id, rotulo, tom, pedidos, estreita = false, extra, estadoDoCartao, acoes,
+  id, rotulo, pedidos, estreita = false, extra, estadoDoCartao, acoes,
 }) => (
   <section
     aria-label={`${rotulo}: ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'}`}
     data-largura={estreita ? 'estreita' : 'cheia'}
     className={`coluna-do-quadro flex flex-col overflow-hidden ${estreita ? LARGURA_DA_COLUNA_VAZIA : LARGURA_DA_COLUNA}`}
   >
-    <header className="flex shrink-0 items-center gap-2 border-b border-border-token px-4 py-3">
-      <SeloDeEstado tone={tom} ponto>{rotulo}</SeloDeEstado>
-      <span className="text-body font-semibold tabular-nums text-fg-muted-token">{pedidos.length}</span>
+    {/* "Comanda": o nome da coluna é palavra, não pílula colorida — a cor fica
+        para o que avisa (atraso, pagamento). */}
+    <header className="flex shrink-0 items-baseline gap-2 px-1 pb-2 pt-1">
+      <h2 className="text-body font-semibold text-fg-token">{rotulo}</h2>
+      <span className="font-display text-base font-bold tabular-nums text-fg-muted-token">{pedidos.length}</span>
       {extra && <span className="ml-auto truncate text-caption text-fg-muted-token">{extra}</span>}
     </header>
 

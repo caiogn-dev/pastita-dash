@@ -56,7 +56,9 @@ describe('cartão do quadro', () => {
   it('o horário vem primeiro e grande', () => {
     const { el } = cartao(pedido({ scheduled_date: '2026-12-04', scheduled_time: '13:00-14:00' }));
     const horario = within(el).getByText('13:00–14:00');
-    expect(horario.className).toContain('text-base');
+    // 15/12 "Comanda": a hora na letra da comanda, maior que o nome.
+    expect(horario.className).toContain('text-lg');
+    expect(horario.className).toContain('font-display');
     expect(el.textContent?.indexOf('13:00–14:00')).toBeLessThan(el.textContent?.indexOf('Flavia Gomes') ?? 0);
   });
 

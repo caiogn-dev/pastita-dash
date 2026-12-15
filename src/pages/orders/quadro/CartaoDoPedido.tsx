@@ -8,8 +8,8 @@
  *   2. QUEM e QUANTO — nome e total.
  *   3. COMO — retirada/entrega, itens e pagamento. O pagamento só ganha cor
  *      quando pede ação (cobrar, PIX pendente, falta valor); pago é neutro.
- *   4. O QUE FAZER — UM botão + "⋯". Cheio só no cartão mais urgente da
- *      coluna (`destaque`). Cancelar mora no "⋯", longe de onde o dedo cai.
+ *   4. O QUE FAZER — UM botão de contorno + "⋯" (15/12 "Comanda": o único
+ *      preto da tela é o "Novo pedido"). Cancelar mora no "⋯", longe do dedo.
  *      A linha existe em todo cartão: sem ela o PIX não pago ficava sem "⋯"
  *      e sem jeito de cancelar pelo quadro.
  *
@@ -18,12 +18,12 @@
  * há "Preparar" fora de hora — só o que é trabalho de hoje (confirmar, PIX).
  */
 import React, { memo, useEffect, useState } from 'react';
-import { ArrowPathIcon, CheckIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, CheckIcon } from '@heroicons/react/24/outline';
 
 import { Button, RowActions, SeloDeEstado, estadoDePagamento, estadoDePedido, tomDoPrazo } from '../../../components/ui';
 import type { StoreOrder } from '../../../services/storesApi';
 import type { Order } from '../../../types';
-import { MarcaDoApp, COR_DO_APP } from '../../../components/orders/MarcaDoApp';
+import { MarcaDoApp } from '../../../components/orders/MarcaDoApp';
 import { formatCurrency } from '../../../utils/formatters';
 import { pagoNaEntrega } from '../../../utils/rotulosDeEstado';
 import { rotuloDoAgendamento } from '../../../utils/rotuloDoAgendamento';
@@ -60,7 +60,7 @@ export const proximaAcao = (order: StoreOrder) => {
 
 export interface CartaoDoPedidoProps {
   order: StoreOrder;
-  /** O mais urgente da coluna: o único com botão cheio. */
+  /** Mantido por compatibilidade: desde a "Comanda" (15/12) nenhum cartão tem botão cheio. */
   destaque?: boolean;
   /** Cartão da agenda (Amanhã / 7 dias): sem "Preparar" fora de hora. */
   naAgenda?: boolean;
@@ -76,7 +76,7 @@ export interface CartaoDoPedidoProps {
 }
 
 const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
-  order, destaque, naAgenda, advancing, cancelling, isUpdating, isSuccess, isDragging,
+  order, naAgenda, advancing, cancelling, isUpdating, isSuccess, isDragging,
   onAdvance, onPay, onCancel, onDetail,
 }) => {
   // O relógio do cartão anda sozinho, sem re-renderizar o quadro.
@@ -115,75 +115,95 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
   const faltaPix = !acao && pixNaoPago(order as unknown as Order);
   const lancar = !acao && !faltaPix && cobrar && !naAgenda;
 
-  const borda = isSuccess ? 'border-success-token'
-    : isUpdating ? 'border-brand'
-      : urgencia === 'critical' ? 'border-danger-token'
-        : urgencia === 'warning' && destaque ? 'border-warning-token'
-          : 'border-border-strong-token';
-
   return (
     <article
       onClick={() => !isUpdating && onDetail(order)}
       aria-label={`Pedido ${numeroCurto(order.order_number)}, ${order.customer_name || 'Cliente'}`}
       data-urgencia={urgencia}
-      style={doApp ? { borderLeftColor: COR_DO_APP[doApp.app], borderLeftWidth: 4 } : undefined}
+      // "Comanda" (DESIGN.md): o cartão NUNCA muda de cor nem de borda — nem
+      // atrasado, nem de app. Quem avisa é a palavra: a hora em tomate, o
+      // pagamento que pede ação em âmbar, a marca do app no lugar do número.
       className={[
-        'cartao-do-quadro flex cursor-pointer flex-col gap-2 p-3.5 text-fg-token',
-        borda,
-        isDragging ? 'shadow-flutuante ring-2 ring-brand' : '',
+        'cartao-do-quadro flex cursor-pointer flex-col gap-1.5 p-3 text-fg-token',
+        isDragging ? 'shadow-flutuante ring-2 ring-brand-ink' : '',
         isUpdating ? 'opacity-70' : '',
       ].join(' ')}
     >
+      {/* 1. Para quando (04/12: a primeira pergunta de quem olha o quadro) +
+          o número na caixinha da comanda. Atraso = hora em tomate com ponto. */}
       <div className="flex min-w-0 items-center gap-2">
-        <span className={`shrink-0 text-base font-bold tabular-nums ${urgencia === 'ok' ? 'text-fg-token' : TEXTO_DO_TOM[tom]}`}>{horario}</span>
+        <span className={`shrink-0 font-display text-lg font-bold leading-none tabular-nums ${urgencia === 'ok' ? 'text-fg-token' : TEXTO_DO_TOM[tom]}`}>{horario}</span>
         {quantoNaTela && (
-          // Com a coluna estreita, o "quanto" encurta — nunca empurra o
-          // número para fora do cartão.
-          <span className={`flex min-w-0 items-center gap-0.5 text-badge font-semibold ${TEXTO_DO_TOM[urgencia === 'ok' ? 'neutral' : tom]}`} data-testid="prazo-do-cartao" title={quantoNaTela}>
-            {urgencia !== 'ok' && <ClockIcon className="h-3 w-3 shrink-0" aria-hidden />}
+          <span
+            className={`flex min-w-0 items-center gap-1 text-caption ${urgencia === 'ok' ? 'text-fg-muted-token' : `font-semibold ${TEXTO_DO_TOM[tom]}`}`}
+            data-testid="prazo-do-cartao"
+            title={quantoNaTela}
+          >
+            {urgencia !== 'ok' && <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full bg-current" />}
             <span className="truncate">{quantoNaTela}</span>
           </span>
         )}
-        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-badge text-fg-muted-token">
-          {isUpdating && <ArrowPathIcon className="h-3 w-3 animate-spin text-brand" aria-hidden />}
-          {isSuccess && <SeloDeEstado tone="success" className="px-1.5 text-badge">Movido</SeloDeEstado>}
-          {origem && <span className="truncate" title={origem.campanha ? `Campanha: ${origem.campanha}` : origem.rotulo}>{origem.rotulo}</span>}
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-caption text-fg-muted-token">
+          {isUpdating && <ArrowPathIcon className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden />}
+          {isSuccess && <SeloDeEstado tone="success">Movido</SeloDeEstado>}
+          {origem && (
+            <span className="truncate" title={origem.campanha ? `Campanha: ${origem.campanha}` : origem.rotulo}>{origem.rotulo}</span>
+          )}
           {doApp ? (
             <span className="flex shrink-0 items-center gap-1" data-testid="selo-app" title={`Pedido ${order.order_number}`}>
               <MarcaDoApp app={doApp.app} numero={doApp.numero} tamanho="sm" />
             </span>
           ) : (
-            <span className="shrink-0 font-mono tabular-nums" title={`Pedido ${order.order_number}`}>#{numeroCurto(order.order_number)}</span>
+            <span
+              className="shrink-0 rounded-sm border border-border-strong-token px-1.5 pb-px pt-0.5 font-display text-sm font-bold leading-tight tabular-nums text-fg-token"
+              title={`Pedido ${order.order_number}`}
+            >
+              #{numeroCurto(order.order_number)}
+            </span>
           )}
         </span>
       </div>
 
+      {/* 2. Quem e quanto. */}
       <div className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 truncate text-body font-semibold">{order.customer_name || 'Cliente'}</span>
-        <span className="shrink-0 text-body font-bold tabular-nums">{formatCurrency(order.total)}</span>
+        <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{order.customer_name || 'Cliente'}</span>
+        <span className="shrink-0 font-display text-lg font-bold leading-none tabular-nums">
+          <span className="mr-0.5 font-sans text-caption font-medium text-fg-muted-token">R$</span>
+          {formatCurrency(order.total).replace(/^R\$\s*/, '')}
+        </span>
       </div>
 
-      <div className="flex min-w-0 items-center gap-2.5 text-caption text-fg-muted-token">
+      {/* 3. Como. Pagamento: ponto + palavra só quando pede ação; pago fica quieto. */}
+      <div className="flex min-w-0 items-center gap-1.5 text-caption text-fg-muted-token">
         <span className="shrink-0">{retirada ? 'Retirada' : 'Entrega'}</span>
-        {itens > 0 && <span className="shrink-0">{itens} {itens === 1 ? 'item' : 'itens'}</span>}
-        <span className="ml-auto flex min-w-0 items-center gap-1.5">
+        {itens > 0 && (
+          <>
+            <span aria-hidden>·</span>
+            <span className="shrink-0">{itens} {itens === 1 ? 'item' : 'itens'}</span>
+          </>
+        )}
+        <span className="ml-auto flex min-w-0 items-center gap-2">
           {saldo.aMenor && (
-            <span title={saldo.texto}><SeloDeEstado tone="danger" className="px-1.5 text-badge">Falta {formatCurrency(saldo.falta)}</SeloDeEstado></span>
+            <span title={saldo.texto} className="shrink-0">
+              <SeloDeEstado tone="danger">Falta {formatCurrency(saldo.falta)}</SeloDeEstado>
+            </span>
           )}
           <span
             data-testid="pagamento-do-cartao"
-            className={`truncate ${PEDE_ACAO.has(pagamento.tone) ? `font-semibold ${TEXTO_DO_TOM[pagamento.tone]}` : 'text-fg-muted-token'}`}
+            className={`flex min-w-0 items-center gap-1.5 truncate ${PEDE_ACAO.has(pagamento.tone) ? `font-medium ${TEXTO_DO_TOM[pagamento.tone]}` : 'text-fg-muted-token'}`}
           >
+            {PEDE_ACAO.has(pagamento.tone) && <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full bg-current" />}
             {pagamento.rotulo}
           </span>
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+      {/* Ação de contorno: o único preto da tela é o "Novo pedido". */}
+      <div className="mt-1 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
         {acao ? (
           <Button
             size="sm"
-            variant={destaque ? 'primary' : 'outline'}
+            variant="outline"
             onClick={() => onAdvance(order)}
             disabled={advancing || isUpdating}
             className="min-w-0 flex-1 gap-1.5 font-semibold"
@@ -194,11 +214,11 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
         ) : faltaPix ? (
           // O próximo passo depende do cliente pagar: o botão diz o que falta
           // e abre o pedido, onde está o link do PIX para reenviar.
-          <Button size="sm" variant="outline" onClick={() => onDetail(order)} className="min-w-0 flex-1 font-semibold text-warning-token">
+          <Button size="sm" variant="outline" onClick={() => onDetail(order)} className="min-w-0 flex-1 font-semibold">
             <span className="truncate">Falta o PIX</span>
           </Button>
         ) : lancar ? (
-          <Button size="sm" variant={destaque ? 'primary' : 'outline'} onClick={() => onPay(order)} className="min-w-0 flex-1 font-semibold">
+          <Button size="sm" variant="outline" onClick={() => onPay(order)} className="min-w-0 flex-1 font-semibold">
             Lançar pagamento
           </Button>
         ) : (
