@@ -267,7 +267,11 @@ describe('OrderDetailPage — de onde veio o desconto', () => {
 
     expect(await screen.findByText(/SALADA10/)).toBeInTheDocument();
     expect(await screen.findByText(/Cashback usado/i)).toBeInTheDocument();
-    expect(await screen.findByText('-R$ 10,00')).toBeInTheDocument();
+    // Valor com "R$" menor e sinal de menos tipográfico (redesign 14/12): o
+    // texto vem em pedaços, então compara o conteúdo inteiro do elemento.
+    const menosDez = (_: string, el: Element | null) =>
+      (el?.textContent ?? '').replace(/\u2212/g, '-').replace(/\s/g, '') === '-R$10,00';
+    expect((await screen.findAllByText(menosDez)).length).toBeGreaterThan(0);
   });
 
   it('diz quantos pedidos o cliente já fez', async () => {
@@ -285,18 +289,23 @@ describe('OrderDetailPage — de onde veio o desconto', () => {
 });
 
 /** Dono (06/10): pedido entregue pode ser cancelado — o cashback dele é estornado. */
+// Desde o redesign (14/12) as duas moram no ⋯ do cabeçalho.
+const abrirMaisAcoes = async () => fireEvent.click(await screen.findByRole('button', { name: 'Mais ações do pedido' }));
+
 describe('OrderDetailPage — cancelar pedido entregue', () => {
   it.each(['delivered', 'completed'])('mostra "Cancelar pedido" para %s', async (status) => {
     mockGetOrder.mockResolvedValue({ ...baseOrder, status, payment_status: 'paid' });
     render(<OrderDetailPage />);
-    expect(await screen.findByRole('button', { name: 'Cancelar pedido' })).toBeInTheDocument();
+    await abrirMaisAcoes();
+    expect(screen.getByRole('menuitem', { name: 'Cancelar pedido' })).toBeInTheDocument();
   });
 
   it('pedido já cancelado não mostra', async () => {
     mockGetOrder.mockResolvedValue({ ...baseOrder, status: 'cancelled' });
     render(<OrderDetailPage />);
-    await screen.findByRole('button', { name: /Fidelidade/ });
-    expect(screen.queryByRole('button', { name: 'Cancelar pedido' })).not.toBeInTheDocument();
+    await abrirMaisAcoes();
+    expect(screen.getByRole('menuitem', { name: /fidelidade/i })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Cancelar pedido' })).not.toBeInTheDocument();
   });
 });
 

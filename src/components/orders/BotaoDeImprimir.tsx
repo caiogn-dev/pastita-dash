@@ -26,9 +26,14 @@ const VIAS: { via: ViaDeImpressao; rotulo: string }[] = [
 export interface BotaoDeImprimirProps {
   onImprimir: (via: ViaDeImpressao, destino: DestinoDeImpressao) => void;
   ocupado?: boolean;
+  /**
+   * Menu das vias abre para baixo. Padrão: para cima (o botão morava na barra
+   * do rodapé). No topo do pedido (redesign 14/12) ele abre para baixo.
+   */
+  menuAbaixo?: boolean;
 }
 
-export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, ocupado }) => {
+export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, ocupado, menuAbaixo = false }) => {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -65,7 +70,7 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
         type="button"
         onClick={() => onImprimir('pedido', 'impressora')}
         disabled={ocupado}
-        className="inline-flex items-center gap-1.5 rounded-l-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover disabled:opacity-60"
+        className="inline-flex h-10 items-center gap-1.5 rounded-l border border-border-token bg-surface px-3 text-sm font-semibold text-fg-token transition hover:bg-bg-hover focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
       >
         <PrinterIcon className={cn('h-4 w-4', ocupado && 'animate-pulse')} />
         Imprimir
@@ -76,7 +81,7 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => setAberto((v) => !v)}
-        className="-ml-px inline-flex items-center rounded-r-lg border border-border-token px-2 py-2 text-fg-token transition hover:bg-bg-hover"
+        className="-ml-px inline-flex h-10 items-center rounded-r border border-border-token bg-surface px-2 text-fg-token transition hover:bg-bg-hover focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <ChevronUpIcon className={cn('h-4 w-4 transition-transform', !aberto && 'rotate-180')} />
       </button>
@@ -84,16 +89,19 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
       {aberto && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 z-50 mb-2 superficie w-60 overflow-hidden py-1 shadow-lg"
+          className={cn(
+            'absolute z-50 superficie w-60 overflow-hidden py-1 shadow-flutuante',
+            menuAbaixo ? 'right-0 top-full mt-2' : 'bottom-full left-0 mb-2',
+          )}
         >
-          <p className="px-3 pb-1 pt-2 text-xs font-medium text-fg-muted-token">Na impressora da loja</p>
+          <p className="px-3 pb-1 pt-2 text-caption font-medium text-fg-muted-token">Na impressora da loja</p>
           {VIAS.map(({ via, rotulo }) => (
             <button key={via} type="button" role="menuitem" className={item} onClick={() => escolher(via, 'impressora')}>
               {rotulo}
             </button>
           ))}
           <div className="my-1 border-t border-border-token" />
-          <p className="px-3 pb-1 pt-1 text-xs font-medium text-fg-muted-token">Pelo navegador</p>
+          <p className="px-3 pb-1 pt-1 text-caption font-medium text-fg-muted-token">Pelo navegador</p>
           {VIAS.map(({ via, rotulo }) => (
             <button key={via} type="button" role="menuitem" className={item} onClick={() => escolher(via, 'navegador')}>
               {rotulo}

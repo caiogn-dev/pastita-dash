@@ -290,7 +290,7 @@ export const NotaFiscalPedido: React.FC<NotaFiscalPedidoProps> = ({ orderId, sto
       <button
         type="button"
         onClick={() => setAbertoNaBarra(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border-token px-3 py-2 text-xs font-medium text-fg-token transition hover:bg-bg-hover"
+        className="inline-flex h-10 items-center gap-1.5 rounded border border-border-token bg-surface px-3 text-sm font-semibold text-fg-token transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <DocumentTextIcon className="h-4 w-4" />
         {autorizada ? 'Nota emitida' : 'Emitir nota'}

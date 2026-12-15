@@ -68,6 +68,13 @@ beforeEach(() => {
   mockGetOrder.mockResolvedValue(baseOrder);
 });
 
+// "Cancelar pedido" mora no ⋯ do cabeçalho desde o redesign (14/12): o
+// destrutivo fica isolado no fim do menu, não colado em Imprimir/Editar.
+function abrirCancelar() {
+  fireEvent.click(screen.getByRole('button', { name: 'Mais ações do pedido' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Cancelar pedido' }));
+}
+
 describe('OrderDetailModal — abertura via ?pedido=', () => {
   it('NÃO renderiza o detalhe quando não há ?pedido', () => {
     renderAt('/stores/loja-1/orders');
@@ -100,7 +107,7 @@ describe('OrderDetailModal — abertura via ?pedido=', () => {
     renderAt('/stores/loja-1/orders?pedido=o1');
     await screen.findByText('Maria Souza');
 
-    fireEvent.click(screen.getByText('Cancelar pedido'));
+    abrirCancelar();
     expect(await screen.findByText(/Por que o pedido/i)).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -132,7 +139,7 @@ describe('OrderDetailModal — abertura via ?pedido=', () => {
     await screen.findByText('Maria Souza');
     expect(document.body.style.overflow).toBe('hidden');
 
-    fireEvent.click(screen.getByText('Cancelar pedido'));
+    abrirCancelar();
     await screen.findByText(/Por que o pedido/i);
     fireEvent.click(screen.getByText('Voltar'));
     await waitFor(() =>
