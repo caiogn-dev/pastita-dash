@@ -31,9 +31,11 @@ export interface BotaoDeImprimirProps {
    * do rodapé). No topo do pedido (redesign 14/12) ele abre para baixo.
    */
   menuAbaixo?: boolean;
+  /** Só a impressora, em toda largura (cabeçalho da gaveta do pedido). */
+  soIcone?: boolean;
 }
 
-export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, ocupado, menuAbaixo = false }) => {
+export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, ocupado, menuAbaixo = false, soIcone = false }) => {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -70,11 +72,11 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
         type="button"
         onClick={() => onImprimir('pedido', 'impressora')}
         disabled={ocupado}
-        className="inline-flex h-10 items-center gap-1.5 rounded-l border border-border-token bg-surface px-3 text-sm font-semibold text-fg-token transition hover:bg-bg-hover focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
+        className={cn('inline-flex h-10 items-center gap-1.5 rounded-l border border-border-token bg-surface text-sm', soIcone ? 'px-2.5' : 'px-3', 'font-semibold text-fg-token transition hover:bg-bg-hover focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60')}
       >
         <PrinterIcon className={cn('h-4 w-4', ocupado && 'animate-pulse')} />
         {/* Celular: só a impressora — o topo do pedido cabia em duas linhas. */}
-        <span className="sr-only sm:not-sr-only">Imprimir</span>
+        <span className={soIcone ? 'sr-only' : 'sr-only sm:not-sr-only'}>Imprimir</span>
       </button>
       <button
         type="button"

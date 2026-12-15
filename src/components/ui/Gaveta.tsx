@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../utils/cn';
+import { marcarGavetaAberta } from './gavetaAberta';
 
 export interface GavetaProps {
   onClose: () => void;
@@ -43,6 +44,9 @@ export const Gaveta: React.FC<GavetaProps> = ({ onClose, ariaLabel, className, c
   const painelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  // Avisa quem flutua no canto direito (bolinha do WhatsApp) para sair de cima do rodapé.
+  useEffect(() => marcarGavetaAberta(), []);
 
   useEffect(() => {
     const anterior = document.activeElement as HTMLElement | null;

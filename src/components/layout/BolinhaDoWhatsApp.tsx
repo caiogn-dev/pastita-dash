@@ -19,6 +19,7 @@ import {
   PaperAirplaneIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { useGavetaAberta } from '../ui/gavetaAberta';
 import toast from 'react-hot-toast';
 
 import { conversationsService } from '../../services/conversations';
@@ -36,6 +37,8 @@ import type { Conversation, Message } from '../../types';
 import { Textarea } from '../ui/Textarea';
 
 const QUANTAS = 30;
+/** Altura do rodapé da gaveta (total + botão principal) e um respiro. */
+const ACIMA_DO_RODAPE_DA_GAVETA = 88;
 const SEM_MENSAGENS: Message[] = [];
 
 // Posição: distância do canto inferior direito. Começa à ESQUERDA da bolinha
@@ -156,6 +159,10 @@ const Bolinha: React.FC = () => {
   const acabouDeArrastar = useRef(false);
   // Bolinha na metade esquerda da tela: a janela abre para a direita.
   const ancoraEsquerda = typeof window !== 'undefined' && posicao.direita > window.innerWidth / 2;
+  // Gaveta aberta (pedido, cliente): o botão principal dela mora no rodapé,
+  // bem aqui embaixo. Do lado direito, a bolinha sobe acima dele.
+  const gavetaAberta = useGavetaAberta();
+  const baixo = posicao.baixo + (gavetaAberta && !ancoraEsquerda ? ACIMA_DO_RODAPE_DA_GAVETA : 0);
 
   const [tamanhoDesejado, setTamanhoDesejado] = useState<Tamanho>(lerTamanho);
   const [, setTela] = useState(0);
@@ -279,8 +286,8 @@ const Bolinha: React.FC = () => {
     <div
       className={`fixed z-[2147483646] flex flex-col gap-3 ${ancoraEsquerda ? 'items-start' : 'items-end'}`}
       style={ancoraEsquerda
-        ? { left: window.innerWidth - posicao.direita - TAMANHO, bottom: posicao.baixo }
-        : { right: posicao.direita, bottom: posicao.baixo }}
+        ? { left: window.innerWidth - posicao.direita - TAMANHO, bottom: baixo }
+        : { right: posicao.direita, bottom: baixo }}
     >
       {aberta && (
         <section

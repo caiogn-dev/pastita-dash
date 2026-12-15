@@ -1,20 +1,27 @@
 /**
- * OrderDetailModal — dashboard overlay for the order detail.
+ * OrderDetailModal — o pedido aberto por cima da tela (quadro, início).
  *
- * Reads the `?pedido=<id>` search param (via useOrderDetailModal) and renders
- * <OrderDetailContent /> inside the canonical <Modal /> so users inspect and act
- * on an order without leaving the current page (Kanban board, dashboard home).
+ * Lê `?pedido=<id>` (useOrderDetailModal) e mostra <OrderDetailContent /> numa
+ * gaveta à direita, com o quadro à vista atrás (molde do gestor do iFood que
+ * o dono mandou em 15/12), ou numa janela larga no molde "comanda".
  *
- * Close behavior is covered on three fronts: Escape and overlay click come from
- * <Modal />; the content's own back button calls closeOrder. Animations reuse
- * the design-system's `animate-fade-in` / `animate-scale-in` (Modal built-ins).
+ * Fechar: Esc e clique fora (calados enquanto um sub-modal está aberto) e o ✕
+ * do próprio conteúdo.
  */
 import React, { useEffect, useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { useSearchParams } from 'react-router-dom';
 import { Modal } from '../common';
-import { OrderDetailContent } from '../../pages/orders/OrderDetailContent';
+import { Gaveta } from '../ui/Gaveta';
+import { OrderDetailContent, type MoldeDoPedido } from '../../pages/orders/OrderDetailContent';
 import { useOrderDetailModal } from '../../hooks/useOrderDetailModal';
 import type { Order } from '../../types';
+
+const BOTAO_DA_FILA =
+  'flex h-10 w-8 items-center justify-center rounded-md text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40';
+
+/** Em teste com o dono (15/12): `&molde=abas|corrida|comanda` na URL troca o arranjo. Sai depois da escolha. */
+const MOLDES: MoldeDoPedido[] = ['abas', 'corrida', 'comanda'];
 
 interface OrderDetailModalProps {
   /**
@@ -33,6 +40,9 @@ interface OrderDetailModalProps {
 
 export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChanged, siblings }) => {
   const { orderId, openOrder, closeOrder } = useOrderDetailModal();
+  const [searchParams] = useSearchParams();
+  const pedido = searchParams.get('molde') as MoldeDoPedido | null;
+  const molde: MoldeDoPedido = pedido && MOLDES.includes(pedido) ? pedido : 'abas';
   // Quando um sub-modal interno (cancelar/editar/pagamento) está aberto, suspende o
   // fechamento por Escape / click-fora — senão o Escape fecharia o pedido inteiro
   // (e destruiria a gaveta de edição no meio, perdendo o que foi digitado).
@@ -49,65 +59,76 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
   const prevId = hasNav && siblingIndex > 0 ? siblings![siblingIndex - 1] : null;
   const nextId = hasNav && siblingIndex < siblings!.length - 1 ? siblings![siblingIndex + 1] : null;
 
-  return (
-    <Modal
-      open={Boolean(orderId)}
+  // A fila (anterior / próximo da mesma coluna) mora no cabeçalho, junto dos
+  // outros ícones. O "2 de 4" fica para leitor de tela e no título dos botões.
+  const posicao = hasNav ? `${siblingIndex + 1} de ${siblings!.length}` : '';
+  const navegacao = hasNav ? (
+    <div className="flex items-center">
+      <button
+        type="button"
+        onClick={() => prevId && openOrder(prevId)}
+        disabled={!prevId}
+        className={BOTAO_DA_FILA}
+        aria-label="Pedido anterior"
+        title={`Pedido anterior · ${posicao}`}
+      >
+        <ChevronUpIcon className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <span className="sr-only" aria-live="polite">{posicao}</span>
+      <button
+        type="button"
+        onClick={() => nextId && openOrder(nextId)}
+        disabled={!nextId}
+        className={BOTAO_DA_FILA}
+        aria-label="Próximo pedido"
+        title={`Próximo pedido · ${posicao}`}
+      >
+        <ChevronDownIcon className="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  ) : undefined;
+
+  if (!orderId) return null;
+
+  // Sub-modal aberto (cancelar, editar, pagamento): Esc e clique fora são dele.
+  const fechar = () => {
+    if (!nestedOpen) closeOrder();
+  };
+
+  const conteudo = (
+    <OrderDetailContent
+      orderId={orderId}
+      variant="modal"
+      molde={molde}
       onClose={closeOrder}
-      size="full"
-      showCloseButton={false}
-      closeOnEscape={!nestedOpen}
-      closeOnOverlayClick={!nestedOpen}
-      className="!max-w-6xl bg-canvas text-fg-token"
-    >
-      {orderId && (
-        <>
-          {/* O botão principal mora na coluna de contexto do conteúdo
-              (grudada no topo desta área que rola) — a barra de rodapé que
-              pedia `pb-0` aqui saiu no redesign de 14/12. */}
-          {/* Sem respiro embaixo abaixo de lg: lá a coluna do pedido vira barra
-              grudada (sticky), e o sticky para ANTES do padding — sobrava uma
-              fresta com o fim do pedido aparecendo por baixo da barra. */}
-          <div className="flex-1 overflow-y-auto px-4 pt-6 sm:px-8 lg:pb-6">
-            <OrderDetailContent
-              orderId={orderId}
-              variant="modal"
-              onClose={closeOrder}
-              onOrderChanged={onOrderChanged}
-              onNestedOpenChange={setNestedOpen}
-              navegacao={hasNav ? (
-                // A fila no cabeçalho, junto das outras ações (15/12): a faixa
-                // própria em cima comia uma linha e tinha a sua própria borda.
-                <div className="flex items-center rounded-lg border border-border-token">
-                  <button
-                    type="button"
-                    onClick={() => prevId && openOrder(prevId)}
-                    disabled={!prevId}
-                    className="flex h-10 w-9 items-center justify-center rounded-l-lg text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Pedido anterior"
-                    title="Pedido anterior"
-                  >
-                    <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <span className="sr-only text-caption font-medium tabular-nums text-fg-muted-token sm:not-sr-only sm:px-1" aria-live="polite">
-                    {siblingIndex + 1} de {siblings!.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => nextId && openOrder(nextId)}
-                    disabled={!nextId}
-                    className="flex h-10 w-9 items-center justify-center rounded-r-lg text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Próximo pedido"
-                    title="Próximo pedido"
-                  >
-                    <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : undefined}
-            />
-          </div>
-        </>
-      )}
-    </Modal>
+      onOrderChanged={onOrderChanged}
+      onNestedOpenChange={setNestedOpen}
+      navegacao={navegacao}
+    />
+  );
+
+  // Comanda larga: janela central. Abas e corrida: gaveta à direita, com o
+  // quadro à vista atrás (molde do gestor do iFood, dono 15/12).
+  if (molde === 'comanda') {
+    return (
+      <Modal
+        open
+        onClose={closeOrder}
+        size="full"
+        showCloseButton={false}
+        closeOnEscape={!nestedOpen}
+        closeOnOverlayClick={!nestedOpen}
+        className="!max-w-5xl bg-surface text-fg-token"
+      >
+        {conteudo}
+      </Modal>
+    );
+  }
+
+  return (
+    <Gaveta ariaLabel="Pedido" onClose={fechar} className="max-w-[40rem]">
+      {conteudo}
+    </Gaveta>
   );
 };
 

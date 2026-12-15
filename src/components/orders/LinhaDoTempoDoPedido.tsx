@@ -41,6 +41,8 @@ export interface EtapaDaLinhaDoTempo {
   hora: string | null;
   /** Minutos desde a etapa anterior que tem hora — "ficou 20 min na cozinha". */
   minutos: number | null;
+  /** Quando a etapa começou (ms), para o "há 3 min" da etapa da vez. */
+  desde?: number | null;
 }
 
 type Carimbo = string | null | undefined;
@@ -82,7 +84,7 @@ function comDuracoes(
     const ms = etapa.hora !== null && carimbo ? new Date(carimbo).getTime() : null;
     const minutos = ms !== null && anterior !== null ? Math.max(0, Math.round((ms - anterior) / 60_000)) : null;
     if (ms !== null) anterior = ms;
-    return { ...etapa, minutos };
+    return { ...etapa, minutos, desde: ms };
   });
 }
 
@@ -171,6 +173,8 @@ const CLASSE_DO_ROTULO: Record<EstadoDaEtapaNaLinha, string> = {
 
 interface LinhaDoTempoDoPedidoProps {
   pedido: PedidoDaLinhaDoTempo;
+  /** Só a régua: os nomes ficam para leitor de tela (a gaveta já diz a etapa em frase). */
+  soARegua?: boolean;
   className?: string;
 }
 
@@ -189,7 +193,7 @@ const CLASSE_DA_REGUA: Record<EstadoDaEtapaNaLinha, string> = {
  * ("torto", dono). No celular só a régua e, embaixo, a etapa da vez: a lista
  * vertical de seis bolinhas comia meia tela antes do cliente.
  */
-export const LinhaDoTempoDoPedido: React.FC<LinhaDoTempoDoPedidoProps> = ({ pedido, className }) => {
+export const LinhaDoTempoDoPedido: React.FC<LinhaDoTempoDoPedidoProps> = ({ pedido, soARegua = false, className }) => {
   const etapas = etapasDaLinhaDoTempo(pedido);
 
   const daVez = etapas.find((e) => e.estado === 'atual' || e.estado === 'cancelada')
@@ -206,7 +210,7 @@ export const LinhaDoTempoDoPedido: React.FC<LinhaDoTempoDoPedidoProps> = ({ pedi
           >
             <span aria-hidden="true" className={['h-1 w-full rounded-full', CLASSE_DA_REGUA[etapa.estado]].join(' ')} />
             {/* Celular: o nome da etapa fica só para leitor de tela; a da vez sai embaixo. */}
-            <span className="sr-only flex min-w-0 flex-col sm:not-sr-only">
+            <span className={soARegua ? 'sr-only' : 'sr-only flex min-w-0 flex-col sm:not-sr-only'}>
               <span className={['truncate text-caption leading-tight', CLASSE_DO_ROTULO[etapa.estado]].join(' ')}>
                 {etapa.rotulo}
               </span>
@@ -218,7 +222,7 @@ export const LinhaDoTempoDoPedido: React.FC<LinhaDoTempoDoPedidoProps> = ({ pedi
           </li>
         ))}
       </ol>
-      {daVez && (
+      {daVez && !soARegua && (
         <p aria-hidden="true" className="mt-2 text-caption sm:hidden">
           <span className={CLASSE_DO_ROTULO[daVez.estado]}>{daVez.rotulo}</span>
           {daVez.hora && (

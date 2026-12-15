@@ -14,13 +14,17 @@
  * total, pagamento, status e a UMA ação de avançar — o ouro da tela. Imprimir
  * e Editar no topo; o resto (fidelidade, cancelar) no `⋯`.
  */
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useId, useState, useMemo, useRef } from 'react';
 import {
   ArrowLeftIcon,
-  BellIcon,
-  BellSlashIcon,
+  BanknotesIcon,
+  BuildingStorefrontIcon,
   ChatBubbleLeftRightIcon,
+  LinkIcon,
   MapPinIcon,
+  PencilSquareIcon,
+  PhoneIcon,
+  TruckIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
@@ -28,16 +32,14 @@ import { ptBR } from 'date-fns/locale';
 import toast from 'react-hot-toast';
 
 import {
+  AbasDeVisao,
   Button,
-  ColunaDeContexto,
   FalhaAoCarregar,
   RowActions,
   SeloDeEstado,
   useAtalho,
-  type LinhaDeContexto,
   type RowAction,
 } from '../../components/ui';
-import { estadoDePedido } from '../../components/ui/estados';
 import { ordersService, paymentsService, getErrorMessage } from '../../services';
 import { EntregadorDoPedido } from '../../components/orders/EntregadorDoPedido';
 import { EntregadorIfood } from '../../components/orders/EntregadorIfood';
@@ -49,7 +51,6 @@ import { BotaoDeImprimir, type DestinoDeImpressao, type ViaDeImpressao } from '.
 import { EditOrderDrawer } from '../../components/orders/EditOrderDrawer';
 import { RegistrarPagamentoModal } from '../../components/orders/RegistrarPagamentoModal';
 import { CancelarPedidoModal } from '../../components/orders/CancelarPedidoModal';
-import { LinhaDoTempoDoPedido } from '../../components/orders/LinhaDoTempoDoPedido';
 import { AvisoEnderecoDivergente } from '../../components/orders/AvisoEnderecoDivergente';
 import { getLayoutDaComanda, imprimirNoAgente, previaDaComanda } from '../../services/printing';
 import { useStore } from '../../hooks';
@@ -72,7 +73,8 @@ import { numeroCurto } from './quadroDoDia';
 import { EsqueletoDoPedido } from './detalhe/EsqueletoDoPedido';
 import { ItensDoPedido } from './detalhe/ItensDoPedido';
 import { PagamentoDoPedido, pagamentoTemCorpo, type PixGerado } from './detalhe/PagamentoDoPedido';
-import { ACAO_DA_FICHA, SO_ICONE_NO_CELULAR, LinhaDaFicha } from './detalhe/Ficha';
+import { ACAO_DA_LINHA, LinhaComIcone } from './detalhe/LinhaComIcone';
+import { AgoraDoPedido } from './detalhe/AgoraDoPedido';
 import NotaFiscalPedido from './NotaFiscalPedido';
 import { Reais } from './detalhe/Reais';
 
@@ -152,6 +154,15 @@ const formatScheduledLabel = (
 // MAIN CONTENT COMPONENT
 // =============================================================================
 
+/** Os três arranjos em teste com o dono (15/12). Depois da escolha, sobra um. */
+export type MoldeDoPedido = 'abas' | 'corrida' | 'comanda';
+
+type AbaDoPedido = 'itens' | 'entrega' | 'pagamento';
+
+/** Botão só de ícone do cabeçalho (imprimir, WhatsApp, editar, fechar). */
+const BOTAO_DE_ICONE =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+
 export interface OrderDetailContentProps {
   /** Order to display/act on. */
   orderId: string;
@@ -173,11 +184,14 @@ export interface OrderDetailContentProps {
   onNestedOpenChange?: (open: boolean) => void;
   /** Anterior / próximo da fila (modal do quadro): mora no cabeçalho, à direita. */
   navegacao?: React.ReactNode;
+  /** Arranjo da tela. Padrão: `abas` (gaveta do gestor do iFood). */
+  molde?: MoldeDoPedido;
 }
 
 export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   orderId,
   navegacao,
+  molde = 'abas',
   onClose,
   onOrderChanged,
   variant = 'page',
@@ -198,6 +212,12 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   const [chargeAmount, setChargeAmount] = useState<string>('');
   const [registrandoPagamento, setRegistrandoPagamento] = useState(false);
   const [generatingCharge, setGeneratingCharge] = useState(false);
+  // Aba da gaveta: abre sempre em Itens (o que preparar), também ao andar para o próximo pedido.
+  const [aba, setAba] = useState<AbaDoPedido>('itens');
+  const baseId = useId();
+  useEffect(() => {
+    setAba('itens');
+  }, [orderId]);
   const [generatedPix, setGeneratedPix] = useState<
     { pix_code?: string; pix_qr_code?: string; ticket_url?: string; via_link?: boolean } | null
   >(null);
@@ -503,12 +523,12 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   );
 
   if (isLoading) {
-    return <EsqueletoDoPedido />;
+    return <div className="p-5"><EsqueletoDoPedido /></div>;
   }
 
   if (loadError && !order) {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col items-start gap-3 p-5">
         <FalhaAoCarregar
           titulo="Não foi possível carregar o pedido"
           descricao={loadError}
@@ -523,10 +543,9 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   }
 
   if (!order) {
-    return <EsqueletoDoPedido />;
+    return <div className="p-5"><EsqueletoDoPedido /></div>;
   }
 
-  const estadoDoPedido = estadoDePedido(order.status);
   const paymentStatus = order.payment_status || 'pending';
   const hasPaymentBalance = order.amount_due !== undefined && order.amount_due !== null;
   // Cancelado não tem o que receber: a coluna dizia "Falta receber" e oferecia
@@ -558,7 +577,6 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   const troco = textoDoTroco(order.change_for, order.change_due);
   const pixGerado = generatedPix as PixGerado | null;
   const pagamentoComCorpo = pagamentoTemCorpo(order, payments, amountDue, pixGerado);
-  const temCorpo = Boolean((isCancelled && order.cancel_reason) || troco || pagamentoComCorpo);
 
   // Pagamento = ponto + palavra (DIRECAO, regra 3). O quanto falta vem junto:
   // é o número que o caixa precisa.
@@ -577,291 +595,366 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
           };
   const PONTO = { ok: 'bg-[var(--success)]', atencao: 'bg-[var(--warning)]', erro: 'bg-[var(--danger)]', neutro: 'bg-fg-muted-token' };
 
-  const linhasDoContexto: LinhaDeContexto[] = [
-    {
-      id: 'total',
-      rotulo: 'Total',
-      valor: <Reais valor={order.total} className="font-display text-2xl font-semibold tracking-tight text-fg-token" />,
-    },
-    {
-      id: 'pagamento',
-      rotulo: 'Pagamento',
-      valor: (
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-pill', PONTO[pagamento.tom])} />
-          {pagamento.texto}{' '}
-          {pagamento.falta !== undefined && <Reais valor={pagamento.falta} className="font-semibold" />}
-        </span>
-      ),
-    },
-    { id: 'forma', rotulo: 'Forma', valor: rotuloDePagamento(order.payment_method) },
-  ];
-
   const maisAcoes: RowAction[] = [
     // Sempre visível: pedido de convidado responde 'sem_cliente' e o toast
     // explica — esconder daria a impressão de bug.
     { rotulo: recalculandoFidelidade ? 'Recalculando fidelidade…' : 'Recalcular fidelidade', onClick: handleRecalcularFidelidade, desabilitada: recalculandoFidelidade },
+    // Saiu da tela para o ⋯ (15/12): a linha "Avisos" era ruído em todo pedido.
+    {
+      rotulo: notificationsSuppressed ? 'Voltar a avisar o cliente' : 'Silenciar avisos do pedido',
+      onClick: handleToggleNotifications,
+      desabilitada: togglingNotifications,
+    },
   ];
   // Entregue também se cancela (dono, 06/10): o backend estorna o cashback
   // gerado e não devolve estoque.
   if (!isCancelled) maisAcoes.push({ rotulo: 'Cancelar pedido', onClick: () => setShowCancelModal(true), destrutiva: true });
 
+  const pedidosDoCliente =
+    typeof order.pedidos_do_cliente === 'number' && order.pedidos_do_cliente > 0
+      ? order.pedidos_do_cliente === 1 ? 'Primeiro pedido' : `${order.pedidos_do_cliente}º pedido na loja`
+      : null;
+  const observacao = order.customer_notes || order.notes || '';
+  const ondeVai = ehRetirada
+    ? 'retirada no balcão'
+    : ehDigital ? 'cobrança por link'
+    : entrega.bairro ? `entrega em ${entrega.bairro}` : 'entrega';
+
+  // ── Peças da tela. Os três moldes (abas, corrida, comanda) só as arrumam
+  //    de jeitos diferentes; o conteúdo e as regras são os mesmos. ──────────
+
+  const cabecalho = (
+    <header
+      className={cn(
+        'flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-border-token px-5 py-4',
+        variant === 'page' && 'rounded-t-xl',
+      )}
+    >
+      <div
+        className="flex h-12 shrink-0 items-center rounded-lg border border-border-token px-2.5 font-display text-lead font-semibold tabular-nums text-fg-token"
+        title={`Pedido ${order.order_number}`}
+      >
+        #{numeroCurto(order.order_number)}
+      </div>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <h1 className="truncate font-display text-xl font-semibold tracking-tight text-fg-token">
+          {order.customer_name || 'Cliente sem nome'}
+        </h1>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-fg-muted-token">
+          {doApp && <MarcaDoApp app={doApp.app} tamanho="sm" />}
+          {doApp && (
+            <span className="font-semibold text-fg-token" data-testid="numero-app">
+              {doApp.numero ? <>Pedido {doApp.nome} <span className="tabular-nums">#{doApp.numero}</span></> : `Pedido ${doApp.nome}`}
+              {doApp.marca && <span className="font-normal text-fg-muted-token">{' · '}{doApp.marca}</span>}
+              {doApp.quemEntrega && <span className="font-normal text-fg-muted-token">{' · '}{doApp.quemEntrega}</span>}
+            </span>
+          )}
+          {doApp && (pedidosDoCliente || canal) && <span aria-hidden>·</span>}
+          {pedidosDoCliente && <span>{pedidosDoCliente}</span>}
+          {pedidosDoCliente && canal && <span aria-hidden>·</span>}
+          {canal && <span>{canal}</span>}
+          <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} />
+          {notificationsSuppressed && <SeloDeEstado tone="warning" ponto>Avisos silenciados</SeloDeEstado>}
+        </p>
+      </div>
+      {/* Celular: número, nome e fechar na 1ª linha; os ícones na 2ª. */}
+      <div className="order-3 flex w-full items-center gap-1 sm:order-none sm:w-auto">
+        {navegacao}
+        <BotaoDeImprimir onImprimir={imprimir} ocupado={imprimindoRapido} menuAbaixo soIcone />
+        {zap && (
+          <a
+            href={`https://wa.me/${zap}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp do cliente"
+            title="WhatsApp do cliente"
+            className={BOTAO_DE_ICONE}
+          >
+            <ChatBubbleLeftRightIcon className="h-5 w-5" aria-hidden />
+          </a>
+        )}
+        <button type="button" onClick={() => setEditing(true)} aria-label="Editar pedido" title="Editar pedido" className={BOTAO_DE_ICONE}>
+          <PencilSquareIcon className="h-5 w-5" aria-hidden />
+        </button>
+        <RowActions rotulo="Mais ações do pedido" acoes={maisAcoes} />
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={variant === 'modal' ? 'Fechar' : 'Voltar'}
+        title={variant === 'modal' ? 'Fechar (Esc)' : 'Voltar'}
+        className={cn(
+          BOTAO_DE_ICONE,
+          'order-2 sm:order-none',
+          // Página no celular: a moldura (MobileShell, < 768px) já desenha o voltar.
+          variant === 'page' && 'max-md:hidden',
+        )}
+      >
+        {variant === 'modal' ? <XMarkIcon className="h-5 w-5" /> : <ArrowLeftIcon className="h-5 w-5" />}
+      </button>
+    </header>
+  );
+
+  const blocoAgora = (
+    <div className="flex flex-col gap-3">
+      {/* Disputa aberta tem prazo: fica acima de tudo. */}
+      {order.source === 'ifood' && (
+        <NegociacaoIfood pedidoId={order.id} aoResponder={recarregarSemPiscar} />
+      )}
+      <AgoraDoPedido
+        pedido={order}
+        detalhe={`Recebido ${formatOrderCreatedAt(order.created_at)} · ${ondeVai}`}
+      />
+      {agendado && <p className="text-body font-semibold text-brand-ink">Agendado para {agendado}</p>}
+      {doApp && (doApp.codigoEntrega || doApp.codigoRetirada || doApp.erro) && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="dados-app">
+          {doApp.codigoEntrega && (
+            <SeloDeEstado tone="neutral">Código de entrega <span className="ml-1 font-mono font-bold">{doApp.codigoEntrega}</span></SeloDeEstado>
+          )}
+          {doApp.codigoRetirada && (
+            <SeloDeEstado tone="neutral">Código de retirada <span className="ml-1 font-mono font-bold">{doApp.codigoRetirada}</span></SeloDeEstado>
+          )}
+          {doApp.erro && <span title={doApp.erro}><SeloDeEstado tone="danger" ponto>{doApp.nome} não recebeu o último status</SeloDeEstado></span>}
+        </div>
+      )}
+    </div>
+  );
+
+  const blocoItens = (
+    <div className="flex flex-col gap-2">
+      {/* Observação é instrução de cozinha: em cima dos itens. */}
+      {observacao && (
+        <p className="rounded-lg bg-warning-soft px-3 py-2.5 text-body leading-relaxed text-fg-token">
+          <span className="font-semibold text-warning-token">Observação: </span>
+          <span>{observacao}</span>
+        </p>
+      )}
+      <ItensDoPedido
+        order={order}
+        cashbackUsado={cashbackUsado}
+        acrescimo={manualSurcharge}
+        motivoDoAjuste={adjustmentReason}
+      />
+    </div>
+  );
+
+  const blocoEntrega = (
+    <div className="flex flex-col">
+      {/* Entrega iFood com espaço próprio (dono 24/11). Some sozinho em loja sem iFood Entrega. */}
+      {order.delivery_method === 'delivery' && !isCancelled && order.source !== '99food' && (
+        <EntregadorIfood pedidoId={order.id} aoMudarPedido={recarregarSemPiscar} comoCartao />
+      )}
+      <LinhaComIcone icone={<PhoneIcon />}>
+        {telefone ? (
+          <a href={`tel:${telefone}`} className="font-semibold tabular-nums hover:underline">{formatPhone(telefone)}</a>
+        ) : (
+          <span className="text-fg-muted-token">Sem telefone</span>
+        )}
+      </LinhaComIcone>
+      <LinhaComIcone
+        data-bloco="entrega"
+        icone={ehRetirada ? <BuildingStorefrontIcon /> : ehDigital ? <LinkIcon /> : <MapPinIcon />}
+        acao={ehEntrega && entrega.mapa ? (
+          <a href={urlSegura(entrega.mapa)} target="_blank" rel="noreferrer" className={ACAO_DA_LINHA}>
+            <MapPinIcon className="h-4 w-4" aria-hidden />
+            Ver no mapa
+          </a>
+        ) : null}
+      >
+        <p className="font-semibold">
+          {ehRetirada ? 'No balcão' : ehDigital ? 'Link de pagamento' : entrega.bairro || 'Entrega'}
+        </p>
+        {/* O endereço com o complemento, que é o que faz a entrega chegar. */}
+        {ehEntrega && !entrega.vazio && (
+          <div className="leading-snug text-fg-muted-token">
+            {entrega.linhas.map((linha) => <p key={linha}>{linha}</p>)}
+          </div>
+        )}
+        {/* Pino longe do que o cliente escreveu: o frete saiu pelo pino e o
+            entregador vai para onde ele aponta. Colado no endereço. */}
+        {ehEntrega && <AvisoEnderecoDivergente metadata={order.metadata} className="mt-1.5" />}
+      </LinhaComIcone>
+      {order.delivery_method === 'delivery' && !isCancelled && store?.slug && (
+        <LinhaComIcone icone={<TruckIcon />}>
+          <EntregadorDoPedido
+            storeSlug={store.slug}
+            pedidoId={order.id}
+            atual={order.entregador}
+            atualNome={order.entregador_nome}
+            origem={order.source}
+            aoMudarPedido={recarregarSemPiscar}
+            semIfood
+          />
+        </LinhaComIcone>
+      )}
+    </div>
+  );
+
+  const blocoPagamento = (
+    <div className="flex flex-col gap-3">
+      <LinhaComIcone icone={<BanknotesIcon />}>
+        <p className="font-semibold">{rotuloDePagamento(order.payment_method)}</p>
+        {troco && <p className="text-fg-muted-token" data-testid="troco-do-pedido">{troco}</p>}
+      </LinhaComIcone>
+      {isCancelled && order.cancel_reason && (
+        <p className="text-body text-fg-token">
+          <span className="text-fg-muted-token">Motivo: </span>
+          {order.cancel_reason}
+        </p>
+      )}
+      {pagamentoComCorpo && (
+        <PagamentoDoPedido
+          order={order}
+          payments={payments}
+          falta={amountDue}
+          onRegistrarPagamento={() => setRegistrandoPagamento(true)}
+          valorDaCobranca={chargeAmount}
+          onMudarValorDaCobranca={setChargeAmount}
+          onGerarCobranca={handleGenerateCharge}
+          gerandoCobranca={generatingCharge}
+          pixGerado={pixGerado}
+          onCopiarPix={handleCopyPix}
+        />
+      )}
+      {/* Some sozinho em loja sem emissão configurada. */}
+      <NotaFiscalPedido orderId={order.id} storeSlug={store?.slug || undefined} variant="barra" />
+    </div>
+  );
+
+  // Rodapé: o total, se está pago, e o UM botão de ouro da tela.
+  const rodape = (
+    <footer
+      className={cn(
+        'flex items-center gap-4 border-t border-border-token bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+        variant === 'page' && cn('sticky bottom-0 z-20 rounded-b-xl', ACIMA_DA_BARRA_DE_BAIXO),
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <Reais valor={order.total} className="block font-display text-2xl font-semibold tracking-tight text-fg-token" />
+        <p className="flex flex-wrap items-center gap-x-1.5 text-caption text-fg-muted-token">
+          <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-pill', PONTO[pagamento.tom])} />
+          <span>{pagamento.texto}</span>
+          {pagamento.falta !== undefined && <Reais valor={pagamento.falta} className="font-semibold text-fg-token" />}
+        </p>
+      </div>
+      {podeAvancar && nextAction && (
+        <Button
+          size="lg"
+          className="min-w-[11rem]"
+          onClick={() => handleAction(nextAction.action)}
+          isLoading={actionLoading === nextAction.action}
+          disabled={!!actionLoading}
+          title="Ctrl+Enter"
+          aria-keyshortcuts="Control+Enter"
+        >
+          {actionLoading === nextAction.action ? 'Salvando…' : nextAction.label}
+        </Button>
+      )}
+    </footer>
+  );
+
+  const corpoRola = variant === 'modal' && 'min-h-0 flex-1 overflow-y-auto overscroll-contain';
+  const raizDoMolde = cn(
+    'flex min-h-0 flex-col text-fg-token',
+    variant === 'modal' ? 'h-full flex-1' : 'rounded-xl border border-border-token bg-surface',
+  );
+  const tituloDaSecao = 'mb-1 font-display text-lead font-semibold text-fg-token';
+  const rotuloDaEntrega = ehRetirada ? 'Retirada' : ehDigital ? 'Cliente' : 'Entrega';
+
+  let tela: React.ReactNode;
+  if (molde === 'corrida') {
+    // Tudo à vista, numa rolagem só: agora → itens → entrega → pagamento.
+    tela = (
+      <div ref={raizRef} className={raizDoMolde} data-molde="corrida">
+        {cabecalho}
+        <div className={cn(corpoRola)}>
+          <div className="flex flex-col gap-7 px-5 py-5">
+            {blocoAgora}
+            <section aria-label="Itens">{blocoItens}</section>
+            <section aria-label={rotuloDaEntrega}>
+              <h2 className={tituloDaSecao}>{rotuloDaEntrega}</h2>
+              {blocoEntrega}
+            </section>
+            <section aria-label="Pagamento">
+              <h2 className={tituloDaSecao}>Pagamento</h2>
+              {blocoPagamento}
+            </section>
+          </div>
+        </div>
+        {rodape}
+      </div>
+    );
+  } else if (molde === 'comanda') {
+    // Janela larga: a comanda (itens) à esquerda, quem/onde/como pagou à direita.
+    tela = (
+      <div ref={raizRef} className={raizDoMolde} data-molde="comanda">
+        {cabecalho}
+        <div className={cn(corpoRola)}>
+          <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_26rem]">
+            <div className="flex flex-col gap-6 px-5 py-5 lg:px-7">
+              {blocoAgora}
+              <section aria-label="Itens">{blocoItens}</section>
+            </div>
+            <aside className="flex flex-col gap-6 border-border-token px-5 py-5 max-lg:border-t lg:self-stretch lg:border-l lg:bg-surface-2/40">
+              <section aria-label={rotuloDaEntrega}>
+                <h2 className={tituloDaSecao}>{rotuloDaEntrega}</h2>
+                {blocoEntrega}
+              </section>
+              <section aria-label="Pagamento">
+                <h2 className={tituloDaSecao}>Pagamento</h2>
+                {blocoPagamento}
+              </section>
+            </aside>
+          </div>
+        </div>
+        {rodape}
+      </div>
+    );
+  } else {
+    // Gaveta do gestor do iFood (dono 15/12): o agora em cima e três abas.
+    tela = (
+      <div ref={raizRef} className={raizDoMolde} data-molde="abas">
+        {cabecalho}
+        <div className={cn(corpoRola)}>
+          <div className="px-5 pb-4 pt-5">{blocoAgora}</div>
+          <AbasDeVisao<AbaDoPedido>
+            abas={[
+              { id: 'itens', rotulo: 'Itens', contagem: (order.items ?? []).length, controla: `${baseId}-itens` },
+              { id: 'entrega', rotulo: rotuloDaEntrega, controla: `${baseId}-entrega` },
+              {
+                id: 'pagamento',
+                rotulo: 'Pagamento',
+                ponto: amountDue > 0 ? { tom: 'atencao', motivo: 'falta receber' } : undefined,
+                controla: `${baseId}-pagamento`,
+              },
+            ]}
+            ativa={aba}
+            onMudar={setAba}
+            ariaLabel="Partes do pedido"
+            className={cn('px-5', variant === 'modal' && 'sticky top-0 z-10 bg-surface')}
+          />
+          {/* Os três painéis ficam montados (o entregador escolhido e o PIX
+              gerado não somem ao trocar de aba); `hidden` esconde. Sem classe
+              de display no painel: `flex` venceria o `hidden`. */}
+          <div id={`${baseId}-itens`} role="tabpanel" aria-label="Itens" hidden={aba !== 'itens'} className="px-5 py-4">
+            {blocoItens}
+          </div>
+          <div id={`${baseId}-entrega`} role="tabpanel" aria-label={rotuloDaEntrega} hidden={aba !== 'entrega'} className="px-5 py-2">
+            {blocoEntrega}
+          </div>
+          <div id={`${baseId}-pagamento`} role="tabpanel" aria-label="Pagamento" hidden={aba !== 'pagamento'} className="px-5 py-4">
+            {blocoPagamento}
+          </div>
+        </div>
+        {rodape}
+      </div>
+    );
+  }
+
   return (
     <>
-      <div ref={raizRef} className="flex flex-col gap-6">
-        {/* ── Quem e quando à esquerda, NA MESMA BORDA de tudo abaixo; à
-            direita a fila, Imprimir, Editar, ⋯ e fechar. O X antes do nome
-            empurrava o nome 48px para dentro e nada alinhava com ele. ─── */}
-        {/* Celular: nome e X na 1ª linha, ações na 2ª (largura toda). Antes a
-            fila de botões estourava a tela e o X ficava de fora. */}
-        <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-fg-token sm:text-3xl">
-              {order.customer_name || 'Cliente sem nome'}
-            </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-fg-muted-token">
-              {doApp && <MarcaDoApp app={doApp.app} tamanho="sm" />}
-              {doApp && (
-                <span className="font-semibold text-fg-token" data-testid="numero-app">
-                  {doApp.numero ? <>Pedido {doApp.nome} <span className="tabular-nums">#{doApp.numero}</span></> : `Pedido ${doApp.nome}`}
-                  {doApp.marca && <span className="font-normal text-fg-muted-token">{' · '}{doApp.marca}</span>}
-                  {doApp.quemEntrega && <span className="font-normal text-fg-muted-token">{' · '}{doApp.quemEntrega}</span>}
-                </span>
-              )}
-              {doApp && <span aria-hidden>·</span>}
-              <span className="font-semibold tabular-nums text-fg-token" title={`Pedido ${order.order_number}`}>
-                #{numeroCurto(order.order_number)}
-              </span>
-              <span aria-hidden>·</span>
-              <span>{formatOrderCreatedAt(order.created_at)}</span>
-              {canal && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>{canal}</span>
-                </>
-              )}
-            </p>
-          </div>
-          <div className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto">
-            <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} />
-            {navegacao}
-            <BotaoDeImprimir onImprimir={imprimir} ocupado={imprimindoRapido} menuAbaixo />
-            <Button variant="outline" onClick={() => setEditing(true)}>Editar</Button>
-            <RowActions rotulo="Mais ações do pedido" acoes={maisAcoes} />
-          </div>
-          <button
-              type="button"
-              onClick={onClose}
-              aria-label={variant === 'modal' ? 'Fechar' : 'Voltar'}
-              title={variant === 'modal' ? 'Fechar (Esc)' : 'Voltar'}
-              className={cn(
-                'order-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:order-none',
-                // Página no celular: a moldura (MobileShell, < 768px) já desenha o voltar.
-                variant === 'page' && 'max-md:hidden',
-              )}
-            >
-              {variant === 'modal' ? <XMarkIcon className="h-5 w-5" /> : <ArrowLeftIcon className="h-5 w-5" />}
-          </button>
-        </header>
+      {tela}
 
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
-          <div className="flex min-w-0 flex-col gap-5">
-            {/* Disputa aberta tem prazo: fica acima de tudo. */}
-            {order.source === 'ifood' && (
-              <NegociacaoIfood pedidoId={order.id} aoResponder={recarregarSemPiscar} />
-            )}
-
-            {doApp && (doApp.codigoEntrega || doApp.codigoRetirada || doApp.erro) && (
-              <div className="flex flex-wrap items-center gap-2" data-testid="dados-app">
-                {doApp.codigoEntrega && (
-                  <SeloDeEstado tone="neutral">Código de entrega <span className="ml-1 font-mono font-bold">{doApp.codigoEntrega}</span></SeloDeEstado>
-                )}
-                {doApp.codigoRetirada && (
-                  <SeloDeEstado tone="neutral">Código de retirada <span className="ml-1 font-mono font-bold">{doApp.codigoRetirada}</span></SeloDeEstado>
-                )}
-                {doApp.erro && <span title={doApp.erro}><SeloDeEstado tone="danger" ponto>{doApp.nome} não recebeu o último status</SeloDeEstado></span>}
-              </div>
-            )}
-
-            {/* ── A régua de status, plana ─────────────────────────────── */}
-            <LinhaDoTempoDoPedido pedido={order} />
-
-            {/* Entrega iFood com espaço próprio (dono 24/11). Some sozinho
-                em loja sem iFood Entrega. */}
-            {order.delivery_method === 'delivery' && !isCancelled && order.source !== '99food' && (
-              <EntregadorIfood pedidoId={order.id} aoMudarPedido={recarregarSemPiscar} comoCartao />
-            )}
-
-            {/* ── A ficha: para quem, para onde, quem leva, avisos ─────────
-                Três trilhos (Ficha.tsx): rótulo | valor | ação. Antes eram
-                duas metades (Cliente | Entrega) de alturas diferentes, com o
-                seletor de entregador espremido debaixo do endereço. */}
-            <div className="flex flex-col divide-y divide-border-token border-y border-border-token">
-              <LinhaDaFicha
-                rotulo="Cliente"
-                direita={zap ? (
-                  <a href={`https://wa.me/${zap}`} target="_blank" rel="noreferrer" className={cn(ACAO_DA_FICHA, SO_ICONE_NO_CELULAR)}>
-                    <ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden />
-                    <span className="sr-only sm:not-sr-only">WhatsApp</span>
-                  </a>
-                ) : null}
-              >
-                {telefone ? (
-                  <a href={`tel:${telefone}`} className="font-semibold tabular-nums hover:underline">{formatPhone(telefone)}</a>
-                ) : (
-                  <span className="text-fg-muted-token">Sem telefone</span>
-                )}
-                {typeof order.pedidos_do_cliente === 'number' && order.pedidos_do_cliente > 0 && (
-                  <p className="text-caption text-fg-muted-token">
-                    {order.pedidos_do_cliente === 1 ? 'Primeiro pedido' : `${order.pedidos_do_cliente}º pedido na loja`}
-                  </p>
-                )}
-              </LinhaDaFicha>
-
-              <LinhaDaFicha
-                data-bloco="entrega"
-                rotulo={ehRetirada ? 'Retirada' : ehDigital ? 'Cobrança' : 'Entrega'}
-                direita={ehEntrega && entrega.mapa ? (
-                  <a href={urlSegura(entrega.mapa)} target="_blank" rel="noreferrer" className={cn(ACAO_DA_FICHA, SO_ICONE_NO_CELULAR)}>
-                    <MapPinIcon className="h-4 w-4" aria-hidden />
-                    <span className="sr-only sm:not-sr-only">Ver no mapa</span>
-                  </a>
-                ) : null}
-              >
-                <p className="font-semibold">
-                  {ehRetirada ? 'No balcão' : ehDigital ? 'Link de pagamento' : entrega.bairro || 'Entrega'}
-                </p>
-                {/* O endereço com o complemento, que é o que faz a entrega chegar. */}
-                {ehEntrega && !entrega.vazio && (
-                  <div className="leading-snug text-fg-muted-token">
-                    {entrega.linhas.map((linha) => <p key={linha}>{linha}</p>)}
-                  </div>
-                )}
-                {/* Pino longe do que o cliente escreveu: o frete saiu pelo pino
-                    e o entregador vai para onde ele aponta. Tem que ser visto
-                    aqui, colado no endereço, antes de a entrega sair. */}
-                {ehEntrega && <AvisoEnderecoDivergente metadata={order.metadata} className="mt-1.5" />}
-              </LinhaDaFicha>
-
-              {agendado && (
-                <LinhaDaFicha rotulo="Agendado">
-                  <span className="font-medium">{agendado}</span>
-                </LinhaDaFicha>
-              )}
-
-              {order.delivery_method === 'delivery' && !isCancelled && store?.slug && (
-                <LinhaDaFicha rotulo="Entregador">
-                  <EntregadorDoPedido
-                    storeSlug={store.slug}
-                    pedidoId={order.id}
-                    atual={order.entregador}
-                    atualNome={order.entregador_nome}
-                    origem={order.source}
-                    aoMudarPedido={recarregarSemPiscar}
-                    semIfood
-                  />
-                </LinhaDaFicha>
-              )}
-
-              {/* Observação é instrução de cozinha: antes dos itens. */}
-              {(order.customer_notes || order.notes) && (
-                <LinhaDaFicha rotulo="Observação">
-                  <span className="font-medium leading-relaxed text-[var(--warning)]">{order.customer_notes || order.notes}</span>
-                </LinhaDaFicha>
-              )}
-
-              {/* Silenciar as mensagens automáticas deste pedido (balcão):
-                  enquanto ativo, o backend pula as notificações de status. */}
-              <LinhaDaFicha
-                rotulo="Avisos"
-                direita={
-                  <button
-                    type="button"
-                    onClick={handleToggleNotifications}
-                    disabled={togglingNotifications}
-                    aria-pressed={notificationsSuppressed}
-                    className={cn(ACAO_DA_FICHA, 'disabled:opacity-50')}
-                  >
-                    {notificationsSuppressed
-                      ? <><BellIcon className="h-4 w-4" aria-hidden />Voltar a avisar</>
-                      : <><BellSlashIcon className="h-4 w-4" aria-hidden />Silenciar</>}
-                  </button>
-                }
-              >
-                {notificationsSuppressed
-                  ? <span className="font-medium text-[var(--warning)]">Silenciados neste pedido</span>
-                  : <span className="text-fg-muted-token">WhatsApp a cada etapa</span>}
-              </LinhaDaFicha>
-            </div>
-
-            {/* ── O que foi pedido e a conta ───────────────────────────── */}
-            <ItensDoPedido
-              order={order}
-              cashbackUsado={cashbackUsado}
-              acrescimo={manualSurcharge}
-              motivoDoAjuste={adjustmentReason}
-              juntoDaConta={
-                // Some sozinho em loja sem emissão configurada.
-                <NotaFiscalPedido orderId={order.id} storeSlug={store?.slug || undefined} variant="barra" />
-              }
-            />
-          </div>
-
-          {/* ══ Coluna de contexto: total, pagamento, status e o passo ═══ */}
-          <ColunaDeContexto
-            // No modal a barra de baixo do celular fica coberta: o recuo de
-            // 62px deixava um vão com o fim do pedido aparecendo embaixo.
-            noCelular={variant === 'modal' ? 'grudada' : 'fixa'}
-            className={variant === 'modal' ? undefined : ACIMA_DA_BARRA_DE_BAIXO}
-            titulo="Pedido"
-            selo={<SeloDeEstado tone={estadoDoPedido.tone} ponto>{estadoDoPedido.rotulo}</SeloDeEstado>}
-            linhas={linhasDoContexto}
-            resumo={<>Total <strong className="font-semibold"><Reais valor={order.total} /></strong></>}
-            acao={
-              podeAvancar && nextAction ? (
-                <Button
-                  size="lg"
-                  onClick={() => handleAction(nextAction.action)}
-                  isLoading={actionLoading === nextAction.action}
-                  disabled={!!actionLoading}
-                  title="Ctrl+Enter"
-                  aria-keyshortcuts="Control+Enter"
-                >
-                  {actionLoading === nextAction.action ? 'Salvando…' : nextAction.label}
-                </Button>
-              ) : undefined
-            }
-          >
-            {temCorpo ? (
-              <div className="flex flex-col gap-3">
-                {isCancelled && order.cancel_reason && (
-                  <p className="text-body text-fg-token">
-                    <span className="text-fg-muted-token">Motivo: </span>
-                    {order.cancel_reason}
-                  </p>
-                )}
-                {troco && (
-                  <p className="text-body font-semibold text-fg-token" data-testid="troco-do-pedido">{troco}</p>
-                )}
-                {pagamentoComCorpo && (
-                  <PagamentoDoPedido
-                    order={order}
-                    payments={payments}
-                    falta={amountDue}
-                    onRegistrarPagamento={() => setRegistrandoPagamento(true)}
-                    valorDaCobranca={chargeAmount}
-                    onMudarValorDaCobranca={setChargeAmount}
-                    onGerarCobranca={handleGenerateCharge}
-                    gerandoCobranca={generatingCharge}
-                    pixGerado={pixGerado}
-                    onCopiarPix={handleCopyPix}
-                  />
-                )}
-              </div>
-            ) : null}
-          </ColunaDeContexto>
-        </div>
-      </div>
 
       {/* Edit Order Drawer */}
       {editing && (
