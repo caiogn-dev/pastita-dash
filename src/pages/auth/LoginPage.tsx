@@ -45,37 +45,17 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    // `dark` força os tokens dark luxe nesta tela — entrada é um momento de marca.
-    <div
-      className="dark relative min-h-screen flex items-center justify-center p-4 overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 26%, #1A1613 0%, #0F0D0B 58%, #070504 100%)',
-      }}
-    >
-      {/* Halo dourado ambiente atrás da logo */}
-      <div
-        aria-hidden
-        className="cdx-halo pointer-events-none absolute left-1/2 top-[26%] h-[440px] w-[440px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(222,190,121,0.18) 0%, rgba(222,190,121,0.06) 42%, transparent 70%)',
-        }}
-      />
-      {/* Vinheta sutil nas bordas */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(circle at 50% 40%, transparent 55%, rgba(0,0,0,0.45) 100%)' }}
-      />
-
+    // `dark` força os tokens escuros nesta tela — entrada é um momento de marca.
+    // 14/12 ("Passe"): fundo grafite liso, sem halo dourado nem vinheta. A marca
+    // é o logo e o nome; o brilho em volta só competia com eles.
+    <div className="dark relative min-h-screen flex items-center justify-center bg-canvas p-4">
       <div className="relative flex w-full max-w-md flex-col gap-8">
         {/* Logo + wordmark */}
         <div className="flex flex-col items-center">
           <motion.img
             src="/brand/symbol-256.png"
             alt="Cardapidex"
-            className="h-24 w-24 object-contain drop-shadow-[0_6px_24px_rgba(222,190,121,0.28)]"
+            className="h-20 w-20 object-contain"
             initial={{ opacity: 0, scale: 0.82, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
@@ -88,14 +68,6 @@ export const LoginPage: React.FC = () => {
           >
             Cardapidex
           </motion.span>
-          <motion.p
-            className="mt-3 text-sm text-fg-muted"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.34 }}
-          >
-            Faça login para continuar
-          </motion.p>
         </div>
 
         {/* Formulário */}
@@ -104,7 +76,7 @@ export const LoginPage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE, delay: 0.42 }}
         >
-          <Card variant="default" size="lg" className="border border-[var(--brand)]/15 shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+          <Card variant="default" size="lg">
             <form onSubmit={handleSubmit}>
               <div className="flex flex-col gap-6">
                 <Input
@@ -135,15 +107,6 @@ export const LoginPage: React.FC = () => {
           </Card>
         </motion.div>
 
-        {/* Footer */}
-        <motion.p
-          className="text-center text-sm text-fg-muted"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-        >
-          Plataforma de gestão para restaurantes
-        </motion.p>
       </div>
     </div>
   );
