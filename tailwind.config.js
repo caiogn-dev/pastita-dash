@@ -254,9 +254,9 @@ const config = {
       // TYPOGRAPHY
       // ============================================
       fontFamily: {
-        // 14/12 "Passe": Bricolage é a voz (título e número-herói), Instrument
+        // 15/12 "Comanda": Sofia Sans Condensed é a letra da comanda (número, título), Instrument
         // Sans é a interface. Cinzel fica só no logotipo (`font-brand`).
-        display: ['Bricolage Grotesque', 'Instrument Sans', 'system-ui', 'sans-serif'],
+        display: ['Sofia Sans Condensed', 'Instrument Sans', 'system-ui', 'sans-serif'],
         brand: ['Cinzel', 'Georgia', 'serif'],
         sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
       },

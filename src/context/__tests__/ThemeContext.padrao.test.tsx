@@ -19,13 +19,8 @@ beforeAll(() => {
   });
 });
 
-// A marca é Dark Luxe e o login é carvão com ouro — mas o painel abria no
-// tema claro, então o lojista via duas linguagens em dois cliques.
-//
-// O claro não é malfeito: é contido de propósito. O ouro #C9A24B dá 2,08:1
-// sobre fundo claro e reprovaria em AA como texto, por isso existe o
-// --brand-ink #846828. O efeito colateral correto é um ouro que quase não
-// aparece. No escuro o mesmo ouro dá 10:1 e a marca pode se mostrar.
+// 15/12 "Comanda" (DESIGN.md): o dono escolheu o tema CLARO para o painel.
+// Quem nunca escolheu abre no claro; a escolha salva continua mandando.
 
 const Espiao = () => {
   const { theme } = useTheme();
@@ -37,15 +32,15 @@ const renderizar = () => render(<ThemeProvider><Espiao /></ThemeProvider>);
 describe('tema padrão do painel', () => {
   beforeEach(() => localStorage.clear());
 
-  it('abre no escuro para quem nunca escolheu — é a linguagem da marca', () => {
+  it('abre no claro para quem nunca escolheu — escolha do dono em 15/12', () => {
     renderizar();
-    expect(screen.getByTestId('tema')).toHaveTextContent('dark');
+    expect(screen.getByTestId('tema')).toHaveTextContent('light');
   });
 
   it('respeita a escolha já salva pelo lojista', () => {
-    localStorage.setItem('cardapidex-theme', 'light');
+    localStorage.setItem('cardapidex-theme', 'dark');
     renderizar();
-    expect(screen.getByTestId('tema')).toHaveTextContent('light');
+    expect(screen.getByTestId('tema')).toHaveTextContent('dark');
   });
 
   it('respeita a escolha por "system"', () => {
@@ -57,6 +52,6 @@ describe('tema padrão do painel', () => {
   it('ignora valor inválido no armazenamento e cai no padrão', () => {
     localStorage.setItem('cardapidex-theme', 'roxo');
     renderizar();
-    expect(screen.getByTestId('tema')).toHaveTextContent('dark');
+    expect(screen.getByTestId('tema')).toHaveTextContent('light');
   });
 });

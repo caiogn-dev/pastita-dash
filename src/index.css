@@ -258,7 +258,8 @@ textarea::placeholder {
      raio e o primeiro degrau de elevação.
      `.superficie-alta` é a variante que se levanta (item clicável, menu). */
   .superficie {
-    @apply rounded-xl border border-border-token bg-surface shadow-repouso;
+    /* 15/12 "Comanda": papel = 12px (rounded-lg); 16px fica para gaveta e modal. */
+    @apply rounded-lg border border-border-token bg-surface shadow-repouso;
   }
 
   /* Caixa rebaixada DENTRO de um cartão (promoção semanal, regras de venda).
@@ -531,15 +532,17 @@ textarea::placeholder {
    Tipografia de exibição + scrollbar quente no dark
    ============================================ */
 
-/* Voz do painel (14/12): título de página e número-herói em Bricolage. */
+/* Letra da comanda (15/12, DESIGN.md): número do pedido, total, hora, título
+   de página e número-herói em Sofia Sans Condensed. Estreita como o cabeçalho
+   da comanda impressa; sem tracking negativo, que embola a letra estreita. */
 .font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
 }
 .metric-display {
   font-family: var(--font-display);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

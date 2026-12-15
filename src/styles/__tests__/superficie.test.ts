@@ -33,7 +33,8 @@ describe('superfície de cartão', () => {
     const bloco = css.slice(css.indexOf('.superficie'), css.indexOf('.superficie') + 400);
     expect(bloco).toContain('bg-surface');
     expect(bloco).toContain('border-border-token');
-    expect(bloco).toContain('rounded-xl');
+    // 15/12 "Comanda" (DESIGN.md): papel 12px; gaveta e modal 16px.
+    expect(bloco).toContain('rounded-lg');
     expect(bloco).toContain('shadow-repouso');
   });
 
