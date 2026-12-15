@@ -399,15 +399,18 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
               <LojaAtivaNoTopo />
             </div>
 
-            {/* O ponto de conexão colado na loja: é o estado DELA (recebendo
-                pedidos ao vivo), não do navegador. Solto no meio da barra, não
-                dizia de quê. */}
-            <span
-              className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${wsConnected ? 'bg-success-token' : 'bg-warning-token'}`}
-              title={wsConnected ? 'Recebendo pedidos ao vivo' : 'Sem conexão ao vivo — atualize a página'}
-              role="img"
-              aria-label={wsConnected ? 'Recebendo pedidos ao vivo' : 'Sem conexão ao vivo'}
-            />
+            {/* Ao vivo é o normal: não ocupa lugar. Só a FALTA dele aparece, com
+                ponto e palavra (14/12). O ponto verde sozinho, nas telas em que o
+                nome da loja mora na coluna, ficava órfão no canto e não dizia de quê. */}
+            {!wsConnected && (
+              <span
+                className="inline-flex flex-shrink-0 items-center gap-1.5 text-caption font-medium text-warning-token"
+                title="Sem conexão ao vivo — atualize a página"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-warning-token" aria-hidden />
+                Sem ao vivo
+              </span>
+            )}
           </div>
 
           <div className="w-px h-5 bg-chrome-border flex-shrink-0" />

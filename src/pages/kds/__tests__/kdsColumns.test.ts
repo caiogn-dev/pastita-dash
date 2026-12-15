@@ -51,7 +51,7 @@ describe('próximo passo do KDS', () => {
   });
 
   it('entrega pronta sai para entrega', () => {
-    expect(proximoPassoDoKds('ready', 'delivery')).toEqual({ status: 'out_for_delivery', label: 'Saiu p/ Entrega' });
+    expect(proximoPassoDoKds('ready', 'delivery')).toEqual({ status: 'out_for_delivery', label: 'Saiu p/ entrega' });
   });
 
   it('retirada pronta é retirada, não "saiu para entrega"', () => {

@@ -49,19 +49,19 @@ export const proximaAcaoDoPedido = (pedido: Order): ProximaAcao | null => {
 
     case 'preparing':
       return ehRetirada(pedido)
-        ? { status: 'ready', rotulo: 'Pronto p/ Retirada', cor: 'bg-indigo-500 hover:bg-indigo-600' }
-        : { status: 'out_for_delivery', rotulo: 'Saiu p/ Entrega', cor: 'bg-indigo-500 hover:bg-indigo-600' };
+        ? { status: 'ready', rotulo: 'Pronto p/ retirada', cor: 'bg-indigo-500 hover:bg-indigo-600' }
+        : { status: 'out_for_delivery', rotulo: 'Saiu p/ entrega', cor: 'bg-indigo-500 hover:bg-indigo-600' };
 
     case 'ready':
       // Numa entrega, `ready` só acontece por caminho antigo ou pela cozinha:
       // daqui ainda falta despachar. Numa retirada, o próximo é o cliente levar.
       return ehRetirada(pedido)
-        ? { status: 'delivered', rotulo: 'Retirado ✓', cor: 'bg-emerald-500 hover:bg-emerald-600' }
-        : { status: 'out_for_delivery', rotulo: 'Saiu p/ Entrega', cor: 'bg-indigo-500 hover:bg-indigo-600' };
+        ? { status: 'delivered', rotulo: 'Retirado', cor: 'bg-emerald-500 hover:bg-emerald-600' }
+        : { status: 'out_for_delivery', rotulo: 'Saiu p/ entrega', cor: 'bg-indigo-500 hover:bg-indigo-600' };
 
     case 'out_for_delivery':
     case 'shipped':
-      return { status: 'delivered', rotulo: 'Entregue ✓', cor: 'bg-emerald-500 hover:bg-emerald-600' };
+      return { status: 'delivered', rotulo: 'Entregue', cor: 'bg-emerald-500 hover:bg-emerald-600' };
 
     default:
       return null;
