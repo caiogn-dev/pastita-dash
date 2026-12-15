@@ -100,4 +100,20 @@ describe('ColunaDeContexto', () => {
     const alternar = screen.getByRole('button', { name: /ver cupom/i });
     expect(alternar.parentElement?.className).toMatch(/lg:hidden/);
   });
+
+  it('dentro de modal (grudada): gruda no fim da área que rola, sem espaçador', () => {
+    const { container } = render(
+      <ColunaDeContexto titulo="Pedido" noCelular="grudada" acao={<button type="button">Avançar</button>} />,
+    );
+    const coluna = screen.getByRole('complementary', { name: 'Pedido' });
+    expect(coluna.className).toMatch(/max-lg:sticky/);
+    expect(coluna.className).not.toMatch(/max-lg:fixed/);
+    expect(container.querySelector('div[aria-hidden].h-24')).toBeNull();
+  });
+
+  it('na página (padrão): barra fixa na tela, com espaçador atrás', () => {
+    const { container } = render(<ColunaDeContexto titulo="Pedido" acao={<button type="button">Avançar</button>} />);
+    expect(screen.getByRole('complementary', { name: 'Pedido' }).className).toMatch(/max-lg:fixed/);
+    expect(container.querySelector('div[aria-hidden].h-24')).not.toBeNull();
+  });
 });

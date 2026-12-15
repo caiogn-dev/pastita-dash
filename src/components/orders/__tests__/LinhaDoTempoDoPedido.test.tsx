@@ -124,16 +124,21 @@ describe('<LinhaDoTempoDoPedido />', () => {
     expect(itens[5]).toHaveTextContent('19:50');
   });
 
-  it('vertical no celular, horizontal a partir do sm', () => {
-    render(<LinhaDoTempoDoPedido pedido={ENTREGUE} />);
+  it('régua horizontal em todo tamanho; no celular os nomes somem e fica a etapa da vez', () => {
+    render(<LinhaDoTempoDoPedido pedido={{ ...ENTREGUE, status: 'preparing', ready_at: null, out_for_delivery_at: null, delivered_at: null }} />);
     const lista = screen.getByRole('list', { name: /andamento do pedido/i });
-    expect(lista.className).toMatch(/\bflex-col\b/);
-    expect(lista.className).toMatch(/\bsm:flex-row\b/);
+    expect(lista.className).toMatch(/\bflex-row\b/);
+    expect(lista.className).not.toMatch(/\bflex-col\b/);
+    const daVez = lista.parentElement?.querySelector('p.sm\\:hidden');
+    expect(daVez).not.toBeNull();
+    expect(daVez).toHaveTextContent(/preparo/i);
   });
 
   it('marca a etapa atual para leitor de tela', () => {
     render(<LinhaDoTempoDoPedido pedido={{ ...ENTREGUE, status: 'preparing', ready_at: null, out_for_delivery_at: null, delivered_at: null }} />);
-    expect(screen.getByText('Em preparo').closest('li')).toHaveAttribute('aria-current', 'step');
+    // a linha "da vez" do celular repete o nome (aria-hidden); a marca mora na lista
+    const lista = screen.getByRole('list', { name: /andamento do pedido/i });
+    expect(within(lista).getByText('Em preparo').closest('li')).toHaveAttribute('aria-current', 'step');
   });
 
   it('a etapa cancelada é pintada com a cor de perigo', () => {
@@ -142,7 +147,8 @@ describe('<LinhaDoTempoDoPedido />', () => {
         pedido={{ status: 'cancelled', delivery_method: 'delivery', created_at: ENTREGUE.created_at, cancelled_at: '2026-09-24T22:10:00Z' }}
       />,
     );
-    const item = screen.getByText('Cancelado').closest('li')!;
+    const lista = screen.getByRole('list', { name: /andamento do pedido/i });
+    const item = within(lista).getByText('Cancelado').closest('li')!;
     expect(item.innerHTML).toMatch(/--danger/);
     expect(item).toHaveTextContent('19:10');
   });

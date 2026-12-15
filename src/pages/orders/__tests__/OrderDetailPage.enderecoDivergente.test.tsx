@@ -100,6 +100,6 @@ test('retirada no balcão não alarma por endereço', async () => {
   mockGetOrder.mockResolvedValue(pedido({ delivery_method: 'pickup', metadata: { endereco_divergente: DIVERGENTE } }));
   render(<OrderDetailPage />);
 
-  await screen.findByText('Retirada no balcão');
+  await screen.findByText('No balcão');
   expect(screen.queryByTestId('aviso-endereco-divergente')).toBeNull();
 });

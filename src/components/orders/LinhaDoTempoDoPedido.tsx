@@ -14,21 +14,10 @@
  * etapa vermelha "Cancelado", com a hora. É o que responde "cancelou antes ou
  * depois de a cozinha começar?".
  *
- * Horizontal a partir do `sm`, vertical no celular — seis etapas lado a lado
- * numa tela de 360px viram rótulos de duas letras.
+ * Régua horizontal em todo tamanho; no celular os nomes das etapas somem e
+ * fica só a da vez embaixo (seis rótulos em 360px viravam duas letras).
  */
 import React from 'react';
-import {
-  BellAlertIcon,
-  CheckBadgeIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  FireIcon,
-  InboxArrowDownIcon,
-  ShoppingBagIcon,
-  TruckIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
 
 import { horaNoFuso } from '../../utils/fusoDeNegocio';
 import { duracaoLegivel } from '../../pages/orders/marcosDoPedido';
@@ -173,23 +162,6 @@ export function etapasDaLinhaDoTempo(pedido: PedidoDaLinhaDoTempo): EtapaDaLinha
   })));
 }
 
-const ICONE: Record<ChaveDaEtapa, typeof CheckIcon> = {
-  solicitado: InboxArrowDownIcon,
-  confirmado: CheckCircleIcon,
-  preparo: FireIcon,
-  pronto: BellAlertIcon,
-  saiu: TruckIcon,
-  fim: CheckBadgeIcon,
-  cancelado: XMarkIcon,
-};
-
-const CLASSE_DA_BOLINHA: Record<EstadoDaEtapaNaLinha, string> = {
-  concluida: 'border-[var(--brand)] bg-[var(--brand)] text-on-brand',
-  atual: 'border-[var(--brand)] bg-surface text-[var(--brand)] ring-4 ring-brand-soft',
-  futura: 'border-border-token bg-surface text-fg-muted-token',
-  cancelada: 'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]',
-};
-
 const CLASSE_DO_ROTULO: Record<EstadoDaEtapaNaLinha, string> = {
   concluida: 'text-fg-token',
   atual: 'font-semibold text-fg-token',
@@ -202,68 +174,61 @@ interface LinhaDoTempoDoPedidoProps {
   className?: string;
 }
 
+/** Cor do trecho de régua de cada etapa (computador). */
+const CLASSE_DA_REGUA: Record<EstadoDaEtapaNaLinha, string> = {
+  concluida: 'bg-[var(--brand)]',
+  atual: 'bg-[var(--brand)]',
+  futura: 'bg-border-token',
+  cancelada: 'bg-[var(--danger)]',
+};
+
+/**
+ * Régua em colunas iguais (15/12), cada etapa com o seu trecho aceso e o
+ * texto ALINHADO À ESQUERDA da coluna — as bolinhas centradas empurravam a
+ * primeira etapa ~45px para dentro e nada do resto da tela alinhava com ela
+ * ("torto", dono). No celular só a régua e, embaixo, a etapa da vez: a lista
+ * vertical de seis bolinhas comia meia tela antes do cliente.
+ */
 export const LinhaDoTempoDoPedido: React.FC<LinhaDoTempoDoPedidoProps> = ({ pedido, className }) => {
   const etapas = etapasDaLinhaDoTempo(pedido);
-  const retirada = ehRetirada(pedido.delivery_method);
+
+  const daVez = etapas.find((e) => e.estado === 'atual' || e.estado === 'cancelada')
+    ?? [...etapas].reverse().find((e) => e.estado === 'concluida');
 
   return (
-    <ol
-      aria-label="Andamento do pedido"
-      className={['flex flex-col gap-0 sm:flex-row', className].filter(Boolean).join(' ')}
-    >
-      {etapas.map((etapa, i) => {
-        const Icone = etapa.chave === 'fim' && retirada ? ShoppingBagIcon : ICONE[etapa.chave];
-        const proxima = etapas[i + 1];
-        // O trecho até a próxima etapa acende quando a próxima já foi
-        // alcançada — é o caminho que o pedido de fato percorreu.
-        const trechoPercorrido = proxima && proxima.estado !== 'futura';
-        const trechoCancelado = proxima?.estado === 'cancelada';
-
-        return (
+    <div className={className}>
+      <ol aria-label="Andamento do pedido" className="flex flex-row gap-1.5 sm:gap-2">
+        {etapas.map((etapa) => (
           <li
             key={etapa.chave}
             aria-current={etapa.estado === 'atual' ? 'step' : undefined}
-            className="relative flex min-h-[3.25rem] items-start gap-3 pb-3 sm:min-h-0 sm:flex-1 sm:flex-col sm:items-center sm:gap-1.5 sm:pb-0 sm:text-center"
+            className="flex min-w-0 flex-1 flex-col gap-2"
           >
-            {proxima && (
-              <span
-                aria-hidden="true"
-                className={[
-                  'absolute left-[15px] top-8 bottom-0 w-0.5 rounded-full',
-                  'sm:left-1/2 sm:right-auto sm:top-4 sm:bottom-auto sm:h-0.5 sm:w-full',
-                  trechoCancelado
-                    ? 'bg-[var(--danger)]'
-                    : trechoPercorrido
-                      ? 'bg-[var(--brand)]'
-                      : 'bg-border-token',
-                ].join(' ')}
-              />
-            )}
-            <span
-              className={[
-                'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors',
-                CLASSE_DA_BOLINHA[etapa.estado],
-              ].join(' ')}
-            >
-              {etapa.estado === 'concluida' ? (
-                <CheckIcon className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Icone className="h-4 w-4" aria-hidden="true" />
-              )}
-            </span>
-            <span className="flex min-w-0 flex-col pt-1 sm:items-center sm:px-1 sm:pt-0">
-              <span className={['text-xs leading-tight', CLASSE_DO_ROTULO[etapa.estado]].join(' ')}>
+            <span aria-hidden="true" className={['h-1 w-full rounded-full', CLASSE_DA_REGUA[etapa.estado]].join(' ')} />
+            {/* Celular: o nome da etapa fica só para leitor de tela; a da vez sai embaixo. */}
+            <span className="sr-only flex min-w-0 flex-col sm:not-sr-only">
+              <span className={['truncate text-caption leading-tight', CLASSE_DO_ROTULO[etapa.estado]].join(' ')}>
                 {etapa.rotulo}
               </span>
-              <span className="text-badge tabular-nums text-fg-muted-token">
-                {etapa.hora ?? ' '}
+              <span className="text-caption tabular-nums text-fg-muted-token">
+                {etapa.hora ?? '\u00a0'}
                 {etapa.hora && etapa.minutos !== null ? ` · ${duracaoLegivel(etapa.minutos)}` : null}
               </span>
             </span>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      {daVez && (
+        <p aria-hidden="true" className="mt-2 text-caption sm:hidden">
+          <span className={CLASSE_DO_ROTULO[daVez.estado]}>{daVez.rotulo}</span>
+          {daVez.hora && (
+            <span className="tabular-nums text-fg-muted-token">
+              {' · '}{daVez.hora}{daVez.minutos !== null ? ` · ${duracaoLegivel(daVez.minutos)}` : ''}
+            </span>
+          )}
+        </p>
+      )}
+    </div>
   );
 };
 

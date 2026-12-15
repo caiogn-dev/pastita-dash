@@ -7,10 +7,11 @@
  *
  * Nenhum botão aqui é ouro: o ouro da tela é o passo seguinte do pedido.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowTopRightOnSquareIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
 
-import { Button, Input } from '../../../components/ui';
+import { Button, CampoDeDinheiro } from '../../../components/ui';
+import { formatCurrency } from '../../../utils/formatters';
 import type { Order, Payment } from '../../../types';
 import { PAYMENT_RECORD_STATUS_LABELS, rotuloDePagamento } from '../../../utils/rotulosDeEstado';
 import { urlSegura } from '../../../utils/urlSegura';
@@ -108,6 +109,9 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
   pixGerado,
   onCopiarPix,
 }) => {
+  const [outroValor, setOutroValor] = useState(false);
+  const lido = Number(String(valorDaCobranca).replace(',', '.'));
+  const valorDigitado = valorDaCobranca !== '' && Number.isFinite(lido) ? lido : null;
   const saldo = saldoDoPedido(order);
   const link = order.pix_ticket_url || order.payment_url || order.payment_link || order.init_point || null;
   // Cobranças que não viraram dinheiro ficam recolhidas: um pedido pago com 3
@@ -134,24 +138,32 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
       {order.pix_code && <CodigoPix codigo={order.pix_code} onCopiar={onCopiarPix} />}
       {link && <LinkDePagamento href={link} />}
 
+      {/* PIX: um botão com o valor já escrito. O campo cru ("94.8", com
+          ponto) ao lado do botão era o que mais poluía a coluna; valor
+          diferente do saldo é raro e mora atrás de "Outro valor". */}
       {falta > 0 && (
-        <div className="flex items-center gap-2">
-          <div className="w-28 shrink-0">
-            <Input
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              aria-label="Valor da cobrança"
-              title="Valor da cobrança"
-              leftElement={<span className="text-caption text-fg-muted-token">R$</span>}
-              value={valorDaCobranca}
-              onChange={(e) => onMudarValorDaCobranca(e.target.value)}
+        <div className="flex flex-col gap-2">
+          {outroValor && (
+            <CampoDeDinheiro
+              rotulo="Valor da cobrança"
+              valor={valorDigitado}
+              onMudar={(v) => onMudarValorDaCobranca(v === null ? '' : String(v))}
             />
+          )}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="min-w-0 flex-1" onClick={onGerarCobranca} isLoading={gerandoCobranca}>
+              {gerandoCobranca ? 'Gerando…' : `Gerar cobrança PIX de ${formatCurrency(valorDigitado ?? falta)}`}
+            </Button>
           </div>
-          <Button variant="outline" className="min-w-0 flex-1" onClick={onGerarCobranca} isLoading={gerandoCobranca}>
-            {gerandoCobranca ? 'Gerando…' : 'Gerar cobrança PIX'}
-          </Button>
+          {!outroValor && (
+            <button
+              type="button"
+              onClick={() => setOutroValor(true)}
+              className="self-start text-caption font-medium text-fg-muted-token underline-offset-2 hover:text-fg-token hover:underline"
+            >
+              Outro valor
+            </button>
+          )}
         </div>
       )}
 

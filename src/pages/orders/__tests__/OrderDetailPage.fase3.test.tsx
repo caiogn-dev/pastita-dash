@@ -132,11 +132,11 @@ describe('OrderDetailPage — Fase 3 (F3 gerar cobrança PIX)', () => {
 
     render(<OrderDetailPage />);
 
-    // valor default = amount_due
-    const input = (await screen.findByLabelText('Valor da cobrança')) as HTMLInputElement;
-    expect(input.value).toBe('30');
+    // valor default = amount_due, escrito no próprio botão (15/12: sem campo cru na coluna)
+    const gerar = await screen.findByRole('button', { name: /Gerar cobrança PIX de R\$\s*30,00/i });
+    expect(screen.queryByLabelText('Valor da cobrança')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Gerar cobrança PIX/i }));
+    fireEvent.click(gerar);
 
     await waitFor(() => expect(mockGeneratePayment).toHaveBeenCalledWith('o1', { amount: 30, payment_method: 'pix' }));
 
@@ -150,9 +150,12 @@ describe('OrderDetailPage — Fase 3 (F3 gerar cobrança PIX)', () => {
     mockGeneratePayment.mockResolvedValue({ payment: { pix_code: 'X' }, order: { ...baseOrder, amount_due: 30 } });
 
     render(<OrderDetailPage />);
-    const input = (await screen.findByLabelText('Valor da cobrança')) as HTMLInputElement;
-    fireEvent.change(input, { target: { value: '15' } });
-    fireEvent.click(screen.getByRole('button', { name: /Gerar cobrança PIX/i }));
+    // Valor diferente do saldo mora atrás de "Outro valor"; o campo é de
+    // dinheiro (dígitos viram centavos): 1500 = R$ 15,00.
+    fireEvent.click(await screen.findByRole('button', { name: 'Outro valor' }));
+    const input = screen.getByLabelText('Valor da cobrança') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '1500' } });
+    fireEvent.click(screen.getByRole('button', { name: /Gerar cobrança PIX de R\$\s*15,00/i }));
 
     await waitFor(() => expect(mockGeneratePayment).toHaveBeenCalledWith('o1', { amount: 15, payment_method: 'pix' }));
   });

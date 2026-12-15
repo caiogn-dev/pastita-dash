@@ -61,43 +61,48 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
     >
       {orderId && (
         <>
-          {hasNav && (
-            <div className="flex items-center justify-between gap-3 border-b border-border-token bg-surface px-4 py-2 sm:px-6">
-              <button
-                type="button"
-                onClick={() => prevId && openOrder(prevId)}
-                disabled={!prevId}
-                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Pedido anterior"
-              >
-                <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Pedido anterior</span>
-              </button>
-              <span className="text-xs font-medium tabular-nums text-fg-muted-token" aria-live="polite">
-                {siblingIndex + 1} de {siblings!.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => nextId && openOrder(nextId)}
-                disabled={!nextId}
-                className="inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-medium text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Próximo pedido"
-              >
-                <span className="hidden sm:inline">Próximo pedido</span>
-                <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          )}
           {/* O botão principal mora na coluna de contexto do conteúdo
               (grudada no topo desta área que rola) — a barra de rodapé que
               pedia `pb-0` aqui saiu no redesign de 14/12. */}
-          <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          {/* Sem respiro embaixo abaixo de lg: lá a coluna do pedido vira barra
+              grudada (sticky), e o sticky para ANTES do padding — sobrava uma
+              fresta com o fim do pedido aparecendo por baixo da barra. */}
+          <div className="flex-1 overflow-y-auto px-4 pt-6 sm:px-8 lg:pb-6">
             <OrderDetailContent
               orderId={orderId}
               variant="modal"
               onClose={closeOrder}
               onOrderChanged={onOrderChanged}
               onNestedOpenChange={setNestedOpen}
+              navegacao={hasNav ? (
+                // A fila no cabeçalho, junto das outras ações (15/12): a faixa
+                // própria em cima comia uma linha e tinha a sua própria borda.
+                <div className="flex items-center rounded-lg border border-border-token">
+                  <button
+                    type="button"
+                    onClick={() => prevId && openOrder(prevId)}
+                    disabled={!prevId}
+                    className="flex h-10 w-9 items-center justify-center rounded-l-lg text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Pedido anterior"
+                    title="Pedido anterior"
+                  >
+                    <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <span className="sr-only text-caption font-medium tabular-nums text-fg-muted-token sm:not-sr-only sm:px-1" aria-live="polite">
+                    {siblingIndex + 1} de {siblings!.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => nextId && openOrder(nextId)}
+                    disabled={!nextId}
+                    className="flex h-10 w-9 items-center justify-center rounded-r-lg text-fg-token transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Próximo pedido"
+                    title="Próximo pedido"
+                  >
+                    <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : undefined}
             />
           </div>
         </>

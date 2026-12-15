@@ -20,12 +20,7 @@ import {
   BellIcon,
   BellSlashIcon,
   ChatBubbleLeftRightIcon,
-  ClockIcon,
-  HomeIcon,
-  LinkIcon,
   MapPinIcon,
-  PhoneIcon,
-  TruckIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { format } from 'date-fns';
@@ -33,7 +28,6 @@ import { ptBR } from 'date-fns/locale';
 import toast from 'react-hot-toast';
 
 import {
-  Aviso,
   Button,
   ColunaDeContexto,
   FalhaAoCarregar,
@@ -78,6 +72,7 @@ import { numeroCurto } from './quadroDoDia';
 import { EsqueletoDoPedido } from './detalhe/EsqueletoDoPedido';
 import { ItensDoPedido } from './detalhe/ItensDoPedido';
 import { PagamentoDoPedido, pagamentoTemCorpo, type PixGerado } from './detalhe/PagamentoDoPedido';
+import { ACAO_DA_FICHA, SO_ICONE_NO_CELULAR, LinhaDaFicha } from './detalhe/Ficha';
 import NotaFiscalPedido from './NotaFiscalPedido';
 import { Reais } from './detalhe/Reais';
 
@@ -176,10 +171,13 @@ export interface OrderDetailContentProps {
    * enquanto um sub-modal está por cima — senão o Escape fecharia os dois.
    */
   onNestedOpenChange?: (open: boolean) => void;
+  /** Anterior / próximo da fila (modal do quadro): mora no cabeçalho, à direita. */
+  navegacao?: React.ReactNode;
 }
 
 export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   orderId,
+  navegacao,
   onClose,
   onOrderChanged,
   variant = 'page',
@@ -608,61 +606,66 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   // gerado e não devolve estoque.
   if (!isCancelled) maisAcoes.push({ rotulo: 'Cancelar pedido', onClick: () => setShowCancelModal(true), destrutiva: true });
 
-  const LINK_COMO_BOTAO =
-    'inline-flex h-10 items-center gap-1.5 rounded border border-border-token bg-surface px-3 text-sm font-semibold text-fg-token transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
-
   return (
     <>
       <div ref={raizRef} className="flex flex-col gap-6">
-        {/* ── Quem e quando; Imprimir e Editar à mão, o resto no ⋯ ─────── */}
-        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-0 items-start gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={variant === 'modal' ? 'Fechar' : 'Voltar'}
-              title={variant === 'modal' ? 'Fechar (Esc)' : 'Voltar'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {variant === 'modal' ? <XMarkIcon className="h-5 w-5" /> : <ArrowLeftIcon className="h-5 w-5" />}
-            </button>
-            {doApp && <MarcaDoApp app={doApp.app} tamanho="lg" />}
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-fg-token sm:text-3xl">
-                {order.customer_name || 'Cliente sem nome'}
-              </h1>
-              {doApp?.marca && <p className="truncate text-caption font-semibold text-fg-muted-token">{doApp.marca}</p>}
+        {/* ── Quem e quando à esquerda, NA MESMA BORDA de tudo abaixo; à
+            direita a fila, Imprimir, Editar, ⋯ e fechar. O X antes do nome
+            empurrava o nome 48px para dentro e nada alinhava com ele. ─── */}
+        {/* Celular: nome e X na 1ª linha, ações na 2ª (largura toda). Antes a
+            fila de botões estourava a tela e o X ficava de fora. */}
+        <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-fg-token sm:text-3xl">
+              {order.customer_name || 'Cliente sem nome'}
+            </h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-fg-muted-token">
+              {doApp && <MarcaDoApp app={doApp.app} tamanho="sm" />}
               {doApp && (
-                <p className="text-body font-semibold text-fg-token" data-testid="numero-app">
+                <span className="font-semibold text-fg-token" data-testid="numero-app">
                   {doApp.numero ? <>Pedido {doApp.nome} <span className="tabular-nums">#{doApp.numero}</span></> : `Pedido ${doApp.nome}`}
+                  {doApp.marca && <span className="font-normal text-fg-muted-token">{' · '}{doApp.marca}</span>}
                   {doApp.quemEntrega && <span className="font-normal text-fg-muted-token">{' · '}{doApp.quemEntrega}</span>}
-                </p>
-              )}
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption text-fg-muted-token">
-                <span className="font-semibold tabular-nums text-fg-token" title={`Pedido ${order.order_number}`}>
-                  #{numeroCurto(order.order_number)}
                 </span>
-                <span aria-hidden>·</span>
-                <span>{formatOrderCreatedAt(order.created_at)}</span>
-                {canal && (
-                  <>
-                    <span aria-hidden>·</span>
-                    <span>{canal}</span>
-                  </>
-                )}
-              </p>
-            </div>
+              )}
+              {doApp && <span aria-hidden>·</span>}
+              <span className="font-semibold tabular-nums text-fg-token" title={`Pedido ${order.order_number}`}>
+                #{numeroCurto(order.order_number)}
+              </span>
+              <span aria-hidden>·</span>
+              <span>{formatOrderCreatedAt(order.created_at)}</span>
+              {canal && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{canal}</span>
+                </>
+              )}
+            </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto">
             <SeloDaOrigem pedido={order as { metadata?: Record<string, unknown> }} />
+            {navegacao}
             <BotaoDeImprimir onImprimir={imprimir} ocupado={imprimindoRapido} menuAbaixo />
             <Button variant="outline" onClick={() => setEditing(true)}>Editar</Button>
             <RowActions rotulo="Mais ações do pedido" acoes={maisAcoes} />
           </div>
+          <button
+              type="button"
+              onClick={onClose}
+              aria-label={variant === 'modal' ? 'Fechar' : 'Voltar'}
+              title={variant === 'modal' ? 'Fechar (Esc)' : 'Voltar'}
+              className={cn(
+                'order-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:order-none',
+                // Página no celular: a moldura (MobileShell, < 768px) já desenha o voltar.
+                variant === 'page' && 'max-md:hidden',
+              )}
+            >
+              {variant === 'modal' ? <XMarkIcon className="h-5 w-5" /> : <ArrowLeftIcon className="h-5 w-5" />}
+          </button>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="flex min-w-0 flex-col gap-5">
             {/* Disputa aberta tem prazo: fica acima de tudo. */}
             {order.source === 'ifood' && (
               <NegociacaoIfood pedidoId={order.id} aoResponder={recarregarSemPiscar} />
@@ -689,73 +692,48 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
               <EntregadorIfood pedidoId={order.id} aoMudarPedido={recarregarSemPiscar} comoCartao />
             )}
 
-            {/* Observação é instrução de cozinha: antes dos itens. */}
-            {(order.customer_notes || order.notes) && (
-              <Aviso tom="atencao" titulo="Observação">
-                <span className="leading-relaxed">{order.customer_notes || order.notes}</span>
-              </Aviso>
-            )}
-
-            {/* ── Para quem e para onde: uma faixa, duas metades ─────────
-                Telefone, "Delivery" e o endereço viviam em três lugares; é
-                uma pergunta só. */}
-            <section aria-label="Cliente e entrega" className="grid gap-x-8 gap-y-5 border-y border-border-token py-5 sm:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <h2 className="text-caption font-medium text-fg-muted-token">Cliente</h2>
-                {telefone ? (
-                  <a href={`tel:${telefone}`} className="inline-flex items-center gap-2 self-start text-lead font-semibold tabular-nums text-fg-token hover:underline">
-                    <PhoneIcon className="h-4 w-4 shrink-0 text-fg-muted-token" aria-hidden />
-                    {formatPhone(telefone)}
+            {/* ── A ficha: para quem, para onde, quem leva, avisos ─────────
+                Três trilhos (Ficha.tsx): rótulo | valor | ação. Antes eram
+                duas metades (Cliente | Entrega) de alturas diferentes, com o
+                seletor de entregador espremido debaixo do endereço. */}
+            <div className="flex flex-col divide-y divide-border-token border-y border-border-token">
+              <LinhaDaFicha
+                rotulo="Cliente"
+                direita={zap ? (
+                  <a href={`https://wa.me/${zap}`} target="_blank" rel="noreferrer" className={cn(ACAO_DA_FICHA, SO_ICONE_NO_CELULAR)}>
+                    <ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden />
+                    <span className="sr-only sm:not-sr-only">WhatsApp</span>
                   </a>
+                ) : null}
+              >
+                {telefone ? (
+                  <a href={`tel:${telefone}`} className="font-semibold tabular-nums hover:underline">{formatPhone(telefone)}</a>
                 ) : (
-                  <span className="text-body text-fg-muted-token">Sem telefone</span>
+                  <span className="text-fg-muted-token">Sem telefone</span>
                 )}
                 {typeof order.pedidos_do_cliente === 'number' && order.pedidos_do_cliente > 0 && (
                   <p className="text-caption text-fg-muted-token">
                     {order.pedidos_do_cliente === 1 ? 'Primeiro pedido' : `${order.pedidos_do_cliente}º pedido na loja`}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center gap-2 pt-1.5">
-                  {zap && (
-                    <a href={`https://wa.me/${zap}`} target="_blank" rel="noreferrer" className={LINK_COMO_BOTAO}>
-                      <ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden />
-                      Chamar no WhatsApp
-                    </a>
-                  )}
-                  {/* Silenciar as mensagens automáticas deste pedido (balcão):
-                      enquanto ativo, o backend pula as notificações de status. */}
-                  <button
-                    type="button"
-                    onClick={handleToggleNotifications}
-                    disabled={togglingNotifications}
-                    aria-pressed={notificationsSuppressed}
-                    title={notificationsSuppressed ? 'Voltar a avisar o cliente a cada etapa' : 'Silenciar os avisos de WhatsApp deste pedido'}
-                    className={cn(
-                      'inline-flex h-10 items-center gap-1.5 rounded px-2 text-caption font-medium transition-colors hover:bg-bg-hover disabled:opacity-50',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                      notificationsSuppressed ? 'text-[var(--warning)]' : 'text-fg-muted-token',
-                    )}
-                  >
-                    {notificationsSuppressed
-                      ? <><BellSlashIcon className="h-4 w-4" aria-hidden />Avisos silenciados</>
-                      : <><BellIcon className="h-4 w-4" aria-hidden />Avisando a cada etapa</>}
-                  </button>
-                </div>
-              </div>
+              </LinhaDaFicha>
 
-              <div data-bloco="entrega" className="flex min-w-0 flex-col gap-1.5 sm:border-l sm:border-border-token sm:pl-8">
-                <h2 className="text-caption font-medium text-fg-muted-token">
-                  {ehRetirada ? 'Retirada' : ehDigital ? 'Cobrança' : 'Entrega'}
-                </h2>
-                <p className="flex items-center gap-2 text-lead font-semibold text-fg-token">
-                  {ehRetirada ? <HomeIcon className="h-4 w-4 shrink-0 text-fg-muted-token" aria-hidden />
-                    : ehDigital ? <LinkIcon className="h-4 w-4 shrink-0 text-fg-muted-token" aria-hidden />
-                    : <TruckIcon className="h-4 w-4 shrink-0 text-fg-muted-token" aria-hidden />}
-                  {ehRetirada ? 'Retirada no balcão' : ehDigital ? 'Link de pagamento' : entrega.bairro || 'Entrega'}
+              <LinhaDaFicha
+                data-bloco="entrega"
+                rotulo={ehRetirada ? 'Retirada' : ehDigital ? 'Cobrança' : 'Entrega'}
+                direita={ehEntrega && entrega.mapa ? (
+                  <a href={urlSegura(entrega.mapa)} target="_blank" rel="noreferrer" className={cn(ACAO_DA_FICHA, SO_ICONE_NO_CELULAR)}>
+                    <MapPinIcon className="h-4 w-4" aria-hidden />
+                    <span className="sr-only sm:not-sr-only">Ver no mapa</span>
+                  </a>
+                ) : null}
+              >
+                <p className="font-semibold">
+                  {ehRetirada ? 'No balcão' : ehDigital ? 'Link de pagamento' : entrega.bairro || 'Entrega'}
                 </p>
                 {/* O endereço com o complemento, que é o que faz a entrega chegar. */}
                 {ehEntrega && !entrega.vazio && (
-                  <div className="text-body leading-snug text-fg-muted-token">
+                  <div className="leading-snug text-fg-muted-token">
                     {entrega.linhas.map((linha) => <p key={linha}>{linha}</p>)}
                   </div>
                 )}
@@ -763,35 +741,58 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
                     e o entregador vai para onde ele aponta. Tem que ser visto
                     aqui, colado no endereço, antes de a entrega sair. */}
                 {ehEntrega && <AvisoEnderecoDivergente metadata={order.metadata} className="mt-1.5" />}
-                {agendado && (
-                  <p className="flex items-center gap-1.5 text-body font-medium text-fg-token">
-                    <ClockIcon className="h-4 w-4 shrink-0 text-fg-muted-token" aria-hidden />
-                    Agendado: {agendado}
-                  </p>
-                )}
-                {((ehEntrega && entrega.mapa) || (order.delivery_method === 'delivery' && !isCancelled && store?.slug)) && (
-                  <div className="flex flex-wrap items-center gap-2 pt-1.5">
-                    {ehEntrega && entrega.mapa && (
-                      <a href={urlSegura(entrega.mapa)} target="_blank" rel="noreferrer" className={LINK_COMO_BOTAO}>
-                        <MapPinIcon className="h-4 w-4" aria-hidden />
-                        Ver no mapa
-                      </a>
-                    )}
-                    {order.delivery_method === 'delivery' && !isCancelled && store?.slug && (
-                      <EntregadorDoPedido
-                        storeSlug={store.slug}
-                        pedidoId={order.id}
-                        atual={order.entregador}
-                        atualNome={order.entregador_nome}
-                        origem={order.source}
-                        aoMudarPedido={recarregarSemPiscar}
-                        semIfood
-                      />
-                    )}
-                  </div>
-                )}
-              </div>
-            </section>
+              </LinhaDaFicha>
+
+              {agendado && (
+                <LinhaDaFicha rotulo="Agendado">
+                  <span className="font-medium">{agendado}</span>
+                </LinhaDaFicha>
+              )}
+
+              {order.delivery_method === 'delivery' && !isCancelled && store?.slug && (
+                <LinhaDaFicha rotulo="Entregador">
+                  <EntregadorDoPedido
+                    storeSlug={store.slug}
+                    pedidoId={order.id}
+                    atual={order.entregador}
+                    atualNome={order.entregador_nome}
+                    origem={order.source}
+                    aoMudarPedido={recarregarSemPiscar}
+                    semIfood
+                  />
+                </LinhaDaFicha>
+              )}
+
+              {/* Observação é instrução de cozinha: antes dos itens. */}
+              {(order.customer_notes || order.notes) && (
+                <LinhaDaFicha rotulo="Observação">
+                  <span className="font-medium leading-relaxed text-[var(--warning)]">{order.customer_notes || order.notes}</span>
+                </LinhaDaFicha>
+              )}
+
+              {/* Silenciar as mensagens automáticas deste pedido (balcão):
+                  enquanto ativo, o backend pula as notificações de status. */}
+              <LinhaDaFicha
+                rotulo="Avisos"
+                direita={
+                  <button
+                    type="button"
+                    onClick={handleToggleNotifications}
+                    disabled={togglingNotifications}
+                    aria-pressed={notificationsSuppressed}
+                    className={cn(ACAO_DA_FICHA, 'disabled:opacity-50')}
+                  >
+                    {notificationsSuppressed
+                      ? <><BellIcon className="h-4 w-4" aria-hidden />Voltar a avisar</>
+                      : <><BellSlashIcon className="h-4 w-4" aria-hidden />Silenciar</>}
+                  </button>
+                }
+              >
+                {notificationsSuppressed
+                  ? <span className="font-medium text-[var(--warning)]">Silenciados neste pedido</span>
+                  : <span className="text-fg-muted-token">WhatsApp a cada etapa</span>}
+              </LinhaDaFicha>
+            </div>
 
             {/* ── O que foi pedido e a conta ───────────────────────────── */}
             <ItensDoPedido
@@ -808,7 +809,10 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
 
           {/* ══ Coluna de contexto: total, pagamento, status e o passo ═══ */}
           <ColunaDeContexto
-            className={ACIMA_DA_BARRA_DE_BAIXO}
+            // No modal a barra de baixo do celular fica coberta: o recuo de
+            // 62px deixava um vão com o fim do pedido aparecendo embaixo.
+            noCelular={variant === 'modal' ? 'grudada' : 'fixa'}
+            className={variant === 'modal' ? undefined : ACIMA_DA_BARRA_DE_BAIXO}
             titulo="Pedido"
             selo={<SeloDeEstado tone={estadoDoPedido.tone} ponto>{estadoDoPedido.rotulo}</SeloDeEstado>}
             linhas={linhasDoContexto}
