@@ -1,23 +1,32 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ProductsPage } from '../ProductsPage';
 import * as storesApi from '../../../services/storesApi';
 
+// Onde a página levou: a linha abre `/stores/:loja/products/:id`.
+const Onde: React.FC = () => <span data-testid="onde">{useLocation().pathname}</span>;
+
 const renderPage = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // MemoryRouter porque a página navega para o importador a partir do estado
-  // vazio (22/09). Renderizar sem Router testava a página num contexto que
-  // nunca existe no app.
+  // Rota de verdade: a página navega para o importador (vazio) e para a
+  // página do produto (linha), relativo a `/stores/:loja/products`.
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/stores/ce/products']}>
       <QueryClientProvider client={client}>
-        <ProductsPage />
+        <Routes>
+          <Route path="/stores/:storeId/products" element={<ProductsPage />} />
+          <Route path="*" element={<Onde />} />
+        </Routes>
       </QueryClientProvider>
     </MemoryRouter>,
   );
 };
+
+// A Tabela desenha a linha duas vezes no jsdom (cartão do celular + tabela do
+// desktop; quem esconde um dos dois é o CSS). Os testes olham a tabela.
+const tabela = async () => within(await screen.findByRole('table'));
 
 // O motivo do erro e o PDF passam pelo cliente da API; aqui só importa a tela.
 jest.mock('../../../services/api', () => ({
@@ -33,7 +42,7 @@ jest.mock('../../../services/storesApi', () => ({
   getProducts: jest.fn(),
   getProductTypes: jest.fn(),
   updateCategory: jest.fn(),
-  updateProduct: jest.fn(),
+  updateProduct: jest.fn().mockResolvedValue({}),
   updateProductStock: jest.fn(),
 }));
 
@@ -91,17 +100,50 @@ beforeEach(() => {
   (storesApi.getProductTypes as any).mockResolvedValue([]);
 });
 
-test('renders categories and products', async () => {
+test('lista os produtos com a categoria, o preço e o estado', async () => {
   renderPage();
-  await waitFor(() => expect(screen.getAllByText('Almoço').length).toBeGreaterThan(0));
-  expect(screen.getByText('Arroz')).toBeInTheDocument();
+  const t = await tabela();
+  expect(await t.findByText('Arroz')).toBeInTheDocument();
+  expect(t.getByText('Almoço')).toBeInTheDocument();
+  expect(t.getByText('6,80')).toBeInTheDocument();
+  expect(t.getByText('No ar')).toBeInTheDocument();
+});
+
+test('um botão de ouro só: Novo produto; o resto mora no ⋯', async () => {
+  renderPage();
+  await tabela();
+  expect(screen.getByRole('button', { name: /novo produto/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mais ações do cardápio' }));
+  for (const item of ['Organizar categorias', 'Nova categoria', 'Reajustar preços', 'Baixar PDF']) {
+    expect(screen.getByRole('menuitem', { name: item })).toBeInTheDocument();
+  }
+});
+
+test('a linha abre a página do produto', async () => {
+  renderPage();
+  const t = await tabela();
+  fireEvent.click(await t.findByRole('row', { name: 'Abrir Arroz' }));
+  expect(await screen.findByTestId('onde')).toHaveTextContent('/stores/ce/products/p1');
+});
+
+test('link antigo com ?abrir=<id> cai na página do produto', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <MemoryRouter initialEntries={['/stores/ce/products?abrir=p1']}>
+      <QueryClientProvider client={client}>
+        <Routes>
+          <Route path="/stores/:storeId/products" element={<ProductsPage />} />
+          <Route path="*" element={<Onde />} />
+        </Routes>
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByTestId('onde')).toHaveTextContent('/stores/ce/products/p1');
 });
 
 // Quando a busca de produtos cai SEM cache, `productsQuery.data` fica undefined e
-// `products` vira []. Antes, a página apenas renderizava um cardápio vazio (as
-// categorias sem nenhum item) — dizendo ao lojista que o cardápio sumiu, quando
-// na verdade a consulta é que falhou. Mesmo engano de "zeros/vazios enganosos"
-// já corrigido em Clientes/Pagamentos, agora na tela de Cardápio.
+// `products` vira []. Mostrar um cardápio vazio diria ao lojista que o cardápio
+// sumiu, quando foi a consulta que falhou.
 describe('cardápio: falha na busca de produtos sem cache', () => {
   test('mostra erro acionável em vez de um cardápio vazio silencioso', async () => {
     (storesApi.getProducts as any).mockRejectedValue(new Error('boom'));
@@ -110,8 +152,8 @@ describe('cardápio: falha na busca de produtos sem cache', () => {
     await waitFor(() =>
       expect(screen.getByText('Não foi possível carregar o cardápio')).toBeInTheDocument(),
     );
-    // Não pode fingir que a loja não tem produtos.
     expect(screen.queryByText('Arroz')).not.toBeInTheDocument();
+    expect(screen.queryByText('Seu cardápio ainda está vazio')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /tentar novamente/i })).toBeInTheDocument();
   });
 
@@ -128,10 +170,9 @@ describe('cardápio: falha na busca de produtos sem cache', () => {
     );
   });
 
-  // Durante o retry o React Query tira a query de `error` e a devolve para
-  // `pending` (isError=false) ainda sem dados. Não pode reexpor o cardápio vazio
-  // nessa janela — que pode durar timeouts/retries inteiros.
-  test('durante o refetch (sem dados) mostra carregando, não o cardápio vazio', async () => {
+  // Durante o retry o React Query devolve a query para `pending` ainda sem
+  // dados. Não pode reexpor o cardápio vazio nessa janela.
+  test('durante o refetch (sem dados) mostra o esqueleto, não o cardápio vazio', async () => {
     let concluirSegunda: (v: unknown) => void = () => {};
     (storesApi.getProducts as any)
       .mockRejectedValueOnce(new Error('boom'))
@@ -143,25 +184,22 @@ describe('cardápio: falha na busca de produtos sem cache', () => {
     const botao = await screen.findByRole('button', { name: /tentar novamente/i });
     fireEvent.click(botao);
 
-    // Refetch em voo: o erro/retry some e no lugar aparece o estado de carregando
-    // (não o cardápio vazio). O produto real NÃO reaparece até a busca concluir.
     await waitFor(() =>
-      expect(screen.getByText('Carregando o cardápio…')).toBeInTheDocument(),
+      expect(screen.getByRole('status', { name: 'Carregando o cardápio…' })).toBeInTheDocument(),
     );
     expect(screen.queryByRole('button', { name: /tentar novamente/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Arroz')).not.toBeInTheDocument();
 
-    // Busca conclui com dados → o produto aparece.
     concluirSegunda({
       results: [
         { id: 'p1', name: 'Arroz', price: 6.8, stock_quantity: 1, track_stock: false, status: 'active', category: 'a', sort_order: 0 },
       ],
     });
-    await waitFor(() => expect(screen.getByText('Arroz')).toBeInTheDocument());
+    expect(await (await tabela()).findByText('Arroz')).toBeInTheDocument();
   });
 });
 
-describe('navegação do cardápio (06/10)', () => {
+describe('abas, categoria e organizar (14/12)', () => {
   beforeEach(() => {
     (storesApi.getCategories as any).mockResolvedValue([
       { id: 'a', name: 'Almoço', sort_order: 1, is_active: true },
@@ -169,16 +207,66 @@ describe('navegação do cardápio (06/10)', () => {
     ]);
     (storesApi.getProducts as any).mockResolvedValue({
       results: [
-        { id: 'p1', name: 'Arroz', price: 6.8, track_stock: false, status: 'active', category: 'a', sort_order: 0 },
-        { id: 'p2', name: 'Suco', price: 8, track_stock: true, stock_quantity: 0, status: 'active', category: 'b', sort_order: 0 },
+        { id: 'p1', name: 'Arroz', price: 6.8, track_stock: false, status: 'active', category: 'a', sort_order: 0, main_image_url: 'x.jpg' },
+        { id: 'p2', name: 'Suco', price: 8, track_stock: true, stock_quantity: 0, status: 'active', category: 'b', sort_order: 0, main_image_url: 'x.jpg' },
         { id: 'p3', name: 'Refri', price: 6, track_stock: false, status: 'inactive', category: 'b', sort_order: 1 },
       ],
     });
     Element.prototype.scrollIntoView = jest.fn();
   });
 
-  test('trilho de categorias com contagem; tocar rola até a categoria', async () => {
+  test('as abas trazem a contagem do cardápio inteiro', async () => {
     renderPage();
+    await tabela();
+    expect(screen.getByRole('tab', { name: /todos/i })).toHaveTextContent('3');
+    expect(screen.getByRole('tab', { name: /sem estoque/i })).toHaveTextContent('1');
+    expect(screen.getByRole('tab', { name: /sem foto/i })).toHaveTextContent('1');
+  });
+
+  test('aba "Pausados" mostra só o pausado', async () => {
+    renderPage();
+    const t = await tabela();
+    await t.findByText('Arroz');
+    fireEvent.click(screen.getByRole('tab', { name: /pausados/i }));
+    await waitFor(() => expect(t.queryByText('Arroz')).not.toBeInTheDocument());
+    expect(t.getByText('Refri')).toBeInTheDocument();
+  });
+
+  test('aba "Sem estoque" usa a régua de quem controla estoque', async () => {
+    renderPage();
+    const t = await tabela();
+    await t.findByText('Arroz');
+    fireEvent.click(screen.getByRole('tab', { name: /sem estoque/i }));
+    await waitFor(() => expect(t.queryByText('Arroz')).not.toBeInTheDocument());
+    expect(t.getByText('Suco')).toBeInTheDocument();
+    expect(t.getByText('Sem estoque')).toBeInTheDocument();
+  });
+
+  test('filtro de categoria recorta a lista', async () => {
+    renderPage();
+    const t = await tabela();
+    await t.findByText('Arroz');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Categoria' }), { target: { value: 'b' } });
+    await waitFor(() => expect(t.queryByText('Arroz')).not.toBeInTheDocument());
+    expect(t.getByText('Suco')).toBeInTheDocument();
+  });
+
+  test('pausar em massa manda o status de cada marcado', async () => {
+    renderPage();
+    const t = await tabela();
+    await t.findByText('Arroz');
+    fireEvent.click(t.getByRole('checkbox', { name: 'Selecionar: Abrir Arroz' }));
+    fireEvent.click(t.getByRole('checkbox', { name: 'Selecionar: Abrir Suco' }));
+    fireEvent.click(within(screen.getByRole('region', { name: 'Ações em massa' })).getByRole('button', { name: 'Pausar' }));
+    await waitFor(() => expect(storesApi.updateProduct).toHaveBeenCalledWith('p1', { status: 'inactive' }));
+    expect(storesApi.updateProduct).toHaveBeenCalledWith('p2', { status: 'inactive' });
+  });
+
+  test('organizar categorias: trilho com contagem; tocar rola até a categoria', async () => {
+    renderPage();
+    await tabela();
+    fireEvent.click(screen.getByRole('button', { name: 'Mais ações do cardápio' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Organizar categorias' }));
     const trilho = await screen.findByRole('navigation', { name: /categorias/i });
     const bebidas = await waitFor(() => {
       const b = Array.from(trilho.querySelectorAll('button')).find((x) => /Bebidas/.test(x.textContent || ''));
@@ -189,33 +277,14 @@ describe('navegação do cardápio (06/10)', () => {
     fireEvent.click(bebidas);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
-
-  test('filtro rápido "Pausados" mostra só o pausado', async () => {
-    renderPage();
-    await screen.findByText('Arroz');
-    fireEvent.click(screen.getByRole('tab', { name: /pausados/i }));
-    await waitFor(() => expect(screen.queryByText('Arroz')).not.toBeInTheDocument());
-    expect(screen.getByText('Refri')).toBeInTheDocument();
-    // "Suco" ainda aparece no bloco "O que pede atenção" (sem estoque) — fora da lista.
-  });
-
-  test('o card "Sem estoque" aplica o mesmo filtro', async () => {
-    renderPage();
-    await screen.findByText('Arroz');
-    fireEvent.click(screen.getByRole('button', { name: /sem estoque/i }));
-    await waitFor(() => expect(screen.queryByText('Arroz')).not.toBeInTheDocument());
-    // Na lista E no bloco "O que pede atenção".
-    expect(screen.getAllByText('Suco').length).toBeGreaterThanOrEqual(2);
-  });
 });
 
-// 01/12: dono mudou o preço "de/por" no modal, clicou Salvar e, ao reabrir,
-// o preço velho voltava. O banco gravava; o `onSaved` só recarregava
-// categorias/tipos e o modal reabria com o produto da lista em cache.
-test('salvar no modal de produto rebusca a lista de produtos', async () => {
+// Criar produto continua no modal (variações e receita precisam do produto
+// gravado). Ao salvar, a lista é rebuscada — senão o item novo não aparece.
+test('salvar no modal de novo produto rebusca a lista de produtos', async () => {
   renderPage();
-  await screen.findByText('Arroz');
-  fireEvent.click(screen.getByText('Arroz'));
+  await (await tabela()).findByText('Arroz');
+  fireEvent.click(screen.getByRole('button', { name: /novo produto/i }));
   await waitFor(() => expect(modalProps.atual).toBeDefined());
   const antes = (storesApi.getProducts as jest.Mock).mock.calls.length;
   modalProps.atual!.onSaved();
