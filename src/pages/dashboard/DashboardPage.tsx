@@ -36,6 +36,8 @@ import ForecastPanel from '../../components/dashboard/ForecastPanel';
 import { CarrinhosAbandonadosCard } from '../../components/dashboard/CarrinhosAbandonadosCard';
 import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
 import type { ProjectHealth } from '../../types/dashboard';
+import { ACIMA_DA_BARRA_DE_BAIXO } from '../../mobile/acimaDaBarraDeBaixo';
+import { cn } from '../../utils/cn';
 import { separarAgenda } from '../orders/quadroDoDia';
 import type { AlertaDeSaude } from './alertasDeSaude';
 import { tarefasDoInicio } from './paraFazerAgora';
@@ -45,20 +47,6 @@ import { ChameHoje } from './ChameHoje';
 import { AvaliacoesDoInicio } from './AvaliacoesDoInicio';
 import { SaudeDoSistema } from './SaudeDoSistema';
 
-/**
- * Saudação por faixa do dia.
- *
- * Parece enfeite e não é: a home abre igual às 6h e às 22h, e o operador usa o
- * painel em pé, entre um pedido e outro. A saudação é o sinal barato de que a
- * tela CARREGOU e é a sua — junto com o nome da loja, resolve a pergunta "estou
- * na loja certa?" antes de qualquer número.
- */
-function saudacaoDoDia(): string {
-  const h = new Date().getHours();
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
-}
 
 type Comparativo = { variacao_pct: number | null; rotulo: string };
 
@@ -117,6 +105,9 @@ export const DashboardPage: React.FC = () => {
   const [loadError, setLoadError] = useState(false);
   const [healthLoading, setHealthLoading] = useState(true);
   const [refreshedAt, setRefreshedAt] = useState(new Date());
+  // Bolinha de atualizar gira até a próxima rodada de dados chegar.
+  const [atualizando, setAtualizando] = useState(false);
+  useEffect(() => setAtualizando(false), [refreshedAt]);
   // Resposta velha não pinta por cima da nova (troca de loja, recarga
   // seguida depois de mexer em dois pedidos).
   const geracao = useRef(0);
@@ -260,25 +251,10 @@ export const DashboardPage: React.FC = () => {
   const quadroSemDados = quadro === null && quadroFalhou;
 
   return (
-    <PageShell
-      // A saudação nomeia a loja: com multi-loja, abrir na loja errada é caro.
-      titulo={`${saudacaoDoDia()}${store?.name ? `, ${store.name}` : ''}!`}
-      acoes={
-        <>
-          <span className="text-caption text-fg-muted-token">
-            Atualizado às {refreshedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            leftIcon={<ArrowPathIcon className="h-4 w-4" />}
-            onClick={() => void loadData()}
-          >
-            Atualizar agora
-          </Button>
-        </>
-      }
-    >
+    // Dono 15/12: sem cabeçalho ("tira esse cabeçalho boa tarde… esse espaço em
+    // branco não gostei"). A loja já está no topo do painel; os dados se
+    // atualizam pela bolinha do canto, sem recarregar a página.
+    <PageShell titulo="Início" tituloOculto>
       <OnboardingWizard
         open={wizardOpen}
         steps={buildWizardSteps(storeId)}
@@ -370,6 +346,23 @@ export const DashboardPage: React.FC = () => {
       {user?.is_staff && (
         <SaudeDoSistema projectHealth={projectHealth} healthLoading={healthLoading} storeRoute={storeRoute} />
       )}
+
+      <Button
+        variant="outline"
+        aria-label="Atualizar"
+        title={`Atualizado às ${refreshedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`}
+        disabled={atualizando}
+        onClick={() => {
+          setAtualizando(true);
+          void loadData();
+        }}
+        className={cn(
+          'fixed bottom-5 right-5 z-40 h-11 w-11 rounded-full border-0 bg-surface p-0 shadow-flutuante disabled:cursor-wait disabled:opacity-100',
+          ACIMA_DA_BARRA_DE_BAIXO,
+        )}
+      >
+        <ArrowPathIcon className={cn('h-5 w-5', atualizando && 'animate-spin')} />
+      </Button>
     </PageShell>
   );
 };

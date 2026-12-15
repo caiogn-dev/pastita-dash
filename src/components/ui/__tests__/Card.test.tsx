@@ -32,18 +32,21 @@ describe('Card (canônico)', () => {
 });
 
 describe('Badge (canônico)', () => {
-  it('tone success aplica token semântico verde', () => {
+  // 15/12 "Comanda" (DESIGN.md, regra 4): estado é ponto + palavra — sem
+  // fundo colorido. A pílula pintada voltar é exatamente o que este teste barra.
+  it('tone success é ponto + palavra verde, sem fundo', () => {
     render(<Badge tone="success">OK</Badge>);
     const el = screen.getByText('OK');
-    expect(el.className).toContain('bg-[var(--success-soft)]');
     expect(el.className).toContain('text-[var(--success)]');
+    expect(el.className).toContain('before:bg-current');
+    expect(el.className).not.toMatch(/(^|\s)bg-/);
   });
 
-  it('tone brand preserva identidade da marca', () => {
+  it('tone brand é etiqueta cinza — ouro nunca é fundo', () => {
     render(<Badge tone="brand">Marca</Badge>);
     const el = screen.getByText('Marca');
-    expect(el.className).toContain('bg-brand-soft');
-    expect(el.className).toContain('text-brand-ink');
+    expect(el.className).toContain('bg-surface-2');
+    expect(el.className).not.toContain('bg-brand-soft');
   });
 
   it('tone neutral aplica surface-2', () => {

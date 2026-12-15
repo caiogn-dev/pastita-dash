@@ -69,6 +69,12 @@ export interface PageShellProps {
    * trabalho que ocupam a tela — Pedidos, KDS, PDV.
    */
   variante?: 'documento' | 'quadro';
+  /**
+   * Título só para leitor de tela: some o cabeçalho visível inteiro (trilha,
+   * título, ações). Para a tela cujo conteúdo já diz onde se está — o Início
+   * (dono 15/12: "tira esse cabeçalho… esse espaço em branco não gostei").
+   */
+  tituloOculto?: boolean;
   children: React.ReactNode;
   className?: string;
 }
@@ -83,6 +89,7 @@ export const PageShell: React.FC<PageShellProps> = ({
   children,
   className,
   variante = 'documento',
+  tituloOculto = false,
 }) => {
   // Sem trilha própria, vale a do menu (a casca entrega via contexto).
   const automatica = useContext(TrilhaAutomatica);
@@ -103,6 +110,9 @@ export const PageShell: React.FC<PageShellProps> = ({
         className,
       )}
     >
+      {tituloOculto ? (
+        <h1 className="sr-only">{titulo}</h1>
+      ) : (
       <header className={cn('flex flex-col', quadro ? 'gap-1' : 'gap-3')}>
         {temTrilha && (
           <nav aria-label="Trilha de navegação">
@@ -138,10 +148,10 @@ export const PageShell: React.FC<PageShellProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <h1
                 className={cn(
-                  // `font-display` é a voz do painel (Bricolage desde 14/12; antes
-                  // Cinzel). Peso 600 e tracking negativo: o título é a âncora
-                  // da tela, não mais um rótulo.
-                  'font-display font-semibold tracking-tight text-fg-token',
+                  // `font-display` é a letra da comanda (Sofia Sans Condensed
+                  // desde 15/12, DESIGN.md). Peso 700, sem tracking negativo:
+                  // letra estreita embola se apertar mais.
+                  'font-display font-bold text-fg-token',
                   quadro ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl',
                 )}
               >
@@ -158,6 +168,7 @@ export const PageShell: React.FC<PageShellProps> = ({
           {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
         </div>
       </header>
+      )}
 
       {filtros && (
         <div className="flex flex-wrap items-center justify-between gap-3">{filtros}</div>

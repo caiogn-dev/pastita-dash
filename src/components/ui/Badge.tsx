@@ -44,12 +44,20 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const BASE = 'inline-flex items-center rounded font-semibold';
 
+/* 15/12 "Comanda" (DESIGN.md): estado é PONTO + PALAVRA. A pílula de fundo
+   colorido (82 usos) pintava a tela de amarelo, azul e verde sem avisar nada;
+   agora o tom colorido vira um ponto na cor e a palavra na mesma cor, sem
+   fundo. O neutro continua etiqueta cinza (marca, canal, "Primeiro pedido"),
+   e `brand` também — ouro nunca é fundo. */
+const PONTO_ANTES =
+  "px-0 font-medium before:content-[''] before:mr-1.5 before:inline-block before:h-[7px] before:w-[7px] before:shrink-0 before:rounded-full before:bg-current";
+
 const TONES: Record<BadgeTone, string> = {
-  brand: 'bg-brand-soft text-brand-ink',
-  success: 'bg-[var(--success-soft)] text-[var(--success)]',
-  warning: 'bg-[var(--warning-soft)] text-[var(--warning)]',
-  danger: 'bg-[var(--danger-soft)] text-[var(--danger)]',
-  info: 'bg-[var(--info-soft)] text-[var(--info)]',
+  brand: 'bg-surface-2 text-fg-token',
+  success: cn('text-[var(--success)]', PONTO_ANTES),
+  warning: cn('text-[var(--warning)]', PONTO_ANTES),
+  danger: cn('text-[var(--danger)]', PONTO_ANTES),
+  info: cn('text-[var(--info)]', PONTO_ANTES),
   neutral: 'bg-surface-2 text-fg-muted-token',
 };
 
@@ -95,7 +103,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     return (
       <span
         ref={ref}
-        className={cn(BASE, TONES[resolvedTone], SIZES[size] ?? SIZES.md, className)}
+        className={cn(BASE, SIZES[size] ?? SIZES.md, TONES[resolvedTone], className)}
         {...props}
       />
     );
