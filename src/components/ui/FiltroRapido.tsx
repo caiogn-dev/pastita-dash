@@ -100,7 +100,7 @@ export function FiltroRapido<T extends string = string>({
                 <span
                   className={cn(
                     'tabular-nums',
-                    alerta ? TOM[o.tom as NonNullable<OpcaoDeFiltro['tom']>] : escolhida ? 'text-brand-ink' : 'text-fg-muted-token',
+                    alerta ? TOM[o.tom as NonNullable<OpcaoDeFiltro['tom']>] : escolhida ? 'text-fg-token' : 'text-fg-muted-token',
                   )}
                 >
                   {o.contagem}

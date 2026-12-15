@@ -164,7 +164,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-bg-hover transition-colors border-b border-border-token last:border-0"
               >
                 {/* Avatar */}
-                <span className="flex items-center justify-center h-9 w-9 rounded-full bg-brand-soft text-brand-ink text-xs font-bold flex-shrink-0">
+                <span className="flex items-center justify-center h-9 w-9 rounded-full bg-surface-2 text-fg-muted-token text-xs font-bold flex-shrink-0">
                   {customer.name.slice(0, 2).toUpperCase()}
                 </span>
                 {/* Info */}

@@ -40,10 +40,12 @@ export interface AbasDeVisaoProps<T extends string = string> {
   className?: string;
 }
 
+// 15/12 "Comanda": a contagem é número, não pílula. Pede ação = número na cor
+// do estado; o resto fica em tinta 2. Pílula colorida em cada aba gritava junto.
 const TOM_DA_CONTAGEM = {
-  neutro: 'bg-surface-2 text-fg-muted-token',
-  atencao: 'bg-warning-soft text-warning-token',
-  perigo: 'bg-danger-soft text-danger-token',
+  neutro: 'text-fg-muted-token',
+  atencao: 'text-warning-token',
+  perigo: 'text-danger-token',
 } as const;
 
 export function AbasDeVisao<T extends string = string>({
@@ -115,7 +117,7 @@ export function AbasDeVisao<T extends string = string>({
                 'text-body font-medium transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
                 selecionada
-                  ? 'border-brand text-brand-ink'
+                  ? 'border-brand text-fg-token'
                   : 'border-transparent text-fg-muted-token hover:text-fg-token',
               )}
             >
@@ -123,8 +125,8 @@ export function AbasDeVisao<T extends string = string>({
               {typeof aba.contagem === 'number' && (
                 <span
                   className={cn(
-                    'min-w-[1.5rem] rounded-pill px-1.5 py-0.5 text-center text-xs font-bold tabular-nums',
-                    pedeAcao ? TOM_DA_CONTAGEM[aba.tom!] : selecionada ? 'bg-brand-soft text-brand-ink' : TOM_DA_CONTAGEM.neutro,
+                    'font-display text-[0.9375rem] font-bold tabular-nums',
+                    pedeAcao ? TOM_DA_CONTAGEM[aba.tom!] : selecionada ? 'text-fg-token' : TOM_DA_CONTAGEM.neutro,
                   )}
                 >
                   {aba.contagem}

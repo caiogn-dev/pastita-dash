@@ -1,21 +1,7 @@
-// Paleta de avatar 100% dentro da identidade Dark Luxe (carvão + ouro):
-// variações de ouro/bronze/oliva/cobre — diferenciáveis entre si, mas nenhuma
-// foge da marca (nada de azul/roxo/verde/rosa).
-const PALETTE = [
-  '#C9A24B', // ouro (marca)
-  '#A67C2E', // ouro escuro
-  '#8C6D3F', // bronze
-  '#B0895A', // camelo
-  '#7A6A4F', // oliva acinzentado
-  '#9C7C38', // ocre
-  '#6E5A2E', // oliva escuro
-  '#5C5248', // carvão quente
-];
-
-export function getAvatarColor(name: string): string {
-  const sum = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return PALETTE[sum % PALETTE.length];
-}
+// 15/12 "Comanda": avatar é cinza — iniciais em tinta 2 sobre o rebaixado.
+// Cor na tela é estado (folha/âmbar/tomate/azul) ou "a vez" (ouro); um avatar
+// colorido por nome competia com os dois e não dizia nada.
+export const CLASSE_DO_AVATAR = 'bg-surface-2 text-fg-muted-token';
 
 export function getInitials(name?: string, phone?: string): string {
   if (name) return name.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2);

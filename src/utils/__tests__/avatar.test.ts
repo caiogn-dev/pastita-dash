@@ -1,16 +1,8 @@
-import { getAvatarColor, getInitials } from '../avatar';
+import { CLASSE_DO_AVATAR, getInitials } from '../avatar';
 
-describe('getAvatarColor', () => {
-  it('retorna sempre uma string hex válida', () => {
-    const color = getAvatarColor('João');
-    expect(color).toMatch(/^#[0-9a-fA-F]{6}$/);
-  });
-  it('retorna a mesma cor para o mesmo nome', () => {
-    expect(getAvatarColor('Maria')).toBe(getAvatarColor('Maria'));
-  });
-  it('funciona com string vazia', () => {
-    const color = getAvatarColor('');
-    expect(color).toMatch(/^#[0-9a-fA-F]{6}$/);
+describe('CLASSE_DO_AVATAR', () => {
+  it('é cinza: nada de cor de marca nem de estado', () => {
+    expect(CLASSE_DO_AVATAR).toBe('bg-surface-2 text-fg-muted-token');
   });
 });
 

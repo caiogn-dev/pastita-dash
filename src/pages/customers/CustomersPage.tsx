@@ -42,7 +42,7 @@ import { downloadBlob } from '../../services/reports';
 import { useStore, useDebounce } from '../../hooks';
 import { useCustomerStats } from '../../hooks/queries/useCustomerStats';
 import { useConfirm } from '../../hooks/useConfirm';
-import { getAvatarColor, getInitials } from '../../utils/avatar';
+import { CLASSE_DO_AVATAR, getInitials } from '../../utils/avatar';
 import { publicEmail } from '../../utils/internalEmail';
 import { estadoDaLista } from '../../utils/estadoDaLista';
 import { buscaInicialDaUrl } from './buscaPelaUrl';
@@ -455,10 +455,7 @@ export const CustomersPage: React.FC = () => {
                 cabecalho: 'Cliente',
                 render: (c) => (
                   <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                      style={{ backgroundColor: getAvatarColor(c.user_name || c.user_email || '') }}
-                    >
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${CLASSE_DO_AVATAR}`}>
                       {getInitials(c.user_name, c.whatsapp || c.phone)}
                     </div>
                     <div className="min-w-0">

@@ -44,7 +44,7 @@ export function ClienteDoPedido({ wiz, onEscolhido }: { wiz: NewOrderWizard; onE
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span
             aria-hidden
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-sm font-bold text-fg-muted-token"
           >
             {iniciais(c.name)}
           </span>

@@ -23,7 +23,7 @@ import { getErrorMessage } from '../../services';
 import type { StoreCustomer, StoreCustomerAddress } from '../../services/storesApi';
 import { useStore } from '../../hooks';
 import { useCustomerOrders } from '../../hooks/queries/useCustomerOrders';
-import { getAvatarColor, getInitials } from '../../utils/avatar';
+import { CLASSE_DO_AVATAR, getInitials } from '../../utils/avatar';
 import { publicEmail } from '../../utils/internalEmail';
 import { useOrderDetailModal } from '../../hooks/useOrderDetailModal';
 import { cashbackService, type CashbackClienteRow } from '../../services/cashback';
@@ -221,10 +221,9 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-token">
           <div className="flex items-center gap-3">
             {(() => {
-              const bg = getAvatarColor(customer.user_name || customer.user_email || '');
               const initials = getInitials(customer.user_name, customer.whatsapp || customer.phone);
               return (
-                <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ backgroundColor: bg }}>
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${CLASSE_DO_AVATAR}`}>
                   {initials}
                 </div>
               );

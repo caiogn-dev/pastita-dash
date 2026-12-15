@@ -109,13 +109,15 @@ const ItemDeMenu: React.FC<{
     'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body transition-colors duration-200',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
     itemAtivo
-      ? 'bg-brand-soft font-semibold text-brand-ink'
+      ? 'bg-brand-soft font-semibold text-fg-token'
       : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
   );
 
+  // 15/12 "Comanda": onde você está = fundo rebaixado + texto em tinta + ÍCONE
+  // em ouro. Texto dourado lia como link e brigava com o ouro da "vez" na tela.
   const miolo = (
     <>
-      <Icone className="h-4 w-4 shrink-0" />
+      <Icone className={cn('h-4 w-4 shrink-0', itemAtivo && 'text-brand-ink')} />
       <span className={cn('truncate', rotuloOculto ? 'sr-only' : ENTRADA)}>{item.name}</span>
       {item.badge && !rotuloOculto && (
         <span className="ml-auto rounded-full bg-surface-2 px-1.5 py-0.5 text-badge font-bold text-fg-muted-token">
@@ -397,7 +399,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                     'transition-colors duration-200',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     estaAtiva
-                      ? 'bg-brand-soft text-brand-ink'
+                      ? 'bg-brand-soft text-fg-token'
                       : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                   )}
                 >
@@ -470,7 +472,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                   // Acender os dois (seção e item) era dourado em dobro. Recolhida,
                   // a seção é a única pista e continua acesa.
                   estaAtiva && (miolo || !estaAberta)
-                    ? 'bg-brand-soft text-brand-ink'
+                    ? 'bg-brand-soft text-fg-token'
                     : estaAtiva
                       ? 'text-fg-token'
                       : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'

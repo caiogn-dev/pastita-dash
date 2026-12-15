@@ -63,7 +63,10 @@ export interface StatCardProps {
 
 const VALUE_TONE: Record<StatCardTone, string> = {
   default: 'text-fg-token',
-  brand: 'text-brand-ink',
+  // 15/12 "Comanda": número é tinta. O ouro marca só "a vez" (etapa, menu,
+  // pedido aberto); 94 números dourados diluíam o sinal. tone="brand" fica
+  // aceito para não mexer nos chamadores, mas desenha como o padrão.
+  brand: 'text-fg-token',
   warning: 'text-[var(--warning)]',
   success: 'text-[var(--success)]',
   danger: 'text-[var(--danger)]',
@@ -147,7 +150,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               // tabular-nums: sem isso os dígitos mudam de largura e o número
               // "pula" a cada atualização em tempo real — o painel parece
               // instável mesmo quando o dado está certo.
-              'mt-1 font-display text-3xl font-semibold leading-none tracking-tight tabular-nums',
+              'mt-1 font-display text-3xl font-bold leading-none tabular-nums',
               VALUE_TONE[tone]
             )}
           >
