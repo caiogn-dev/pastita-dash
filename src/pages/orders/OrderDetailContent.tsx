@@ -564,6 +564,13 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
   const troco = textoDoTroco(order.change_for, order.change_due);
   const pixGerado = generatedPix as PixGerado | null;
   const pagamentoComCorpo = pagamentoTemCorpo(order, payments, amountDue, pixGerado);
+  // Registrar e desfazer devolvem o pedido refeito; a lista vem do servidor de novo.
+  const aoMudarPagamento = async (atualizado: Order) => {
+    setOrder(atualizado);
+    onOrderChanged?.(atualizado);
+    const frescas = await paymentsService.getByOrder(atualizado.id).catch(() => payments);
+    setPayments(frescas);
+  };
 
   // Pagamento = ponto + palavra (DIRECAO, regra 3). O quanto falta vem junto:
   // é o número que o caixa precisa.
@@ -800,6 +807,8 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
           gerandoCobranca={generatingCharge}
           pixGerado={pixGerado}
           onCopiarPix={handleCopyPix}
+          storeSlug={store?.slug || undefined}
+          onPagamentoDesfeito={aoMudarPagamento}
         />
       )}
       {/* Some sozinho em loja sem emissão configurada. */}
@@ -892,12 +901,7 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
         isOpen={registrandoPagamento}
         order={order}
         onClose={() => setRegistrandoPagamento(false)}
-        onRegistrado={async (atualizado) => {
-          setOrder(atualizado);
-          onOrderChanged?.(atualizado);
-          const frescas = await paymentsService.getByOrder(atualizado.id).catch(() => payments);
-          setPayments(frescas);
-        }}
+        onRegistrado={aoMudarPagamento}
       />
 
       {/* Cancelar pede o motivo — 0 dos 37 cancelados tinham motivo em 19/09. */}

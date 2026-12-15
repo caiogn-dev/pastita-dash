@@ -15,6 +15,7 @@ import { formatCurrency } from '../../../utils/formatters';
 import type { Order, Payment } from '../../../types';
 import { PAYMENT_RECORD_STATUS_LABELS, rotuloDePagamento } from '../../../utils/rotulosDeEstado';
 import { urlSegura } from '../../../utils/urlSegura';
+import { DesfazerLancamento } from '../../../components/orders/DesfazerLancamento';
 import { saldoDoPedido, podeRegistrarPagamento } from '../saldoDoPedido';
 import { Reais } from './Reais';
 
@@ -38,6 +39,9 @@ export interface PagamentoDoPedidoProps {
   gerandoCobranca: boolean;
   pixGerado: PixGerado | null;
   onCopiarPix: (codigo: string) => void;
+  storeSlug?: string;
+  /** Lançamento à mão desfeito: devolve o pedido refeito. */
+  onPagamentoDesfeito?: (atualizado: Order) => void;
 }
 
 /** Código PIX visível e truncado: se o navegador negar a área de
@@ -108,6 +112,8 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
   gerandoCobranca,
   pixGerado,
   onCopiarPix,
+  storeSlug,
+  onPagamentoDesfeito,
 }) => {
   const [outroValor, setOutroValor] = useState(false);
   const lido = Number(String(valorDaCobranca).replace(',', '.'));
@@ -210,6 +216,17 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
                       Abrir cobrança
                     </a>
                   )}
+                  {/* Só o que foi lançado à mão se desfaz aqui; o do
+                      gateway é estorno (CE-2612151525: débito lançado
+                      em cima do link já pago no crédito). */}
+                  {p.status === 'completed' && p.lancamento_manual && !p.lancamento_manual.desfeito_em && onPagamentoDesfeito && (
+                    <DesfazerLancamento
+                      orderId={order.id}
+                      paymentId={p.id}
+                      storeSlug={storeSlug}
+                      onDesfeito={onPagamentoDesfeito}
+                    />
+                  )}
                   <Reais valor={p.amount} className="font-semibold text-fg-token" />
                 </span>
               </li>
@@ -228,7 +245,9 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
                 <span className="min-w-0 truncate">
                   {rotuloDePagamento(p.payment_method)}
                   {' · '}
-                  {PAYMENT_RECORD_STATUS_LABELS[p.status] ?? p.status}
+                  {p.lancamento_manual?.desfeito_em
+                    ? `Desfeito${p.lancamento_manual.desfeito_por ? ` por ${p.lancamento_manual.desfeito_por}` : ''}`
+                    : (PAYMENT_RECORD_STATUS_LABELS[p.status] ?? p.status)}
                 </span>
                 <Reais valor={p.amount} />
               </li>
