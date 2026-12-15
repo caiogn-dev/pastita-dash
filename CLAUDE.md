@@ -46,6 +46,15 @@ Current production API may still use `backend.pastita.com.br` until DNS/backend 
 
 > Antes de 07/ago a navegação era a navbar horizontal e a `Sidebar.tsx` era código morto. Inverteu: a navbar media a largura e empurrava o excedente para um dropdown "Mais", então funções sumiam conforme o tamanho da janela.
 
+## Design System
+Read DESIGN.md before visual or UI work: it defines the fonts, colors, spacing, and
+aesthetic direction. Ask the user before departing from it. When reviewing or QA-ing
+UI, flag code that doesn't match DESIGN.md.
+
+Identidade "Comanda" (dono, 15/12): tema claro padrão, um botão preto por tela, ouro só
+marca a vez (nunca fundo), estado = ponto + palavra (nada de pílula colorida), conta escrita
+como comanda, números em Sofia Sans Condensed (`font-display`).
+
 ## Chassi de página
 
 Toda página usa `PageShell` (`src/components/ui`): trilha → título → descrição → ações → filtros → conteúdo. Não monte cabeçalho à mão.
