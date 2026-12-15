@@ -277,6 +277,14 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
   const { logout } = useAuthStore();
   const navigate = useNavigate();
   const wsConnected = useWsConnected();
+  // A conexão leva um ou dois segundos para subir a cada carregamento. Sem a
+  // folga, "Sem ao vivo" piscava em toda tela aberta. Só avisa depois de 5 s.
+  const [semAoVivo, setSemAoVivo] = useState(false);
+  useEffect(() => {
+    if (wsConnected) { setSemAoVivo(false); return undefined; }
+    const t = window.setTimeout(() => setSemAoVivo(true), 5000);
+    return () => window.clearTimeout(t);
+  }, [wsConnected]);
   const { accounts, selectedAccount, setSelectedAccount } = useAccountStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -402,7 +410,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
             {/* Ao vivo é o normal: não ocupa lugar. Só a FALTA dele aparece, com
                 ponto e palavra (14/12). O ponto verde sozinho, nas telas em que o
                 nome da loja mora na coluna, ficava órfão no canto e não dizia de quê. */}
-            {!wsConnected && (
+            {semAoVivo && (
               <span
                 className="inline-flex flex-shrink-0 items-center gap-1.5 text-caption font-medium text-warning-token"
                 title="Sem conexão ao vivo — atualize a página"
