@@ -66,7 +66,7 @@ export const NaRua: React.FC<Props> = ({
           <article key={r.id} className="flex flex-col gap-2.5 rounded-xl border bg-surface-2 p-3" style={{ borderColor: rotaDestacada === r.numero ? cor : undefined }}>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => onDestacar(r.numero)} title="Destacar no mapa" className="flex min-w-0 items-center gap-2 text-left">
-                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-[#0f0d0b]" style={{ background: cor }}>
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-sm font-extrabold text-[#0f0d0b]" style={{ background: cor }}>
                   {r.entregador.nome.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-col leading-tight">
@@ -121,7 +121,7 @@ export const NaRua: React.FC<Props> = ({
                 return (
                   <li key={p.id} className={cn('grid grid-cols-[22px_minmax(0,1fr)_auto_auto] items-center gap-2 border-t border-border-token px-0.5 py-1.5 text-xs', feita && 'opacity-60')}>
                     <span
-                      className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[10px] font-extrabold"
+                      className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-badge font-extrabold"
                       style={{ borderColor: cor, background: feita ? cor : 'transparent', color: feita ? '#0f0d0b' : cor }}
                       title={p.status === 'nao_entregue' ? `Não entregue${p.motivo ? `: ${p.motivo}` : ''}` : undefined}
                     >
