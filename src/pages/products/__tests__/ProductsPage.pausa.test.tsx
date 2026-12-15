@@ -66,6 +66,10 @@ const renderPage = () => {
   );
 };
 
+// A Tabela desenha a linha duas vezes no jsdom (cartão do celular + tabela do
+// desktop; quem esconde um dos dois é o CSS). Os testes olham a tabela.
+const naTabela = async () => within(await screen.findByRole('table'));
+
 const comProdutos = (...lista: Record<string, unknown>[]) =>
   (storesApi.getProducts as jest.Mock).mockResolvedValue({ results: lista });
 
@@ -79,50 +83,57 @@ test('produto no ar pausa por 2 horas pela linha, e a linha passa a oferecer "Re
   comProdutos(produto());
   pausar.mockResolvedValue({ data: { is_paused: true, paused_until: daquiA(2) } });
   renderPage();
+  const tabela = await naTabela();
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Pausar Arroz por um tempo' }));
+  fireEvent.click(await tabela.findByRole('button', { name: 'Pausar Arroz por um tempo' }));
   const menu = screen.getByRole('menu');
   fireEvent.click(within(menu).getByRole('menuitem', { name: '2 horas' }));
 
   await waitFor(() => expect(pausar).toHaveBeenCalledWith('p1', 120));
-  expect(await screen.findByRole('button', { name: 'Retomar Arroz' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeNull();
+  expect(await tabela.findByRole('button', { name: 'Retomar Arroz' })).toBeInTheDocument();
+  expect(tabela.queryByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeNull();
+  // O estado da linha acompanha: pausa por tempo é "Pausado".
+  expect(tabela.getByText('Pausado')).toBeInTheDocument();
 });
 
 test('produto pausado mostra até quando e "Retomar" devolve ao cardápio', async () => {
   comProdutos(produto({ is_paused: true, paused_until: daquiA(1) }));
   retomar.mockResolvedValue({ data: { is_paused: false, paused_until: null } });
   renderPage();
+  const tabela = await naTabela();
 
-  const botao = await screen.findByRole('button', { name: 'Retomar Arroz' });
-  expect(screen.getByText(/^até \d{2}:\d{2}$|^até amanhã/)).toBeInTheDocument();
+  const botao = await tabela.findByRole('button', { name: 'Retomar Arroz' });
+  expect(tabela.getByText(/^até \d{2}:\d{2}$|^até amanhã/)).toBeInTheDocument();
   fireEvent.click(botao);
 
   await waitFor(() => expect(retomar).toHaveBeenCalledWith('p1'));
-  expect(await screen.findByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeInTheDocument();
+  expect(await tabela.findByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeInTheDocument();
 });
 
 test('pausa vencida não aparece como pausada', async () => {
   comProdutos(produto({ is_paused: true, paused_until: daquiA(-1) }));
   renderPage();
+  const tabela = await naTabela();
 
-  expect(await screen.findByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Retomar Arroz' })).toBeNull();
+  expect(await tabela.findByRole('button', { name: 'Pausar Arroz por um tempo' })).toBeInTheDocument();
+  expect(tabela.queryByRole('button', { name: 'Retomar Arroz' })).toBeNull();
 });
 
 test('produto desligado no switch não ganha pausa por tempo', async () => {
   comProdutos(produto({ status: 'inactive' }));
   renderPage();
+  const tabela = await naTabela();
 
-  await screen.findByText('Arroz');
-  expect(screen.queryByRole('button', { name: /Pausar Arroz/ })).toBeNull();
+  await tabela.findByText('Arroz');
+  expect(tabela.queryByRole('button', { name: /Pausar Arroz/ })).toBeNull();
 });
 
 test('menu de pausa: Esc fecha e devolve o foco ao botão', async () => {
   comProdutos(produto());
   renderPage();
+  const tabela = await naTabela();
 
-  const gatilho = await screen.findByRole('button', { name: 'Pausar Arroz por um tempo' });
+  const gatilho = await tabela.findByRole('button', { name: 'Pausar Arroz por um tempo' });
   fireEvent.click(gatilho);
   const primeiro = within(screen.getByRole('menu')).getAllByRole('menuitem')[0];
   await waitFor(() => expect(primeiro).toHaveFocus());

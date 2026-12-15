@@ -36,6 +36,7 @@ import { compressImage } from '../../utils/compressImage';
 import { PaywallModal } from '../../components/billing/PaywallModal';
 import { formatCurrency, formatPercent } from '../../utils/formatters';
 import LigaDesliga from './LigaDesliga';
+import { formularioDoProduto, itensInclusos } from './formularioDoProduto';
 
 export interface ProductFormModalProps {
   isOpen: boolean;
@@ -64,13 +65,6 @@ const ROTULO_STATUS: Record<string, string> = {
   draft: 'Rascunho',
 };
 
-/** `attributes` é JSON livre: alguém vai salvar string onde devia ser lista. */
-const itensInclusos = (attributes?: Record<string, unknown>): string[] => {
-  const bruto = attributes?.inclui;
-  if (typeof bruto === 'string') return bruto.trim() ? [bruto] : [];
-  if (!Array.isArray(bruto)) return [];
-  return bruto.map((item) => String(item)).filter((item) => item.trim());
-};
 
 const ProductFormModal: React.FC<ProductFormModalProps> = ({
   isOpen,
@@ -169,35 +163,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
     if (effectiveProduct && 'id' in effectiveProduct && effectiveProduct.id) {
       const p = effectiveProduct as Product;
-      setFormData({
-        store: storeId || p.store || '',
-        name: p.name || '',
-        description: p.description || '',
-        short_description: p.short_description || '',
-        sku: p.sku || '',
-        barcode: p.barcode || '',
-        price: p.price || 0,
-        compare_at_price: p.compare_at_price,
-        promo_price: p.promo_price ?? undefined,
-        promo_weekday: p.promo_weekday ?? undefined,
-        regras_de_venda: p.regras_de_venda ?? {},
-        cost_price: p.cost_price,
-        category: p.category ?? null,
-        product_type: p.product_type ?? null,
-        type_attributes: p.type_attributes || {},
-        attributes: (p as unknown as { attributes?: Record<string, unknown> }).attributes || {},
-        track_stock: p.track_stock ?? true,
-        stock_quantity: p.stock_quantity || 0,
-        low_stock_threshold: p.low_stock_threshold || 5,
-        allow_backorder: p.allow_backorder ?? false,
-        pausar_ao_zerar: p.pausar_ao_zerar ?? false,
-        is_brinde: p.is_brinde ?? false,
-        status: p.status || 'active',
-        featured: p.featured ?? false,
-        tags: p.tags || [],
-        meta_title: p.meta_title || '',
-        meta_description: p.meta_description || '',
-      });
+      setFormData(formularioDoProduto(p, storeId));
       setImagePreview(p.main_image_url || p.main_image || null);
     } else {
       // Creation mode — inherit category if passed

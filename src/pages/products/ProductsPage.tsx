@@ -1,63 +1,87 @@
+/**
+ * Produtos — o cardápio da loja no molde M3 (redesign 14/12).
+ *
+ * Antes: quatro cartões de número com frase explicando cada um, um bloco "O
+ * que pede atenção", chips de filtro, trilho de categorias e uma caixa por
+ * categoria com seis controles por linha; cinco botões no topo, dois de ouro.
+ * Agora: abas com contagem (os números viraram recorte da lista), uma barra
+ * (busca com `/`, categoria), a tabela, e UM botão de ouro — Novo produto.
+ * A linha abre a página do produto (`/stores/:loja/products/:id`).
+ *
+ * Organizar a ordem e as categorias virou um modo (`?visao=organizar`), no
+ * `⋯`: é tarefa de vez em quando, e o arrastar continua lá.
+ */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  CheckCircleIcon,
-  CubeIcon,
-  ExclamationTriangleIcon,
-  PauseCircleIcon,
-} from '@heroicons/react/24/outline';
-import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+// react-hot-toast e NÃO useToast: aquele hook guarda os toasts num useState
+// local que ninguém renderiza. O <Toaster/> do react-hot-toast está em main.tsx.
+import toast from 'react-hot-toast';
+
 import * as storesApi from '../../services/storesApi';
 import type { StoreCategory, StoreProductType } from '../../services/storesApi';
 import type { Product } from '../../services/products';
-import { Button, EmptyState, InsightList, KpiGrid, PageShell, TrilhoDeSecoes } from '../../components/ui';
-import { Loading } from '../../components/common';
+import {
+  Aviso,
+  Button,
+  EmptyState,
+  EsqueletoDe,
+  PageShell,
+  RowActions,
+  Select,
+  useAtalho,
+  type AbaDeVisao,
+} from '../../components/ui';
+import { useStore } from '../../hooks/useStore';
+import { useProducts } from '../../hooks/queries/useProducts';
+import { useConfirm } from '../../hooks/useConfirm';
+import { abrirCardapioPdf } from '../../services/reports';
+import { getErrorMessage } from '../../services/api';
+import { reajusteDePrecoService } from '../../services/reajusteDePreco';
 import { estadoDoCardapio } from './estadoDoCardapio';
 import { insightsDeCardapio } from './insightsDeCardapio';
-import { filtrarPorEstado, numerosDoCardapio, type EstadoDoProduto } from './numerosDoCardapio';
-import { useSecaoVisivel } from '../../hooks/useSecaoVisivel';
-import { useStore } from '../../hooks/useStore';
-// react-hot-toast e NÃO useToast: aquele hook guarda os toasts num useState
-// local e devolve o array para o componente renderizar — mas o ToastProvider
-// nunca é montado em lugar nenhum, então os 8 caminhos de erro desta página
-// ficavam 100% mudos. O <Toaster/> do react-hot-toast está em main.tsx.
-import toast from 'react-hot-toast';
-import { groupProducts } from './hooks/useProductsGrouped';
+import { estaAcabando, filtrarPorEstado, fotoDoProduto, numerosDoCardapio, type EstadoDoProduto } from './numerosDoCardapio';
+import { groupProducts, type CategoryGroup } from './hooks/useProductsGrouped';
 import { useInlineProductMutations } from './hooks/useInlineProductMutations';
 import { useProductReorder } from './hooks/useProductReorder';
-import { useProducts } from '../../hooks/queries/useProducts';
-import { AcoesDoCardapio, ProductsToolbar } from './components/ProductsToolbar';
-import { CategorySection } from './components/CategorySection';
+import { useExcluirProduto } from './hooks/useExcluirProduto';
+import { TabelaDeProdutos } from './components/TabelaDeProdutos';
+import { OrganizarCardapio, type AcoesDaCategoria } from './components/OrganizarCardapio';
 import { AddCategoryModal } from './components/AddCategoryModal';
 import { MontadorModal, type ConfigMontador } from './components/MontadorModal';
 import { ReajusteDePrecoModal } from './components/ReajusteDePrecoModal';
-import { reajusteDePrecoService } from '../../services/reajusteDePreco';
 import { ProductFormModal } from './ProductFormModal';
-import { useConfirm } from '../../hooks/useConfirm';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { abrirCardapioPdf } from '../../services/reports';
-import { getErrorMessage } from '../../services/api';
+
+const ESTADOS: EstadoDoProduto[] = ['todos', 'no_ar', 'pausados', 'sem_estoque', 'acabando', 'sem_foto'];
 
 export const ProductsPage: React.FC = () => {
   const { storeId } = useStore();
   const navegar = useNavigate();
+  const sid = storeId ?? undefined;
 
-  // Produtos: fetch/cache/dedup via react-query; estado local é semeado a partir
-  // da query e continua sendo a fonte para edição inline + reorder (otimista).
-  const productsQuery = useProducts(storeId ?? undefined);
+  // Produtos: fetch/cache/dedup via react-query; o estado local é semeado pela
+  // query e é a fonte da edição otimista (pausar, destacar, arrastar).
+  const productsQuery = useProducts(sid);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
-  // Configuracao do montador por categoria: antes era codigo cravado no
-  // storefront, agora e dado que o lojista edita aqui.
+  const [productTypes, setProductTypes] = useState<StoreProductType[]>([]);
   const [montadorCat, setMontadorCat] = useState<StoreCategory | null>(null);
   const [salvandoMontador, setSalvandoMontador] = useState(false);
-  const [productTypes, setProductTypes] = useState<StoreProductType[]>([]);
-  const [loading, setLoading] = useState(true);
-  // Busca e filtro na URL: sair para editar um prato e voltar não apaga o
-  // recorte (auditoria 20/10; Clientes e Histórico já faziam assim).
+  const [addCatOpen, setAddCatOpen] = useState(false);
+  const [addCatSaving, setAddCatSaving] = useState(false);
+  const [reajusteAberto, setReajusteAberto] = useState(false);
+  const [podeDesfazerReajuste, setPodeDesfazerReajuste] = useState(false);
+  // Só CRIAR abre o modal; editar é a página do produto.
+  const [novoProduto, setNovoProduto] = useState<{ category?: string | null } | null>(null);
+
+  // Busca, aba, categoria e modo na URL: sair para editar um prato e voltar
+  // não apaga o recorte (auditoria 20/10; Clientes e Histórico já faziam assim).
   const [params, setParams] = useSearchParams();
-  const search = params.get('busca') ?? '';
-  const estadoFiltro = (params.get('estado') as EstadoDoProduto | null) ?? 'todos';
+  const busca = params.get('busca') ?? '';
+  const estadoNaUrl = params.get('estado') as EstadoDoProduto | null;
+  const aba: EstadoDoProduto = estadoNaUrl && ESTADOS.includes(estadoNaUrl) ? estadoNaUrl : 'todos';
+  const categoriaFiltro = params.get('categoria') ?? '';
+  const organizando = params.get('visao') === 'organizar';
   const mudarParam = useCallback((chave: string, valor: string, padrao: string) => {
     setParams((atual) => {
       const novo = new URLSearchParams(atual);
@@ -66,97 +90,155 @@ export const ProductsPage: React.FC = () => {
       return novo;
     }, { replace: true });
   }, [setParams]);
-  const setSearch = useCallback((v: string) => mudarParam('busca', v, ''), [mudarParam]);
-  const setEstadoFiltro = useCallback((v: EstadoDoProduto) => mudarParam('estado', v, 'todos'), [mudarParam]);
-  const [collapsed, setCollapsed] = useState<Set<string | null>>(new Set());
-  const [reorderMode, setReorderMode] = useState(false);
-  const [addCatOpen, setAddCatOpen] = useState(false);
-  const [reajusteAberto, setReajusteAberto] = useState(false);
-  const [podeDesfazerReajuste, setPodeDesfazerReajuste] = useState(false);
-  const [addCatSaving, setAddCatSaving] = useState(false);
-  const [modalProduct, setModalProduct] = useState<
-    Product | null | { category?: string | null; [key: string]: unknown } | undefined
-  >(undefined);
+  const setBusca = useCallback((v: string) => mudarParam('busca', v, ''), [mudarParam]);
+  const setAba = useCallback((v: EstadoDoProduto) => mudarParam('estado', v, 'todos'), [mudarParam]);
+  const setCategoriaFiltro = useCallback((v: string) => mudarParam('categoria', v, ''), [mudarParam]);
+  const setOrganizando = useCallback((v: boolean) => mudarParam('visao', v ? 'organizar' : '', ''), [mudarParam]);
 
-  const sid = storeId ?? undefined;
+  const abrirProduto = useCallback((p: { id: string | number }) => navegar(String(p.id)), [navegar]);
 
-  const onError = (e: unknown) => {
+  // Link antigo (`?abrir=<id>`) e insight que apontava um item: a página do produto.
+  const abrirNaUrl = params.get('abrir');
+  useEffect(() => {
+    if (abrirNaUrl) navegar(abrirNaUrl, { replace: true });
+  }, [abrirNaUrl, navegar]);
+
+  const onError = useCallback((e: unknown) => {
     console.error(e);
     const detalhe =
       (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
       (e as Error)?.message;
     toast.error(detalhe ? `Erro ao salvar: ${detalhe}` : 'Erro ao salvar');
-  };
+  }, []);
 
-  // Categorias + tipos seguem em fetch manual (fora do escopo do react-query aqui).
-  // Produtos são servidos por useProducts (cache por loja → sem spinner ao renavegar).
-  const load = async () => {
-    setLoading(true);
+  // Categorias + tipos em fetch manual; produtos por useProducts (cache por loja).
+  const [carregandoCategorias, setCarregandoCategorias] = useState(true);
+  const carregarCategorias = async () => {
+    setCarregandoCategorias(true);
     try {
-      const [cats, pt] = await Promise.all([
-        storesApi.getCategories(sid),
-        storesApi.getProductTypes(sid),
-      ]);
+      const [cats, pt] = await Promise.all([storesApi.getCategories(sid), storesApi.getProductTypes(sid)]);
       setCategories(Array.isArray(cats) ? cats : (cats?.results ?? []));
       setProductTypes(Array.isArray(pt) ? pt : (pt?.results ?? []));
     } catch (e) {
       onError(e);
     } finally {
-      setLoading(false);
+      setCarregandoCategorias(false);
     }
   };
-
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); }, [storeId]);
+  useEffect(() => { void carregarCategorias(); }, [storeId]);
 
-  // Semeia o estado local de produtos a partir da query — preserva intacta a
-  // edição inline e o drag-and-drop, que operam sobre `products`/`setProducts`.
   useEffect(() => {
-    if (productsQuery.data) {
-      const raw = productsQuery.data.results ?? [];
-      setProducts(raw as unknown as Product[]);
-    }
+    if (productsQuery.data) setProducts((productsQuery.data.results ?? []) as unknown as Product[]);
   }, [productsQuery.data]);
 
   const mut = useInlineProductMutations({ products, setProducts, onError });
   const { onDragEnd } = useProductReorder({ products, setProducts, categories, setCategories, onError });
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const [ConfirmDialog, confirmar] = useConfirm();
+  const [ConfirmaExclusao, excluirProduto] = useExcluirProduto();
 
-  const groups = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    const filtered = filtrarPorEstado(products as never[], estadoFiltro).filter((p: Product) =>
-      !term || p.name.toLowerCase().includes(term)
-    ) as Product[];
-    return groupProducts(filtered, categories);
-  }, [products, categories, search, estadoFiltro]);
+  // ── Recortes ─────────────────────────────────────────────────────────────
+  // Ordem do cardápio (categoria, depois a ordem do item): a lista se lê como
+  // o cliente vê, mesmo sem a caixa por categoria.
+  const grupos = useMemo(() => groupProducts(products, categories), [products, categories]);
+  const naOrdem = useMemo(() => grupos.flatMap((g) => g.products), [grupos]);
+  const nomeDaCategoria = useMemo(() => {
+    const porId = new Map(categories.map((c) => [c.id, c.name]));
+    return (id: string | null | undefined) => (id ? porId.get(id) ?? null : null);
+  }, [categories]);
 
-  // Trilho de categorias (06/10): navegar, não filtrar. Cada categoria tem um
-  // id na página; o chip rola até ela e o trilho marca a que está na tela.
-  const PREFIXO_SECAO = 'categoria-';
-  const idDaSecao = (id: string | null) => id ?? 'sem-categoria';
-  const itensDoTrilho = useMemo(
-    () => groups
-      .filter((g) => g.products.length > 0 || g.id)
-      .map((g) => ({ id: idDaSecao(g.id), rotulo: g.name, contador: g.products.length })),
-    [groups],
+  const daCategoria = useMemo(() => {
+    if (!categoriaFiltro) return naOrdem;
+    if (categoriaFiltro === 'sem') return naOrdem.filter((p) => !p.category);
+    return naOrdem.filter((p) => p.category === categoriaFiltro);
+  }, [naOrdem, categoriaFiltro]);
+
+  const termo = busca.trim().toLowerCase();
+  const daBusca = useMemo(
+    () => (termo ? daCategoria.filter((p) => p.name.toLowerCase().includes(termo)) : daCategoria),
+    [daCategoria, termo],
   );
-  const secaoNaTela = useSecaoVisivel(itensDoTrilho.map((i) => i.id), PREFIXO_SECAO);
-  const irParaCategoria = (id: string) => {
-    const grupo = groups.find((g) => idDaSecao(g.id) === id);
-    if (grupo && collapsed.has(grupo.id)) {
-      setCollapsed((s) => { const n = new Set(s); n.delete(grupo.id); return n; });
+  const visiveis = useMemo(() => filtrarPorEstado(daBusca, aba), [daBusca, aba]);
+
+  // As contagens das abas são do cardápio inteiro (a régua dos números de
+  // antes); a busca e a categoria recortam o que a aba mostra.
+  const numeros = useMemo(() => numerosDoCardapio(products), [products]);
+  const abas: AbaDeVisao<EstadoDoProduto>[] = useMemo(() => [
+    { id: 'todos', rotulo: 'Todos', contagem: numeros.cadastrados },
+    { id: 'no_ar', rotulo: 'No ar', contagem: numeros.ativos },
+    { id: 'pausados', rotulo: 'Pausados', contagem: numeros.pausados },
+    { id: 'sem_estoque', rotulo: 'Sem estoque', contagem: numeros.semEstoque, tom: 'perigo' },
+    { id: 'acabando', rotulo: 'Acabando', contagem: products.filter(estaAcabando).length, tom: 'atencao' },
+    { id: 'sem_foto', rotulo: 'Sem foto', contagem: products.filter((p) => !fotoDoProduto(p)).length, tom: 'atencao' },
+  ], [numeros, products]);
+
+  // Do bloco "O que pede atenção" ficam só os dois avisos que nenhuma aba
+  // mostra: item ativo que o cliente não vê (sem categoria ativa) e sem preço.
+  const avisos = useMemo(
+    () => insightsDeCardapio(products as never, categories).filter((i) => i.chave === 'orfaos' || i.chave === 'sem_preco'),
+    [products, categories],
+  );
+
+  // ── Estado da tela ───────────────────────────────────────────────────────
+  const estado = estadoDoCardapio({
+    temDados: productsQuery.data !== undefined,
+    buscando: productsQuery.isFetching || (carregandoCategorias && categories.length === 0),
+    falhou: productsQuery.isError,
+    quantidade: products.length,
+  });
+
+  // ── Ações ────────────────────────────────────────────────────────────────
+  const duplicar = useCallback(async (alvo: Product) => {
+    try {
+      const data = (await storesApi.duplicateProduct(String(alvo.id))) as unknown as Product;
+      setProducts((ps) => [...ps, data]);
+      toast.success(`"${alvo.name}" duplicado`);
+    } catch {
+      toast.error('Não foi possível duplicar o produto');
     }
-    document.getElementById(`${PREFIXO_SECAO}${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const excluir = useCallback(async (alvo: Product) => {
+    if (await excluirProduto(alvo)) setProducts((ps) => ps.filter((p) => p.id !== alvo.id));
+  }, [excluirProduto]);
+
+  const acoesDaLinha = useMemo(() => ({
+    onAbrir: abrirProduto,
+    onAtivar: mut.setStatus,
+    onDestacar: mut.setFeatured,
+    onPausa: mut.setPausa,
+    onDuplicar: duplicar,
+    onExcluir: excluir,
+  }), [abrirProduto, mut.setStatus, mut.setFeatured, mut.setPausa, duplicar, excluir]);
+
+  // O modo organizar segue com as linhas de antes (arrastar, preço e estoque na linha).
+  const rowHandlers = useMemo(() => ({
+    onOpen: abrirProduto,
+    onStock: mut.setStock,
+    onPrice: mut.setPrice,
+    onStatus: mut.setStatus,
+    onFeatured: mut.setFeatured,
+    onPause: mut.setPausa,
+    onMenuAction: (id: string, acao: string) => {
+      const alvo = products.find((p) => p.id === id);
+      if (!alvo) return;
+      if (acao === 'edit') abrirProduto(alvo);
+      else if (acao === 'duplicate') void duplicar(alvo);
+      else if (acao === 'delete') void excluir(alvo);
+    },
+  }), [abrirProduto, mut.setStock, mut.setPrice, mut.setStatus, mut.setFeatured, mut.setPausa, products, duplicar, excluir]);
+
+  // Pausar/ativar em massa: o mesmo PATCH de status da linha, um por item (o
+  // backend não tem rota em lote para produto). Otimista e com reversão por
+  // item, como na linha.
+  const mudarEmMassa = async (marcados: Product[], ativo: boolean, limpar: () => void) => {
+    const alvo = marcados.filter((p) => (p.status === 'active') !== ativo);
+    await Promise.all(alvo.map((p) => mut.setStatus(p.id, ativo)));
+    toast.success(
+      `${alvo.length} ${alvo.length === 1 ? 'produto' : 'produtos'} ${ativo ? 'no cardápio' : 'fora do cardápio'}`,
+    );
+    limpar();
   };
-
-  // Lista achatada na ORDEM exibida (categoria + sort_order) — usada pelas setas ‹ › do modal
-  const flatProducts = useMemo(() => groups.flatMap((g) => g.products), [groups]);
-
-  // Ids de categorias reais (exclui o grupo "Sem categoria") — usado pelo SortableContext de categorias
-  const categoryIds = useMemo(
-    () => groups.map((g) => g.id).filter((id): id is string => !!id),
-    [groups],
-  );
 
   const handleCreateCategory = async (name: string) => {
     if (!sid) {
@@ -168,7 +250,7 @@ export const ProductsPage: React.FC = () => {
       const nextOrder = categories.reduce((max, c) => Math.max(max, c.sort_order ?? 0), -1) + 1;
       await storesApi.createCategory({ store: sid, name, sort_order: nextOrder, is_active: true });
       setAddCatOpen(false);
-      await load();
+      await carregarCategorias();
     } catch (e) {
       onError(e);
     } finally {
@@ -176,200 +258,138 @@ export const ProductsPage: React.FC = () => {
     }
   };
 
-  // Handlers estáveis: onOpen só usa o setter (estável); onMenuAction precisa de
-  // `products` fresco, então entra nas deps. mut.* já são useCallback estáveis.
-  const onOpen = useCallback((p: Product) => setModalProduct(p), []);
-  const [ConfirmDialog, confirmar] = useConfirm();
-
-  /**
-   * Excluir produto — a MESMA confirmação no menu da lista e no formulário.
-   *
-   * Não quebra o histórico (o pedido guarda o nome do item), mas tira o
-   * produto de todo combo em silêncio. Por isso mostra onde ele aparece e
-   * lembra que desativar esconde sem apagar. Devolve se excluiu.
-   */
-  const excluirProduto = useCallback(async (alvo: Product): Promise<boolean> => {
-    const id = String(alvo.id);
-    const partes: string[] = [];
-    try {
-      const data = await storesApi.getProductUso(id);
-      if (data.combos) partes.push(`Sai de ${data.combos} combo${data.combos > 1 ? 's' : ''}.`);
-      if (data.pedidos) partes.push(`${data.pedidos} pedido${data.pedidos > 1 ? 's' : ''} antigo${data.pedidos > 1 ? 's' : ''} continua${data.pedidos > 1 ? 'm' : ''} com o nome do item.`);
-    } catch { /* sem o uso, confirma do mesmo jeito */ }
-    partes.push('Para tirar só do cardápio por um tempo, desative em vez de excluir.');
-    const ok = await confirmar({
-      title: `Excluir "${alvo.name}"?`,
-      message: partes.join(' '),
-      confirmText: 'Excluir produto',
-      variant: 'danger',
-    });
-    if (!ok) return false;
-    try {
-      await storesApi.deleteStoreProduct(id);
-      setProducts((ps) => ps.filter((p) => p.id !== alvo.id));
-      toast.success('Produto excluído');
-      return true;
-    } catch {
-      toast.error('Não foi possível excluir o produto');
-      return false;
-    }
-  }, [confirmar]);
-
-  /**
-   * Editar, duplicar e excluir — o menu de cada produto.
-   *
-   * Excluir não quebra o histórico (o pedido guarda o nome do item), mas tira
-   * o produto de todo combo em silêncio. Por isso a confirmação mostra onde ele
-   * aparece e lembra que pausar esconde sem apagar.
-   */
-  const onMenuAction = useCallback(async (id: string, action: string) => {
-    const alvo = products.find((p) => p.id === id);
-    if (!alvo) return;
-    if (action === 'edit') { setModalProduct(alvo); return; }
-    if (action === 'duplicate') {
+  const acoesDaCategoria: AcoesDaCategoria = {
+    onPausar: async (g: CategoryGroup, ativa: boolean) => {
+      if (!g.id) return;
       try {
-        const data = (await storesApi.duplicateProduct(id)) as unknown as Product;
-        setProducts((ps) => [...ps, data]);
-        toast.success(`"${alvo.name}" duplicado`);
-      } catch {
-        toast.error('Não foi possível duplicar o produto');
+        await storesApi.updateCategory(g.id, { is_active: ativa });
+        setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, is_active: ativa } : c)));
+      } catch (e) {
+        onError(e);
       }
-      return;
+    },
+    onRenomear: async (g, name) => {
+      if (!g.id) return;
+      try {
+        await storesApi.updateCategory(g.id, { name });
+        setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, name } : c)));
+      } catch (e) {
+        onError(e);
+      }
+    },
+    onAviso: async (g, aviso) => {
+      if (!g.id) return;
+      try {
+        await storesApi.updateCategory(g.id, { aviso });
+        setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, aviso } : c)));
+        toast.success(aviso ? 'Aviso no cardápio' : 'Aviso removido');
+      } catch (e) {
+        onError(e);
+      }
+    },
+    onExcluir: async (g) => {
+      const cat = categories.find((c) => c.id === g.id);
+      if (!cat) return;
+      const n = g.products.length;
+      const ok = await confirmar({
+        title: `Excluir a categoria "${cat.name}"?`,
+        message: n
+          ? `${n} produto${n > 1 ? 's' : ''} fica${n > 1 ? 'm' : ''} em "Sem categoria" — nenhum produto é apagado.`
+          : 'A categoria está vazia.',
+        confirmText: 'Excluir categoria',
+        variant: 'danger',
+      });
+      if (!ok) return;
+      try {
+        await storesApi.deleteCategory(String(g.id));
+        setCategories((cs) => cs.filter((c) => c.id !== g.id));
+        setProducts((ps) => ps.map((p) => (p.category === g.id ? { ...p, category: null as unknown as Product['category'] } : p)));
+        toast.success('Categoria excluída');
+      } catch {
+        toast.error('Não foi possível excluir a categoria');
+      }
+    },
+    onMontador: (g) => {
+      const cat = categories.find((c) => c.id === g.id);
+      if (cat) setMontadorCat(cat);
+    },
+    onNovoItem: (catId) => setNovoProduto({ category: catId }),
+  };
+
+  const baixarPdf = () => {
+    abrirCardapioPdf().catch((erro) => toast.error(`Não foi possível gerar o PDF: ${getErrorMessage(erro)}`));
+  };
+
+  useAtalho('n', () => setNovoProduto({}), { descricao: 'Novo produto', ativo: !organizando });
+
+  // ── Peças ────────────────────────────────────────────────────────────────
+  const opcoesDeCategoria = [
+    ...[...categories].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((c) => ({ valor: c.id, rotulo: c.name })),
+    ...(products.some((p) => !p.category) ? [{ valor: 'sem', rotulo: 'Sem categoria' }] : []),
+  ];
+
+  const vazioDaAba = (() => {
+    if (categoriaFiltro || aba !== 'todos') {
+      return {
+        titulo: aba === 'sem_estoque' ? 'Nada sem estoque' : aba === 'acabando' ? 'Nenhum item acabando' : aba === 'sem_foto' ? 'Todos têm foto' : 'Nenhum produto aqui',
+        icone: <MagnifyingGlassIcon className="h-8 w-8" />,
+        acao: (
+          <Button variant="outline" size="sm" onClick={() => { setAba('todos'); setCategoriaFiltro(''); }}>
+            Ver todos
+          </Button>
+        ),
+      };
     }
-    if (action === 'delete') await excluirProduto(alvo);
-  }, [products, confirmar, excluirProduto]);
+    return { titulo: 'Nenhum produto ainda', acao: <Button onClick={() => setNovoProduto({})}>Novo produto</Button> };
+  })();
 
-  // Objeto memoizado: literal recriado a cada render quebrava o React.memo do
-  // ProductRow downstream. Agora a referência só muda quando um handler muda.
-  const rowHandlers = useMemo(() => ({
-    onOpen,
-    onStock: mut.setStock,
-    onPrice: mut.setPrice,
-    onStatus: mut.setStatus,
-    onFeatured: mut.setFeatured,
-    onPause: mut.setPausa,
-    onMenuAction,
-  }), [onOpen, onMenuAction, mut.setStock, mut.setPrice, mut.setStatus, mut.setFeatured, mut.setPausa]);
-
-  // Spinner apenas na carga inicial real (sem dados ainda). Na renavegação a
-  // query de produtos vem do cache (isLoading=false) e não bloqueia a tela.
-  const initialLoading = (loading || productsQuery.isLoading) && categories.length === 0 && products.length === 0;
-  // A regra mora em `insightsDeCardapio` (pura e testada); aqui só se liga à
-  // lista já carregada — um endpoint novo para reprocessar o que está na
-  // memória adicionaria latência e um segundo lugar onde a regra diverge.
-  //
-  // ANTES do return antecipado: hook depois de `if (…) return` muda a ordem
-  // de chamada entre renders e o React quebra — foi o que aconteceu aqui.
-  const insights = useMemo(() => insightsDeCardapio(products as never, categories), [products, categories]);
-
-  // Sem dados de produtos (nunca chegaram) — `productsQuery.data` fica undefined
-  // e `products` continua []. Sem tratar isso, a tela mostrava as categorias sem
-  // nenhum item: um cardápio "vazio" que na verdade é uma consulta que caiu.
-  // Dois estados distintos, e em NENHUM se renderiza esse cardápio enganoso:
-  //   - `produtosCarregando`: a busca está em voo. Cobre também o RETRY — ao
-  //     clicar "Tentar novamente", o React Query tira a query de `error` e a põe
-  //     de volta em `pending` (isError vira false) ainda sem dados; sem isto, o
-  //     cardápio vazio reaparecia durante todo o refetch (que pode se arrastar
-  //     por timeouts/retries).
-  //   - `produtosFalharam`: falhou e parou (erro, sem refetch em voo) → erro
-  //     acionável com retry.
-  // Com dado em cache (falha/atualização só de fundo) mantém o cardápio anterior.
-  const semProdutos = productsQuery.data === undefined;
-  const estado = estadoDoCardapio({
-    temDados: !semProdutos,
-    buscando: productsQuery.isFetching,
-    falhou: productsQuery.isError,
-    quantidade: products.length,
-  });
-  const produtosCarregando = estado === 'carregando';
-  const produtosFalharam = estado === 'falhou';
-  // Quatro números antes da lista: a lista diz o que a loja vende, os números
-  // dizem quanto do cardápio está realmente no ar.
-  const numeros = useMemo(() => numerosDoCardapio(products as never), [products]);
-  const indicadores = useMemo(() => [
-    {
-      label: 'Produtos cadastrados',
-      onClick: () => setEstadoFiltro('todos'),
-      value: numeros.cadastrados,
-      definicao: 'Tudo que existe no cardápio, no ar ou não.',
-      icone: <CubeIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'No ar agora',
-      onClick: () => setEstadoFiltro('no_ar'),
-      value: numeros.ativos,
-      definicao: 'O cliente vê e consegue pedir.',
-      tone: 'success' as const,
-      icone: <CheckCircleIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'Pausados',
-      onClick: () => setEstadoFiltro('pausados'),
-      value: numeros.pausados,
-      definicao: 'Cadastrados e fora do cardápio — ninguém vê.',
-      tone: numeros.pausados > 0 ? ('warning' as const) : undefined,
-      icone: <PauseCircleIcon className="h-5 w-5" />,
-    },
-    {
-      label: 'Sem estoque',
-      onClick: () => setEstadoFiltro('sem_estoque'),
-      value: numeros.semEstoque,
-      definicao: 'Controlam estoque e estão zerados. Ainda aparecem para o cliente.',
-      tone: numeros.semEstoque > 0 ? ('danger' as const) : undefined,
-      icone: <ExclamationTriangleIcon className="h-5 w-5" />,
-    },
-  ], [numeros]);
-
-  if (initialLoading) return <div>Carregando…</div>;
+  const maisAcoes = (
+    <RowActions
+      rotulo="Mais ações do cardápio"
+      acoes={[
+        { rotulo: organizando ? 'Voltar à lista' : 'Organizar categorias', onClick: () => setOrganizando(!organizando) },
+        { rotulo: 'Nova categoria', onClick: () => setAddCatOpen(true) },
+        { rotulo: 'Reajustar preços', onClick: () => setReajusteAberto(true) },
+        // Informativos não ganhou item no menu (trava de destinos, 03/10): o
+        // aviso aparece no cardápio, então a porta de entrada é daqui.
+        { rotulo: 'Avisos no cardápio', onClick: () => navegar('/marketing/informativos') },
+        { rotulo: 'Importar planilha', onClick: () => navegar('/cardapio/importar') },
+        { rotulo: 'Baixar PDF', onClick: baixarPdf },
+      ]}
+    />
+  );
 
   return (
     <PageShell
-      titulo="Produtos"
+      titulo={organizando ? 'Organizar categorias' : 'Produtos'}
+      className="pb-24"
       acoes={
-        <AcoesDoCardapio
-          reorderMode={reorderMode}
-          onReorderCategories={() => setReorderMode((v) => !v)}
-          onAddCategory={() => setAddCatOpen(true)}
-          onReajustarPrecos={() => setReajusteAberto(true)}
-          onInformativos={() => navegar('/marketing/informativos')}
-          onBaixarPdf={() => {
-            abrirCardapioPdf().catch((erro) => toast.error(`Não foi possível gerar o PDF: ${getErrorMessage(erro)}`));
-          }}
-        />
-      }
-      filtros={
-        <ProductsToolbar
-          search={search}
-          onSearch={setSearch}
-          estado={estadoFiltro}
-          onEstado={setEstadoFiltro}
-        />
+        organizando ? (
+          <>
+            <Button variant="outline" onClick={() => setAddCatOpen(true)} leftIcon={<PlusIcon className="h-4 w-4" />}>
+              Nova categoria
+            </Button>
+            <Button onClick={() => setOrganizando(false)}>Concluir</Button>
+          </>
+        ) : (
+          <>
+            {maisAcoes}
+            <Button onClick={() => setNovoProduto({})} leftIcon={<PlusIcon className="h-4 w-4" />} title="Novo produto (atalho: N)">
+              Novo produto
+            </Button>
+          </>
+        )
       }
     >
-      {produtosCarregando ? (
-        <div className="flex justify-center py-16">
-          <Loading size="md" rotulo="Carregando o cardápio…" />
-        </div>
-      ) : produtosFalharam ? (
-        <EmptyState
-          icone={<ExclamationTriangleIcon className="h-8 w-8 text-[var(--warning)]" />}
-          titulo="Não foi possível carregar o cardápio"
-          descricao="Seus produtos continuam salvos."
-          acao={
-            <Button variant="outline" onClick={() => productsQuery.refetch()}>
-              Tentar novamente
-            </Button>
-          }
-        />
-      ) : estado === 'vazio' ? (
-        /* O momento de ativação do cliente novo. Antes ele caía numa página de
-           indicadores zerados e uma lista vazia, sem nada dizendo o que fazer
-           — justo a hora em que o importador resolve a maior fatia das 7,9 h
-           de implantação. */
+      {ConfirmDialog}
+      {ConfirmaExclusao}
+
+      {estado === 'vazio' ? (
+        /* O momento de ativação do cliente novo: o importador resolve a maior
+           fatia da implantação. */
         <EmptyState
           variante="ativacao"
           titulo="Seu cardápio ainda está vazio"
-         
           beneficios={[
             { titulo: 'Cardápio inteiro de uma vez', descricao: 'Uma planilha com nome, preço e categoria.' },
             { titulo: 'Você confere antes', descricao: 'Vê o que entra e o que ficou de fora antes de gravar.' },
@@ -377,157 +397,89 @@ export const ProductsPage: React.FC = () => {
           ]}
           acao={
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => navegar('/cardapio/importar')}>
-                Importar planilha
-              </Button>
-              <Button variant="outline" onClick={() => setModalProduct({})}>
-                Cadastrar um produto
-              </Button>
+              <Button onClick={() => navegar('/cardapio/importar')}>Importar planilha</Button>
+              <Button variant="outline" onClick={() => setNovoProduto({})}>Cadastrar um produto</Button>
             </div>
           }
         />
+      ) : organizando ? (
+        estado === 'lista' ? (
+          <OrganizarCardapio grupos={grupos} rowHandlers={rowHandlers} onDragEnd={onDragEnd} acoes={acoesDaCategoria} />
+        ) : (
+          <EsqueletoDe molde="tabela" rotulo="Carregando o cardápio…" />
+        )
       ) : (
         <>
-      {/* Diagnóstico antes da lista.
-          203 linhas de produto respondem "o que eu vendo"; nenhuma responde
-          "o que eu faço com o cardápio esta semana". Item sem estoque, sem
-          preço ou sem foto está na tela e não salta aos olhos. */}
-      <KpiGrid className="mb-4" itens={indicadores} />
+          {podeDesfazerReajuste && (
+            <Aviso
+              tom="info"
+              titulo="Reajuste de preços aplicado"
+              acao={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      const r = await reajusteDePrecoService.desfazer(String(sid));
+                      setPodeDesfazerReajuste(false);
+                      toast.success(r.mantidos.length
+                        ? `Desfeito. ${r.mantidos.length} item(ns) editado(s) depois ficaram como estão.`
+                        : 'Reajuste desfeito.');
+                      await productsQuery.refetch();
+                    } catch {
+                      toast.error('Não consegui desfazer o reajuste.');
+                    }
+                  }}
+                >
+                  Desfazer
+                </Button>
+              }
+            />
+          )}
+          {estado === 'lista' && avisos.map((a) => (
+            <Aviso key={a.chave} tom="atencao" titulo={a.titulo}>{a.valor}</Aviso>
+          ))}
 
-      <InsightList
-        className="mb-4"
-        titulo="O que pede atenção no cardápio"
-        tom="alerta"
-        itens={insights.map((i) => ({
-          direcao: i.direcao,
-          titulo: i.titulo,
-          valor: i.valor,
-          recomendacao: i.recomendacao,
-          // Só quando é UM item: com dez, apontar para um seria arbitrário, e
-          // o que fazer é abrir a lista, não um produto.
-          acao: i.produtoId
-            ? {
-                rotulo: 'Abrir item',
-                onClick: () => {
-                  const alvo = products.find((p) => String(p.id) === i.produtoId);
-                  if (alvo) rowHandlers.onOpen(alvo);
-                },
+          {estado === 'carregando' ? (
+            <EsqueletoDe molde="tabela" linhas={8} colunas={6} rotulo="Carregando o cardápio…" />
+          ) : (
+            <TabelaDeProdutos
+              produtos={estado === 'lista' ? visiveis : []}
+              abas={abas}
+              aba={aba}
+              onMudarAba={setAba}
+              busca={busca}
+              onBuscar={setBusca}
+              filtros={
+                <Select
+                  rotuloOculto="Categoria"
+                  vazio="Todas as categorias"
+                  opcoes={opcoesDeCategoria}
+                  valor={categoriaFiltro}
+                  onMudar={setCategoriaFiltro}
+                  className="w-full sm:w-56"
+                />
               }
-            : undefined,
-        }))}
-      />
-
-      {ConfirmDialog}
-      {podeDesfazerReajuste && (
-        <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded border border-[var(--border)] px-4 py-2 text-sm">
-          <span className="text-fg-token">Reajuste de preços aplicado.</span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={async () => {
-              try {
-                const r = await reajusteDePrecoService.desfazer(String(sid));
-                setPodeDesfazerReajuste(false);
-                toast.success(r.mantidos.length
-                  ? `Desfeito. ${r.mantidos.length} item(ns) editado(s) depois ficaram como estão.`
-                  : 'Reajuste desfeito.');
-                await productsQuery.refetch();
-              } catch {
-                toast.error('Não consegui desfazer o reajuste.');
-              }
-            }}
-          >
-            Desfazer
-          </Button>
-        </div>
-      )}
-      <TrilhoDeSecoes
-        rotulo="Categorias"
-        itens={itensDoTrilho}
-        ativo={secaoNaTela}
-        onEscolher={irParaCategoria}
-      />
-      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <SortableContext items={categoryIds} strategy={verticalListSortingStrategy}>
-        {groups.map((g) => (
-          <div key={String(g.id)} id={`${PREFIXO_SECAO}${idDaSecao(g.id)}`} className="scroll-mt-16">
-          <CategorySection
-            group={g}
-            collapsed={collapsed.has(g.id)}
-            rowHandlers={rowHandlers}
-            reorderMode={reorderMode}
-            onToggleCollapse={() =>
-              setCollapsed((s) => {
-                const n = new Set(s);
-                n.has(g.id) ? n.delete(g.id) : n.add(g.id);
-                return n;
-              })
-            }
-            onOpenMontador={() => {
-              const cat = categories.find((c) => c.id === g.id);
-              if (cat) setMontadorCat(cat);
-            }}
-            onTogglePause={async (active) => {
-              if (g.id) {
-                try {
-                  await storesApi.updateCategory(g.id, { is_active: active });
-                  setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, is_active: active } : c)));
-                } catch (e) {
-                  onError(e);
-                }
-              }
-            }}
-            onDelete={async () => {
-              const cat = categories.find((c) => c.id === g.id);
-              if (!cat) return;
-              const n = g.products.length;
-              const ok = await confirmar({
-                title: `Excluir a categoria "${cat.name}"?`,
-                message: n
-                  ? `${n} produto${n > 1 ? 's' : ''} fica${n > 1 ? 'm' : ''} em "Sem categoria" — nenhum produto é apagado.`
-                  : 'A categoria está vazia.',
-                confirmText: 'Excluir categoria',
-                variant: 'danger',
-              });
-              if (!ok) return;
-              try {
-                await storesApi.deleteCategory(String(g.id));
-                setCategories((cs) => cs.filter((c) => c.id !== g.id));
-                setProducts((ps) => ps.map((p) => (p.category === g.id ? { ...p, category: null as unknown as Product['category'] } : p)));
-                toast.success('Categoria excluída');
-              } catch {
-                toast.error('Não foi possível excluir a categoria');
-              }
-            }}
-            onRename={async (name) => {
-              if (g.id) {
-                try {
-                  await storesApi.updateCategory(g.id, { name });
-                  setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, name } : c)));
-                } catch (e) {
-                  onError(e);
-                }
-              }
-            }}
-            onSaveAviso={async (aviso) => {
-              if (g.id) {
-                try {
-                  await storesApi.updateCategory(g.id, { aviso });
-                  setCategories((cs) => cs.map((c) => (c.id === g.id ? { ...c, aviso } : c)));
-                  toast.success(aviso ? 'Aviso no cardápio' : 'Aviso removido');
-                } catch (e) {
-                  onError(e);
-                }
-              }
-            }}
-            onAddItem={(catId) => setModalProduct({ category: catId })}
-          />
-          </div>
-        ))}
-        </SortableContext>
-      </DndContext>
+              nomeDaCategoria={nomeDaCategoria}
+              acoes={acoesDaLinha}
+              falhou={estado === 'falhou'}
+              onTentarDeNovo={() => void productsQuery.refetch()}
+              vazio={vazioDaAba}
+              acoesEmMassa={(marcados, limpar) => (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => void mudarEmMassa(marcados, false, limpar)}>
+                    Pausar
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => void mudarEmMassa(marcados, true, limpar)}>
+                    Ativar
+                  </Button>
+                </>
+              )}
+            />
+          )}
         </>
       )}
+
       {reajusteAberto && sid && (
         <ReajusteDePrecoModal
           isOpen
@@ -557,10 +509,8 @@ export const ProductsPage: React.FC = () => {
           onSave={async (config: ConfigMontador) => {
             setSalvandoMontador(true);
             try {
-              await storesApi.updateCategory(montadorCat.id, config as any);
-              setCategories((cs) =>
-                cs.map((c) => (c.id === montadorCat.id ? { ...c, ...config } : c)),
-              );
+              await storesApi.updateCategory(montadorCat.id, config as Parameters<typeof storesApi.updateCategory>[1]);
+              setCategories((cs) => cs.map((c) => (c.id === montadorCat.id ? { ...c, ...config } : c)));
               toast.success(
                 config.builder_step_order == null
                   ? `${montadorCat.name} saiu do montador`
@@ -575,23 +525,16 @@ export const ProductsPage: React.FC = () => {
           }}
         />
       )}
-      {modalProduct !== undefined && (
+      {novoProduto !== null && (
         <ProductFormModal
           isOpen
-          product={modalProduct as any}
+          product={novoProduto}
           categories={categories}
-          flatProducts={flatProducts as any}
+          flatProducts={[]}
           storeId={sid}
           productTypes={productTypes}
-          onClose={() => setModalProduct(undefined)}
-          // O modal reabre lendo o produto da LISTA — sem rebuscar, o preço
-          // "de/por" salvo voltava velho ao reabrir (01/12).
-          onSaved={() => { void productsQuery.refetch(); void load(); }}
-          onExcluir={async () => {
-            if (modalProduct && 'id' in (modalProduct as object) && (await excluirProduto(modalProduct as Product))) {
-              setModalProduct(undefined);
-            }
-          }}
+          onClose={() => setNovoProduto(null)}
+          onSaved={() => { void productsQuery.refetch(); void carregarCategorias(); }}
         />
       )}
     </PageShell>

@@ -49,6 +49,8 @@ const RoletaPage = lazy(() => import('./pages/marketing/roleta/RoletaPage'));
 const AssinantesPage = lazy(() => import('./pages/assinantes/AssinantesPage'));
 const LinkBioPage = lazy(() => import('./pages/bio/LinkBioPage'));
 const ProductsPage = lazy(() => import('./pages/products').then(m => ({ default: m.ProductsPage })));
+// Página do produto (14/12): editar saiu do modal de 7 abas e ganhou link próprio.
+const ProdutoPage = lazy(() => import('./pages/products/produto/ProdutoPage'));
 const ComboListPage = lazy(() => import('./pages/stores/combos').then(m => ({ default: m.ComboListPage })));
 const ComboFormPage = lazy(() => import('./pages/stores/combos').then(m => ({ default: m.ComboFormPage })));
 const CustomersPage = lazy(() => import('./pages/customers/CustomersPage').then(m => ({ default: m.CustomersPage })));
@@ -243,6 +245,7 @@ const AppContent: React.FC = () => {
         <Route path="stores/:storeId" element={<LojaDaUrl />}>
           <Route index element={<PageBoundary><StoreDetailPage /></PageBoundary>} />
           <Route path="products" element={<PageBoundary><ProductsPage /></PageBoundary>} />
+          <Route path="products/:productId" element={<PageBoundary><ProdutoPage /></PageBoundary>} />
           <Route path="combos" element={<PageBoundary><ComboListPage /></PageBoundary>} />
           <Route path="combos/new" element={<PageBoundary><ComboFormPage /></PageBoundary>} />
           <Route path="combos/:comboId/edit" element={<PageBoundary><ComboFormPage /></PageBoundary>} />
