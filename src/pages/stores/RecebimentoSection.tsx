@@ -7,6 +7,7 @@ import { paymentsService } from '../../services/payments';
 import logger from '../../services/logger';
 import { useParteDoSalvar } from './salvarJunto';
 import { exigirUrlSegura } from '../../utils/urlSegura';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 interface GatewayDaLoja {
   id: string;
@@ -195,7 +196,7 @@ export const RecebimentoSection: React.FC<RecebimentoSectionProps> = ({
           já diz "Conectar conta do Mercado Pago", e repetir viraria ruído no
           leitor de tela. width/height evitam o pulo de layout no primeiro paint. */}
       <img
-        src="/mercado-pago.webp"
+        src={caminhoPublico('mercado-pago.webp')}
         alt=""
         width={184}
         height={126}

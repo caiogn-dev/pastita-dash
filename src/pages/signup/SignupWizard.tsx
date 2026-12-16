@@ -22,6 +22,7 @@ import {
   SignupValidationError,
   type FieldErrors,
 } from '../../services/onboarding';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 const BRAND = 'var(--brand)';
 const BRAND_2 = 'var(--brand-hover)';
@@ -229,7 +230,7 @@ export const SignupWizard: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--canvas)' }}>
       <div className="w-full max-w-lg bg-surface rounded-2xl shadow-xl p-8">
         <div className="flex flex-col items-center mb-6">
-          <img src="/brand/logo.png" alt="Cardapidex" className="h-12 mb-1" />
+          <img src={caminhoPublico('brand/logo.png')} alt="Cardapidex" className="h-12 mb-1" />
           <p className="text-sm" style={{ color: BRAND_2 }}>
             Crie sua loja em minutos · 14 dias grátis
           </p>

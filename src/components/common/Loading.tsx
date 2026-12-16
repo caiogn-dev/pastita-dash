@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { cn } from '../../utils/cn';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 export interface LoadingProps {
   size?: 'sm' | 'md' | 'lg';
@@ -54,7 +55,7 @@ export const FullPageLoading: React.FC = () => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas transition-colors">
     <div className="text-center">
       <img
-        src="/brand/symbol-256.png"
+        src={caminhoPublico('brand/symbol-256.png')}
         alt=""
         aria-hidden
         className="mx-auto mb-4 h-20 w-20 animate-pulse"

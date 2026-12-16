@@ -37,7 +37,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
       <ThemeProvider>
-        <BrowserRouter>
+        {/* BASE_URL é '/' em produção; na prévia pelo code-server é /absproxy/5193/. */}
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'}>
           <App />
           <AvisoDeNovaVersao />
           <Toaster

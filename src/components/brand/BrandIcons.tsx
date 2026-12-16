@@ -6,6 +6,7 @@
  * nome do canal sempre vem escrito ao lado.
  */
 import React, { useId } from 'react';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 interface Props {
   size?: number;
@@ -88,6 +89,6 @@ export const MercadoPagoIcon: React.FC<Props> = ({ size = 40, className }) => (
     style={{ width: size, height: size }}
     aria-hidden
   >
-    <img src="/mercado-pago.webp" alt="" width={Math.round(size * 0.82)} height={Math.round(size * 0.56)} style={{ objectFit: 'contain' }} />
+    <img src={caminhoPublico('mercado-pago.webp')} alt="" width={Math.round(size * 0.82)} height={Math.round(size * 0.56)} style={{ objectFit: 'contain' }} />
   </span>
 );

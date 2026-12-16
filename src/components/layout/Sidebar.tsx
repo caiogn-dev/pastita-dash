@@ -27,6 +27,7 @@ import { NavItem, NavSection } from './navSections';
 import { publicarRecuo } from './larguraDaColuna';
 import { lerPreferencia, gravarPreferencia } from './preferenciaDaColuna';
 import { StoreSelector } from './StoreSelector';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 export interface SidebarProps {
   sections: NavSection[];
@@ -336,7 +337,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
           )}
         >
           <img
-            src="/brand/symbol-256.png"
+            src={caminhoPublico('brand/symbol-256.png')}
             alt=""
             className="h-8 w-8 shrink-0 rounded-md object-contain"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}

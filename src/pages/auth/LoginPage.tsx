@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { Button, Input, Card } from '../../components/common';
 import { authService, getErrorMessage, setAuthToken } from '../../services';
 import { useAuthStore } from '../../stores/authStore';
+import { caminhoPublico } from '../../utils/caminhoPublico';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -53,7 +54,7 @@ export const LoginPage: React.FC = () => {
         {/* Logo + wordmark */}
         <div className="flex flex-col items-center">
           <motion.img
-            src="/brand/symbol-256.png"
+            src={caminhoPublico('brand/symbol-256.png')}
             alt="Cardapidex"
             className="h-20 w-20 object-contain"
             initial={{ opacity: 0, scale: 0.82, y: -10 }}
