@@ -457,13 +457,14 @@ export const CouponsPage: React.FC = () => {
           }))}
         />
 
-        {/* Stats */}
-        {stats && (
+        {/* Números só quando há cupom: quatro cartões dizendo "0" não dizem
+            nada que o vazio da lista já não diga (Comanda, 16/12). */}
+        {stats && stats.total > 0 && (
           <div className="grid grid-cols-4 max-lg:grid-cols-2 gap-3 md:gap-4">
             <StatCard label="Total" value={stats.total} />
-            <StatCard label="Ativos" value={stats.active} tone="success" />
+            <StatCard label="Ativos" value={stats.active} />
             <StatCard label="Inativos" value={stats.inactive} />
-            <StatCard label="Usos Totais" value={stats.total_usage} tone="brand" />
+            <StatCard label="Usos" value={stats.total_usage} />
           </div>
         )}
       </div>
@@ -529,10 +530,10 @@ export const CouponsPage: React.FC = () => {
             onTentarDeNovo={loadCoupons}
             vazio={{
               titulo: 'Nenhum cupom encontrado',
-              descricao: 'Comece criando um cupom de desconto.',
               icone: <TagIcon className="h-12 w-12" />,
+              // Contorno: o preto da tela é o "Novo cupom" do topo.
               acao: (
-                <Button onClick={() => irParaCupom(NOVO)}>
+                <Button variant="outline" onClick={() => irParaCupom(NOVO)}>
                   <PlusIcon className="w-5 h-5 mr-2" />
                   Novo cupom
                 </Button>

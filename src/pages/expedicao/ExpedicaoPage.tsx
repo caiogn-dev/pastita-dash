@@ -117,7 +117,7 @@ const ExpedicaoPage: React.FC = () => {
           autoCapitalize="characters"
           spellCheck={false}
           placeholder="Bipe ou digite e aperte Enter"
-          className="w-full rounded-lg border-2 border-border-token bg-surface px-4 py-3 font-mono text-2xl text-fg-token focus:border-brand focus:outline-none"
+          className="w-full rounded-lg border-2 border-border-token bg-surface px-4 py-3 font-display text-2xl tabular-nums text-fg-token focus:border-brand focus:outline-none"
         />
         {ocupado && <p className="mt-2 text-sm text-fg-muted-token">Procurando pedido…</p>}
       </form>
@@ -131,7 +131,7 @@ const ExpedicaoPage: React.FC = () => {
               : 'bg-[var(--danger-soft)] text-[var(--danger)]'
           }`}
         >
-          <span className="font-mono">{ultimo.codigo}</span> — {ultimo.texto}
+          <span className="font-display font-bold tabular-nums">{ultimo.codigo}</span> — {ultimo.texto}
         </div>
       )}
 
@@ -140,7 +140,7 @@ const ExpedicaoPage: React.FC = () => {
           {registros.slice(1).map((r) => (
             <li key={r.id} className="flex items-baseline gap-3 px-4 py-2 text-sm">
               <span className="text-fg-muted-token">{r.quando}</span>
-              <span className="font-mono">{r.codigo}</span>
+              <span className="font-display font-bold tabular-nums">{r.codigo}</span>
               <span className={r.tipo === 'ok' ? 'text-fg-token' : 'text-[var(--danger)]'}>{r.texto}</span>
             </li>
           ))}
@@ -153,7 +153,7 @@ const ExpedicaoPage: React.FC = () => {
           <ul className="divide-y divide-border-token superficie">
             {prontos.map((p) => (
               <li key={p.id} className="flex items-baseline gap-3 px-4 py-2 text-sm">
-                <span className="font-mono">{p.order_number}</span>
+                <span className="font-display font-bold tabular-nums">{p.order_number}</span>
                 <span className="flex-1 truncate text-fg-token">{p.customer_name || 'Cliente'}</span>
                 <span className="text-fg-muted-token">{p.delivery_method === 'pickup' ? 'Retirada' : 'Entrega'}</span>
               </li>

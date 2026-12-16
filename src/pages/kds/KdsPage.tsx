@@ -17,25 +17,15 @@ const EMPTY_ORDERS: StoreOrder[] = [];
 
 
 /**
- * Estilo por coluna — tokens do tema (Dark Luxe):
- * pendente = warning, em preparo = marca (ouro), pronto = success.
- * Botões: ação de cozinha = ouro sólido (principal); despacho = secundário.
+ * Comanda (16/12): a cozinha segue o quadro de pedidos — coluna rebaixada,
+ * cartão de papel, título da coluna é o nome + a contagem, sem faixa colorida.
+ * O atraso fala pelo tempo em tomate e pela borda, sem piscar o cartão inteiro
+ * (com 9 atrasados a tela toda pulsava e o texto ficava apagado).
+ * Botões: contorno grosso e grande, para o dedo; o "Pronto!" é o passo que
+ * mais se toca, mas preto em cada cartão seria uma fileira de pretos.
  */
-const COLUMN_STYLES: Record<string, { header: string; button: string }> = {
-  todo: {
-    header: 'bg-[var(--warning-soft)] text-warning-token',
-    button: 'bg-brand text-white hover:bg-brand-hover',
-  },
-  preparing: {
-    header: 'bg-brand-soft text-brand-ink',
-    button: 'bg-brand text-white hover:bg-brand-hover',
-  },
-  ready: {
-    header: 'bg-[var(--success-soft)] text-success-token',
-    button:
-      'bg-surface-2 text-fg-token border-2 border-border-strong hover:bg-brand-soft hover:text-brand-ink',
-  },
-};
+const BOTAO_DA_COZINHA =
+  'border-2 border-border-strong-token bg-surface text-fg-token hover:bg-bg-hover';
 
 const elapsedMinutes = (iso: string, now: number) =>
   Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
@@ -131,7 +121,7 @@ const KdsPage: React.FC = () => {
           >
             <ArrowLeftIcon className="h-5 w-5" />
           </Link>
-          <h1 className="text-xl font-bold uppercase tracking-widest text-fg-token">
+          <h1 className="font-display text-2xl font-bold text-fg-token">
             Cozinha{nomeDaLoja ? ` — ${nomeDaLoja}` : ''}
           </h1>
         </div>
@@ -167,15 +157,11 @@ const KdsPage: React.FC = () => {
             key={col.id}
             aria-label={col.label}
             aria-busy={loading}
-            className="rounded-2xl bg-surface border border-border-token p-3 min-h-[70vh]"
+            className="coluna-do-quadro min-h-[70vh] bg-surface-2 p-3"
           >
-            <h2
-              className={[
-                'text-center text-sm font-bold uppercase tracking-widest py-2 rounded-xl mb-3',
-                COLUMN_STYLES[col.id]?.header ?? 'bg-surface-2 text-fg-token',
-              ].join(' ')}
-            >
-              {col.label} ({grouped[col.id].length})
+            <h2 className="mb-3 flex items-baseline gap-2 px-1 font-display text-xl font-bold text-fg-token">
+              {col.label}
+              <span className="tabular-nums text-fg-muted-token">{grouped[col.id].length}</span>
             </h2>
 
             <div className="flex flex-col gap-3">
@@ -190,18 +176,16 @@ const KdsPage: React.FC = () => {
                       <article
                         key={order.id}
                         className={[
-                          'rounded-xl bg-surface-2 p-4 border-2',
-                          urgent
-                            ? 'border-[var(--danger)] animate-pulse'
-                            : 'border-border-token',
-                        ].join(' ')}
+                          'cartao-do-quadro p-4',
+                          urgent && 'border-2 border-[var(--danger)]',
+                        ].filter(Boolean).join(' ')}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-2xl font-black text-fg-token">
+                          <span className="font-display text-3xl font-bold tabular-nums text-fg-token">
                             #{order.order_number?.slice(-4) || '—'}
                           </span>
                           <span
-                            className={`text-lg font-bold ${
+                            className={`font-display text-xl font-bold tabular-nums ${
                               urgent ? 'text-danger-token' : 'text-fg-muted-token'
                             }`}
                           >
@@ -222,7 +206,7 @@ const KdsPage: React.FC = () => {
                                 {item.product_name}
                                 {item.variant_name ? ` (${item.variant_name})` : ''}
                                 {comboPicks.length > 0 && (
-                                  <ul className="pl-6 text-base text-success-token">
+                                  <ul className="pl-6 text-base text-fg-muted-token">
                                     {comboPicks.map((linha, i) => (
                                       <li key={i} className={linha.endsWith(':') ? 'font-semibold text-fg-muted-token' : 'whitespace-pre'}>
                                         {linha}
@@ -252,7 +236,7 @@ const KdsPage: React.FC = () => {
                           disabled={advancing === order.id}
                           className={[
                             'w-full py-3 rounded-lg text-lg font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
-                            COLUMN_STYLES[col.id]?.button ?? 'bg-brand text-white hover:bg-brand-hover',
+                            BOTAO_DA_COZINHA,
                           ].join(' ')}
                         >
                           {proximoPassoDoKds(col.id, order.delivery_method)?.label}

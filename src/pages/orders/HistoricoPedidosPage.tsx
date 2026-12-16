@@ -34,7 +34,7 @@ import { ptBR } from 'date-fns/locale';
 import { dadosDoApp } from './pedidoDeApp';
 import { MarcaDoApp } from '../../components/orders/MarcaDoApp';
 
-import { Card, Badge, Button, PageShell, KpiGrid, EmptyState, Tabela, SearchInput, Select } from '../../components/ui';
+import { Card, Button, PageShell, KpiGrid, EmptyState, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
 import { PageLoading } from '../../components/common';
 import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import { useStore, useDebounce } from '../../hooks';
@@ -54,7 +54,7 @@ import {
   FORMAS_NO_FILTRO,
   rotuloDePagamento,
 } from '../../utils/rotulosDeEstado';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatPhone } from '../../utils/formatters';
 import { manterDaMesmaLoja } from '../../utils/manterDaMesmaLoja';
 
 const PAGE_SIZE = 50;
@@ -250,7 +250,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                   onClick={() => mudar('periodo', p.value)}
                   className={`inline-flex min-h-9 items-center rounded-pill border px-3.5 text-sm font-semibold transition-colors ${
                     ativo
-                      ? 'border-brand bg-brand-soft text-brand-ink'
+                      ? 'border-brand bg-brand-soft text-fg-token'
                       : 'border-border-token bg-surface text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
                   }`}
                 >
@@ -380,7 +380,7 @@ export const HistoricoPedidosPage: React.FC = () => {
 
       {resumo && resumo.por_pagamento.length > 0 && (
         <Card className="p-4">
-          <p className="text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-3">
+          <p className="mb-3 text-sm font-semibold text-fg-token">
             Como entrou o dinheiro
           </p>
           <div className="xl:flex xl:items-start xl:gap-8">
@@ -390,7 +390,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 <p className="text-sm text-fg-muted-token">
                   {rotuloDePagamento(q.chave)}
                 </p>
-                <p className="text-lg font-bold text-fg-token leading-tight">
+                <p className="font-display text-xl font-bold leading-tight tabular-nums text-fg-token">
                   {formatCurrency(q.total)}
                 </p>
                 <p className="text-xs text-fg-muted-token">
@@ -436,7 +436,7 @@ export const HistoricoPedidosPage: React.FC = () => {
               <span className="text-sm font-semibold text-fg-token">
                 {temAjuste ? '= Faturamento' : 'Faturamento'}
               </span>
-              <span className="text-base font-bold text-brand-ink tabular-nums">
+              <span className="font-display text-lg font-bold tabular-nums text-fg-token">
                 {formatCurrency(resumo.faturamento)}
               </span>
             </div>
@@ -509,7 +509,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 chave: 'numero',
                 cabecalho: 'Pedido',
                 render: (p) => (
-                  <span className="font-mono text-xs font-semibold">#{p.order_number}</span>
+                  <span className="font-display text-sm font-bold tabular-nums">#{p.order_number}</span>
                 ),
               },
               {
@@ -518,7 +518,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 render: (p) => (
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-fg-token">{p.customer_name || '—'}</p>
-                    <p className="text-xs text-fg-muted-token">{p.customer_phone}</p>
+                    <p className="text-xs text-fg-muted-token">{formatPhone(p.customer_phone)}</p>
                   </div>
                 ),
               },
@@ -552,17 +552,10 @@ export const HistoricoPedidosPage: React.FC = () => {
                 chave: 'status',
                 cabecalho: 'Status',
                 render: (p) => (
-                  <Badge
-                    tone={
-                      p.status === 'cancelled'
-                        ? 'danger'
-                        : p.status === 'delivered'
-                          ? 'success'
-                          : 'neutral'
-                    }
-                  >
+                  // Estado = ponto + palavra, no tom do quadro (Comanda).
+                  <SeloDeEstado tone={estadoDePedido(p.status).tone}>
                     {STATUS_LABEL[p.status] ?? p.status}
-                  </Badge>
+                  </SeloDeEstado>
                 ),
               },
               {
