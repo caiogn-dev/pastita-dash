@@ -43,6 +43,7 @@ import './WhatsAppInbox.css';
 import { rolarParaOFim, estaNoFim, grudarNoFim } from './rolagemDoChat';
 import { classesDoInbox } from './classesDoInbox';
 import { FaixaDoBot } from './FaixaDoBot';
+import { casaPeloNome, ordenarPelaBusca } from './buscaDoInbox';
 
 function ensureArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? value : [];
@@ -133,6 +134,10 @@ const WhatsAppInboxPage: React.FC = () => {
   const [carregandoMais, setCarregandoMais] = useState(false);
   const paginaRef = useRef(1);
   const carregandoMaisRef = useRef(false);            // trava contra disparo duplo no scroll
+  // Cada carga da página 1 ganha um número. Resposta que volta com número
+  // velho é descartada: sem isto, a busca de um termo ANTIGO que chegava por
+  // último trocava a lista do termo que estava no campo (16/12).
+  const geracaoDaListaRef = useRef(0);
   const listaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -232,6 +237,7 @@ const WhatsAppInboxPage: React.FC = () => {
   const deepLinkAplicadoRef = useRef<string | null>(null);
 
   const loadConversations = useCallback(async () => {
+    const geracao = ++geracaoDaListaRef.current;
     try {
       // Sem `store` o backend devolve as conversas de TODAS as lojas do dono
       // misturadas — o dono de três lojas via as três numa lista só. O filtro
@@ -246,6 +252,7 @@ const WhatsAppInboxPage: React.FC = () => {
         page_size: PAGE_SIZE,
         ...(buscaAtiva ? { search: buscaAtiva } : {}),
       });
+      if (geracao !== geracaoDaListaRef.current) return;   // chegou atrasada
       const convs = ensureArray<ConversationWithMessages>(response?.results || response);
       paginaRef.current = 1;
       setTemMais(Boolean(response?.next));
@@ -268,6 +275,7 @@ const WhatsAppInboxPage: React.FC = () => {
         }
       }
     } catch (error) {
+      if (geracao !== geracaoDaListaRef.current) return;
       console.error('Erro ao carregar conversas:', error);
       toast.error('Erro ao carregar conversas');
     }
@@ -284,6 +292,9 @@ const WhatsAppInboxPage: React.FC = () => {
     carregandoMaisRef.current = true;
     setCarregandoMais(true);
     const proxima = paginaRef.current + 1;
+    // Página pedida para a lista de AGORA. Se a lista recarregar no meio (termo
+    // novo, troca de loja, refresh), esta página é de outra lista e não entra.
+    const geracao = geracaoDaListaRef.current;
     try {
       const response = await conversationsService.getConversations({
         ...(storeSlug ? { store: storeSlug } : {}),
@@ -291,6 +302,7 @@ const WhatsAppInboxPage: React.FC = () => {
         page_size: PAGE_SIZE,
         ...(buscaAtiva ? { search: buscaAtiva } : {}),
       });
+      if (geracao !== geracaoDaListaRef.current) return;
       const novas = ensureArray<ConversationWithMessages>(response?.results || response);
       paginaRef.current = proxima;
       setTemMais(Boolean(response?.next));
@@ -522,6 +534,13 @@ const WhatsAppInboxPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [searchTerm, buscaAtiva]);
 
+  // O tempo real (WebSocket) precisa saber que há busca na tela: sem isso, toda
+  // mensagem nova de qualquer cliente entrava no topo do resultado.
+  useEffect(() => {
+    useChatStore.getState().setBuscaDaLista(buscaAtiva);
+  }, [buscaAtiva]);
+  useEffect(() => () => useChatStore.getState().setBuscaDaLista(''), []);
+
   // Carga inicial — apenas UMA vez por mudança de searchParams
   useEffect(() => {
     // ESPERA a loja ser conhecida. Depois de um F5, `stores` chega por uma
@@ -680,14 +699,17 @@ const WhatsAppInboxPage: React.FC = () => {
   // Enquanto o debounce não alcança o que foi digitado, a lista ainda é a do
   // termo anterior — filtrar localmente nesse intervalo evita mostrar
   // resultados que claramente não casam com o que está no campo.
-  const termoPendente = searchTerm.trim() !== buscaAtiva ? searchTerm.trim().toLowerCase() : '';
-  const searchedConversations = ensureArray<ConversationWithMessages>(conversations).filter((conv) => {
-    if (!termoPendente) return true;
-    return (
-      conv.contact_name?.toLowerCase().includes(termoPendente) ||
-      conv.phone_number.includes(termoPendente)
-    );
-  });
+  //
+  // Com busca, quem casa pelo NOME vem primeiro (mesma regra do servidor): o
+  // store re-ordena por última mensagem e afogava a "Ana" no meio de quem só
+  // escreveu "semana".
+  const termoPendente = searchTerm.trim() !== buscaAtiva ? searchTerm.trim() : '';
+  const searchedConversations = ordenarPelaBusca(
+    ensureArray<ConversationWithMessages>(conversations).filter((conv) => (
+      !termoPendente || casaPeloNome(conv, termoPendente)
+    )),
+    buscaAtiva,
+  );
 
   const unreadTotal = searchedConversations.filter((c) => (c.unread_count || 0) > 0).length;
   const humanTotal = searchedConversations.filter((c) => c.mode === 'human').length;

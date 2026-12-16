@@ -30,6 +30,12 @@ interface ChatState {
   
   // WebSocket connection state
   wsConnected: boolean;
+
+  /** Termo da busca que está na tela do inbox ('' = sem busca). Com busca, o
+   *  tempo real só ATUALIZA quem já está no resultado — não enfia na lista
+   *  conversa nova que não tem nada a ver com o termo. */
+  buscaDaLista: string;
+  setBuscaDaLista: (termo: string) => void;
   
   // Actions
   setConversations: (conversations: Conversation[]) => void;
@@ -80,6 +86,7 @@ const initialState = {
   messagesLoading: false,
   totalUnreadCount: 0,
   wsConnected: false,
+  buscaDaLista: '',
 };
 
 /**
@@ -160,10 +167,12 @@ export const useChatStore = create<ChatState>()(
         const state = get();
         if (state.conversations.some(c => c.id === conversation.id)) {
           state.updateConversation(conversation);
-        } else {
+        } else if (!state.buscaDaLista) {
           state.addConversation(conversation);
         }
       },
+
+      setBuscaDaLista: (termo) => set({ buscaDaLista: termo }),
       
       // Update a conversation
       updateConversation: (conversation) => {
