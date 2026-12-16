@@ -22,6 +22,7 @@ const RAIZ = path.resolve(__dirname, '../..');
 const PERMITIDOS = [
   'pages/products/components/ProductRow.tsx',   // edição inline do preço cadastrado
   'pages/products/ProductFormModal.tsx',        // formulário do produto
+  'pages/products/produto/SecoesDoProduto.tsx', // página do produto (onda 2): edita o preço cadastrado
   'pages/products/insightsDeCardapio.ts',       // acha produto SEM preço cadastrado
   'services/storesApi.ts',                      // definição de tipo
   'utils/precoVigente.ts',                      // o próprio helper

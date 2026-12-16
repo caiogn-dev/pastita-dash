@@ -121,7 +121,7 @@ const KdsPage: React.FC = () => {
           >
             <ArrowLeftIcon className="h-5 w-5" />
           </Link>
-          <h1 className="font-display text-2xl font-bold text-fg-token">
+          <h1 className="font-display text-xl font-bold text-fg-token">
             Cozinha{nomeDaLoja ? ` — ${nomeDaLoja}` : ''}
           </h1>
         </div>
