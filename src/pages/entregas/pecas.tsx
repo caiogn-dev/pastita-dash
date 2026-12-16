@@ -11,8 +11,8 @@ export const SeloDaMarca: React.FC<{ marca: Pick<MarcaDoPedido, 'nome' | 'sigla'
     aria-label={marca.nome}
     role="img"
     className={cn(
-      'grid shrink-0 place-items-center rounded-[5px] font-extrabold text-white',
-      pequeno ? 'h-4 w-4 text-[7px]' : 'h-[18px] w-[18px] text-[8px]',
+      'grid shrink-0 place-items-center rounded-sm font-extrabold text-white',
+      pequeno ? 'h-4 w-4 text-badge' : 'h-[18px] w-[18px] text-badge',
     )}
     style={{ background: marca.cor }}
   >
@@ -38,5 +38,5 @@ export const IconeDoCanal: React.FC<{ canal: CanalDaMarca }> = ({ canal }) => {
 
 export const NotaDoPedido: React.FC<{ pedido: PedidoDaEntrega; className?: string }> = ({ pedido, className }) => {
   const nota = notaDoPedido(pedido);
-  return <span className={cn('truncate text-[11px] font-semibold', COR_DO_TOM[nota.tom], className)} title={nota.texto}>{nota.texto}</span>;
+  return <span className={cn('truncate text-badge font-semibold', COR_DO_TOM[nota.tom], className)} title={nota.texto}>{nota.texto}</span>;
 };
