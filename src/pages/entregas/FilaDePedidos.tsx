@@ -36,7 +36,7 @@ export const FilaDePedidos: React.FC<Props> = ({
 }) => {
   const marcas = marcasDaFila(todos);
   return (
-    <section aria-label={titulo} className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border-token bg-surface">
+    <section aria-label={titulo} className="flex min-h-0 flex-col overflow-hidden superficie">
       <header className="flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
         {titulo}
         <span className="font-medium text-fg-muted-token">{pedidos.length}</span>

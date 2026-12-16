@@ -196,7 +196,7 @@ export const MapaDasEntregas: React.FC<Props> = ({ sede, linhas, pinos, motos })
   };
 
   return (
-    <section aria-label="Mapa" className="relative min-h-0 overflow-hidden rounded-xl border border-border-token bg-surface-2">
+    <section aria-label="Mapa" className="relative min-h-0 overflow-hidden superficie bg-surface-2">
       <div ref={caixa} className="absolute inset-0" />
       {falhou && (
         <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-fg-muted-token">

@@ -63,7 +63,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
   };
 
   return (
-    <section aria-label="Rotas para enviar" className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border-token bg-surface">
+    <section aria-label="Rotas para enviar" className="flex min-h-0 flex-col overflow-hidden superficie">
       <header className="relative flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
         Rotas<span className="font-medium text-fg-muted-token">{rascunho.length}</span>
         <span className="ml-auto flex min-w-0 items-center gap-1.5">
@@ -95,7 +95,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
           </button>
         </span>
         {(turnoAberto || (aviso === 'Ninguém no turno' && entregadores.length > 0)) && (
-          <div className="absolute right-2 top-full z-20 mt-1 w-64 rounded-xl border border-border-token bg-surface p-2 shadow-lg">
+          <div className="absolute right-2 top-full z-20 mt-1 w-64 superficie p-2 shadow-lg">
             <p className="px-1.5 pb-1.5 text-xs font-semibold text-fg-muted-token">No turno</p>
             <ul className="flex flex-col">
               {entregadores.map((e) => (
