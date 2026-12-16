@@ -265,28 +265,31 @@
   gap: 0.5rem;
 }
 
-/* Tag da loja dona da conversa.
-   Só é renderizada quando o usuário tem mais de uma loja. A cor vem por
-   --tag-cor (derivada do slug no componente), então cada loja tem um tom
-   estável; o fundo é a mesma cor com alfa baixo, para a tag não competir com
-   o nome do contato. */
+/* Loja dona da conversa (só com mais de uma loja). Comanda, 16/12: ponto
+   na cor da loja + nome em cinza, sem pílula colorida — o nome do contato é
+   o que manda na linha. --tag-cor vem do slug, estável entre sessões. */
 .conversation-store-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   align-self: flex-start;
-  margin-top: 2px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
-  color: var(--tag-cor, var(--fg-muted));
-  background: color-mix(in srgb, var(--tag-cor, gray) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tag-cor, gray) 35%, transparent);
+  margin-top: 1px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fg-muted);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.conversation-store-tag::before {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--tag-cor, var(--fg-muted));
 }
 
 .conversation-time {
@@ -350,8 +353,10 @@
   line-height: 1;
 }
 
+/* Comanda (16/12): não lida = a sua vez de responder → ouro, não preto.
+   O preto da tela fica para a ação principal. */
 .unread-badge {
-  background: var(--brand);
+  background: var(--brand-ink);
   color: white;
   font-size: 0.7rem;
   padding: 0.15rem 0.45rem;

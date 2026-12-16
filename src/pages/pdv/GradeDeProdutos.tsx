@@ -38,7 +38,7 @@ export const GradeDeProdutos: React.FC<GradeDeProdutosProps> = ({ produtos, onEs
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Categorias">
           {categorias.map((c) => (
             <button key={c} type="button" role="tab" aria-selected={c === ativa} onClick={() => setCategoria(c)}
-              className={`rounded-full border px-3 py-1 text-sm transition-colors ${c === ativa ? 'border-brand bg-brand text-on-brand' : 'border-border-token text-fg-muted-token hover:text-fg-token'}`}>
+              className={`rounded-full border px-3 py-1 text-sm transition-colors ${c === ativa ? 'border-brand bg-brand-soft font-semibold text-fg-token' : 'border-border-token text-fg-muted-token hover:text-fg-token'}`}>
               {c}
             </button>
           ))}

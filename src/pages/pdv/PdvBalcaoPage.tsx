@@ -453,7 +453,9 @@ const PdvBalcaoPage: React.FC = () => {
               <Button
                 key={key}
                 size="sm"
-                variant={payment === key ? 'primary' : 'secondary'}
+                variant="secondary"
+                // Escolhida = contorno em tinta, não preto: o preto da tela é o Finalizar.
+                className={payment === key ? 'border-brand bg-brand-soft' : undefined}
                 aria-pressed={payment === key}
                 onClick={() => setPayment(key)}
               >

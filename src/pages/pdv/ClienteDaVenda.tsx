@@ -46,17 +46,11 @@ export const ClienteDaVenda: React.FC<ClienteDaVendaProps> = ({
             <XMarkIcon className="h-4 w-4" />
           </button>
         </span>
-        <span className="text-xs text-fg-muted-token">a venda entra no histórico dele</span>
       </>
     ) : (
-      <>
-        <Button variant="secondary" size="sm" onClick={onVincular}>
-          <UserIcon className="mr-1.5 h-4 w-4" /> Vincular cliente
-        </Button>
-        <span className="text-xs text-fg-muted-token">
-          opcional — sem vínculo sai como venda anônima
-        </span>
-      </>
+      <Button variant="secondary" size="sm" onClick={onVincular}>
+        <UserIcon className="mr-1.5 h-4 w-4" /> Vincular cliente
+      </Button>
     )}
   </div>
 );
