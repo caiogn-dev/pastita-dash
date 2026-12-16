@@ -69,7 +69,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
         <span className="ml-auto flex min-w-0 items-center gap-1.5">
           {noTurno.map((e) => (
             <span key={e.id} title={`${e.nome} no turno${e.ocupado ? ' · na rua' : ''}`} className="flex items-center gap-1 rounded-full border border-border-token bg-surface-2 py-0.5 pl-0.5 pr-2 text-xs font-semibold">
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-[10px] text-brand-ink">{e.nome.slice(0, 1).toUpperCase()}</span>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-badge text-brand-ink">{e.nome.slice(0, 1).toUpperCase()}</span>
               <span className="max-w-[72px] truncate">{e.nome.split(' ')[0]}</span>
             </span>
           ))}
@@ -101,7 +101,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
               {entregadores.map((e) => (
                 <li key={e.id} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm font-normal">
                   <span className="min-w-0 flex-1 truncate">{e.nome}</span>
-                  {e.ocupado && <span className="text-[11px] font-semibold text-info-token">na rua</span>}
+                  {e.ocupado && <span className="text-badge font-semibold text-info-token">na rua</span>}
                   <Switch ligado={e.no_turno} onMudar={() => props.onTurno(e.id, !e.no_turno)} rotulo={`${e.nome} no turno`} />
                 </li>
               ))}
@@ -227,7 +227,7 @@ const CartaoDaRota: React.FC<Props & { rota: RotaRascunho; numero: number }> = (
         {total !== null && (
           <span className="whitespace-nowrap text-xs text-fg-muted-token">≈ <b className="text-fg-token">{formatCurrency(total)}</b> ao entregador</span>
         )}
-        {emPreparo > 0 && <span className="whitespace-nowrap text-[11px] font-bold text-info-token">{emPreparo} em preparo</span>}
+        {emPreparo > 0 && <span className="whitespace-nowrap text-badge font-bold text-info-token">{emPreparo} em preparo</span>}
         <Button
           variant="secondary"
           size="sm"
@@ -267,7 +267,7 @@ const LinhaDaParada: React.FC<{
         <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><circle cx="3" cy="3" r="1.3" /><circle cx="9" cy="3" r="1.3" /><circle cx="3" cy="7" r="1.3" /><circle cx="9" cy="7" r="1.3" /><circle cx="3" cy="11" r="1.3" /><circle cx="9" cy="11" r="1.3" /></svg>
       </button>
       <span
-        className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-[10px] font-extrabold"
+        className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-badge font-extrabold"
         style={{ borderColor: cor, background: preparo ? 'transparent' : cor, color: preparo ? cor : '#0f0d0b' }}
       >
         {lugar.indice + 1}
@@ -287,10 +287,10 @@ const LinhaDaParada: React.FC<{
       <span className="flex flex-col items-end gap-0.5 whitespace-nowrap">
         <span className="text-fg-muted-token">{parada.eta ? `~${hora(parada.eta)}` : km(parada.km ?? primeiro?.km)}</span>
         {cobrar.length > 0 && (
-          <span title={cobrar.flatMap((p) => p.cobranca.linhas).join('\n')} className="rounded border border-warning-token px-1 text-[10px] font-extrabold text-warning-token">COBRAR</span>
+          <span title={cobrar.flatMap((p) => p.cobranca.linhas).join('\n')} className="rounded border border-warning-token px-1 text-badge font-extrabold text-warning-token">COBRAR</span>
         )}
-        {preparo && <span title="Ainda na cozinha" className="text-[10px] font-bold text-info-token">preparo</span>}
-        {parada.atrasa && <span title="Chega depois do horário prometido" className="text-[10px] font-bold text-danger-token">atrasa</span>}
+        {preparo && <span title="Ainda na cozinha" className="text-badge font-bold text-info-token">preparo</span>}
+        {parada.atrasa && <span title="Chega depois do horário prometido" className="text-badge font-bold text-danger-token">atrasa</span>}
       </span>
       <RowActions rotulo={`Parada ${lugar.indice + 1}`} acoes={acoes} />
     </li>

@@ -185,7 +185,7 @@ export const EntregadorIfood: React.FC<Props> = ({ pedidoId, aoMudarPedido, como
     <span
       aria-label="Código de coleta"
       title="Código de coleta"
-      className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2 py-0.5 text-[11px] uppercase tracking-wide text-fg-muted-token"
+      className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2 py-0.5 text-badge uppercase tracking-wide text-fg-muted-token"
     >
       Coleta
       <span className="font-mono text-sm font-bold tracking-widest text-fg-token">{entrega.codigo_coleta}</span>
