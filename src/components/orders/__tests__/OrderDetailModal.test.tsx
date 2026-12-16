@@ -88,6 +88,20 @@ describe('OrderDetailModal — abertura via ?pedido=', () => {
     expect(mockGetOrder).toHaveBeenCalledWith('o1');
   });
 
+  // Dono, 16/12: "largo demais no desktop, letras pequenas, não parece um
+  // cartão". O pedido abre como cartão solto, mais estreito, letra maior.
+  it('abre como cartão flutuante com a escala de leitura da comanda', async () => {
+    renderAt('/stores/loja-1/orders?pedido=o1');
+    await screen.findByText('Maria Souza');
+    const cartao = screen.getByRole('dialog', { name: 'Pedido' });
+    expect(cartao).toHaveAttribute('data-forma', 'cartao');
+    expect(cartao.className).toContain('max-w-[32rem]');
+    expect(cartao.className).toContain('[--text-body:1rem]');
+    // Cartão estreito: os ícones descem para a 2ª linha em qualquer tela,
+    // senão espremem o nome e o "Nº pedido na loja".
+    expect(screen.getByTestId('acoes-do-cabecalho').className).not.toContain('sm:order-none');
+  });
+
   it('fecha ao clicar no botão de fechar (remove o ?pedido)', async () => {
     renderAt('/stores/loja-1/orders?pedido=o1');
     await screen.findByText('Maria Souza');

@@ -48,6 +48,7 @@ jest.mock('../../chat/MessageBubble', () => ({
 
 import { BolinhaDoWhatsApp } from '../BolinhaDoWhatsApp';
 import { useChatStore } from '../../../stores/chatStore';
+import { marcarGavetaAberta } from '../../ui/gavetaAberta';
 
 const conversas = [
   { id: 'c1', account: 'acc-1', phone_number: '5563999990001', contact_name: 'Maria', unread_count: 2, last_message_preview: 'quero uma salada', last_message_at: '2026-11-23T20:00:00Z' },
@@ -239,6 +240,32 @@ it('Esc fecha a janela', async () => {
   expect(screen.getByText('Maria')).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByText('Maria')).not.toBeInTheDocument();
+});
+
+// 16/12: o pedido virou cartão solto (gaveta de 512px) e a bolinha, por cima
+// de tudo, caía no meio dele. Gaveta é modal: a bolinha sai de cena — o
+// WhatsApp do cliente está no cabeçalho do pedido. Conversa já aberta fica.
+it('some enquanto uma gaveta está aberta e volta quando ela fecha', async () => {
+  montar();
+  await screen.findByRole('button', { name: /whatsapp/i });
+
+  let fechar = () => {};
+  act(() => { fechar = marcarGavetaAberta(); });
+  expect(screen.queryByRole('button', { name: /whatsapp/i })).not.toBeInTheDocument();
+
+  act(() => fechar());
+  expect(screen.getByRole('button', { name: /whatsapp/i })).toBeInTheDocument();
+});
+
+it('conversa já aberta continua quando uma gaveta abre', async () => {
+  montar();
+  fireEvent.click(await screen.findByRole('button', { name: /whatsapp/i }));
+  expect(screen.getByText('Maria')).toBeInTheDocument();
+
+  let fechar = () => {};
+  act(() => { fechar = marcarGavetaAberta(); });
+  expect(screen.getByText('Maria')).toBeInTheDocument();
+  act(() => fechar());
 });
 
 it('não aparece dentro do próprio Inbox', async () => {

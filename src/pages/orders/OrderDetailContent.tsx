@@ -650,8 +650,13 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
           {notificationsSuppressed && <SeloDeEstado tone="warning" ponto>Avisos silenciados</SeloDeEstado>}
         </p>
       </div>
-      {/* Celular: número, nome e fechar na 1ª linha; os ícones na 2ª. */}
-      <div className="order-3 flex w-full items-center gap-1 sm:order-none sm:w-auto">
+      {/* Celular e cartão (gaveta de 512px, 16/12): número, nome e fechar na
+          1ª linha; os ícones na 2ª — sete ícones ao lado do nome espremiam
+          "11º pedido na loja" palavra por palavra. Página larga: uma linha. */}
+      <div
+        data-testid="acoes-do-cabecalho"
+        className={cn('order-3 flex w-full items-center gap-1', variant === 'page' && 'sm:order-none sm:w-auto')}
+      >
         {navegacao}
         <BotaoDeImprimir onImprimir={imprimir} ocupado={imprimindoRapido} menuAbaixo soIcone />
         {zap && (
@@ -678,7 +683,8 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
         title={variant === 'modal' ? 'Fechar (Esc)' : 'Voltar'}
         className={cn(
           BOTAO_DE_ICONE,
-          'order-2 sm:order-none',
+          'order-2',
+          variant === 'page' && 'sm:order-none',
           // Página no celular: a moldura (MobileShell, < 768px) já desenha o voltar.
           variant === 'page' && 'max-md:hidden',
         )}

@@ -99,8 +99,16 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({ onOrderChang
   );
 
   // Gaveta à direita, com o quadro à vista atrás (molde do gestor do iFood, dono 15/12).
+  // 16/12 — "largo demais no desktop, letras pequenas, não parece um cartão":
+  // cartão solto da borda, 512px (era 640) e a escala de leitura da comanda
+  // só aqui dentro: corpo 16 (era 14), legenda 14 (era 13), título 18.
   return (
-    <Gaveta ariaLabel="Pedido" onClose={fechar} className="max-w-[40rem]">
+    <Gaveta
+      ariaLabel="Pedido"
+      onClose={fechar}
+      flutuante
+      className="max-w-[32rem] [--text-body:1rem] [--text-caption:0.875rem] [--text-lead:1.125rem]"
+    >
       {conteudo}
     </Gaveta>
   );

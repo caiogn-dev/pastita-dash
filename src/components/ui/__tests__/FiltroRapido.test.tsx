@@ -45,6 +45,16 @@ describe('FiltroRapido', () => {
     expect(screen.getByText('0').className).not.toContain('text-danger-token');
   });
 
+  // Dono, 16/12: "as bordas dos blocos para separação" — cinza sobre o
+  // balcão cinza sumia. Papel com borda, fio entre as opções.
+  it('opções separadas: grupo com borda e fio entre cada opção', () => {
+    render(<FiltroRapido rotulo="Período" opcoes={OPCOES} valor="hoje" onChange={() => {}} />);
+    const grupo = screen.getByRole('radiogroup', { name: 'Período' });
+    expect(grupo.className).toContain('border');
+    expect(grupo.className).toContain('divide-x');
+    expect(grupo.className).not.toContain('bg-surface-2');
+  });
+
   it('sem contagem, só o rótulo', () => {
     render(<FiltroRapido rotulo="Modo" opcoes={[{ valor: 'a', rotulo: 'Quadro' }, { valor: 'b', rotulo: 'Expedição' }]} valor="a" onChange={() => {}} />);
     expect(screen.getByRole('radio', { name: 'Quadro' })).toBeInTheDocument();

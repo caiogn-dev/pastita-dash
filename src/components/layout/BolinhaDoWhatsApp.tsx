@@ -281,6 +281,12 @@ const Bolinha: React.FC = () => {
     navigate(id ? `/inbox/whatsapp?conversation=${id}` : '/inbox/whatsapp');
   };
 
+  // Gaveta aberta com a conversa fechada: a bolinha sai de cena (16/12). O
+  // pedido virou cartão solto de 512px e ela, no teto do z-index, caía no
+  // meio dele. A gaveta é modal; o WhatsApp do cliente está no cabeçalho do
+  // pedido. Continua montada: a lista segue atualizando para quando voltar.
+  if (gavetaAberta && !aberta) return null;
+
   return (
     // z-index no teto: o iframe da bolinha do iFood cobre a tela e engolia o clique.
     <div

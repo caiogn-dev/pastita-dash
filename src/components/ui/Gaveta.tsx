@@ -19,8 +19,22 @@ export interface GavetaProps {
   ariaLabel: string;
   /** Largura/ajustes do painel (ex.: `max-w-lg`). */
   className?: string;
+  /**
+   * Cartão solto da borda (margem, cantos, sombra) a partir do `sm`; no
+   * celular continua tela cheia. Para o que É um cartão — o pedido, a
+   * comanda (dono, 16/12: "não parece um cartão"). Ficha e formulário
+   * continuam painel colado na borda.
+   */
+  flutuante?: boolean;
   children: React.ReactNode;
 }
+
+const FORMA = {
+  painel: 'inset-y-0 right-0 w-full border-l border-border-token',
+  cartao:
+    'inset-y-0 right-0 w-full border-l border-border-token '
+    + 'sm:inset-y-3 sm:right-3 sm:w-[calc(100%-1.5rem)] sm:overflow-hidden sm:rounded-2xl sm:border',
+} as const;
 
 const FOCAVEIS = [
   'a[href]',
@@ -41,7 +55,7 @@ function haModalPorCima(painel: HTMLElement): boolean {
   );
 }
 
-export const Gaveta: React.FC<GavetaProps> = ({ onClose, ariaLabel, className, children }) => {
+export const Gaveta: React.FC<GavetaProps> = ({ onClose, ariaLabel, className, flutuante = false, children }) => {
   const painelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -107,8 +121,10 @@ export const Gaveta: React.FC<GavetaProps> = ({ onClose, ariaLabel, className, c
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
+        data-forma={flutuante ? 'cartao' : 'painel'}
         className={cn(
-          'fixed inset-y-0 right-0 z-[60] w-full bg-surface border-l border-border-token shadow-2xl flex flex-col animate-slide-in-right focus:outline-none',
+          'fixed z-[60] bg-surface shadow-2xl flex flex-col animate-slide-in-right focus:outline-none',
+          FORMA[flutuante ? 'cartao' : 'painel'],
           className,
         )}
       >

@@ -3,11 +3,10 @@
  * dentro (pedido do dono, 04/12 — "tipo o gestor do iFood": o quadro tem a
  * altura da tela e quem rola é a coluna).
  *
- * Coluna vazia fica ESTREITA quando outra coluna tem pedido: dividir a largura
- * por igual com quatro colunas e só uma com trabalho espremia os cartões que
- * importam. Continua aberta (cabeçalho deitado, legível) e continua alvo de
- * arrasto. A faixa de 48px com texto em pé foi tentada em 04/12 e o dono não
- * gostou da "UI minimizada" — por isso estreita, não recolhida.
+ * Largura IGUAL para as quatro, com ou sem pedido (dono, 16/12: "se o bloco
+ * Preparando não tiver pedido, ele é reduzido, causando desarmonia"). Revoga
+ * a coluna estreita de 04/12 — a forma do quadro não muda conforme o
+ * movimento; o olho acha cada etapa sempre no mesmo lugar.
  *
  * Arrasto: `SortableCard` e `ColunaQueRecebe` são os mesmos wrappers do
  * @dnd-kit que moravam na página; só mudaram de arquivo.
@@ -32,8 +31,7 @@ export interface EstadoDoCartao {
 
 export type AcoesDoCartao = Pick<CartaoDoPedidoProps, 'onAdvance' | 'onPay' | 'onCancel' | 'onDetail'>;
 
-/** Largura da coluna vazia ao lado de colunas com pedido. */
-export const LARGURA_DA_COLUNA_VAZIA = 'w-44 shrink-0';
+/** `flex-1` = base 0: a largura vem da divisão, nunca do conteúdo. */
 const LARGURA_DA_COLUNA = 'min-w-[280px] flex-1';
 
 const SortableCard: React.FC<CartaoDoPedidoProps & { id: string }> = ({ id, ...props }) => {
@@ -68,8 +66,6 @@ export interface ColunaDoQuadroProps {
   /** Sem uso desde a "Comanda" (15/12): coluna não tem cor. */
   tom?: BadgeTone;
   pedidos: StoreOrder[];
-  /** Vazia com outra coluna cheia ao lado: ocupa só a largura do cabeçalho. */
-  estreita?: boolean;
   /** Informação curta à direita do cabeçalho ("típico 12 min"). */
   extra?: React.ReactNode;
   estadoDoCartao: (id: string) => EstadoDoCartao;
@@ -77,19 +73,21 @@ export interface ColunaDoQuadroProps {
 }
 
 export const ColunaDoQuadro: React.FC<ColunaDoQuadroProps> = ({
-  id, rotulo, pedidos, estreita = false, extra, estadoDoCartao, acoes,
+  id, rotulo, pedidos, extra, estadoDoCartao, acoes,
 }) => (
   <section
     aria-label={`${rotulo}: ${pedidos.length} ${pedidos.length === 1 ? 'pedido' : 'pedidos'}`}
-    data-largura={estreita ? 'estreita' : 'cheia'}
-    className={`coluna-do-quadro flex flex-col overflow-hidden ${estreita ? LARGURA_DA_COLUNA_VAZIA : LARGURA_DA_COLUNA}`}
+    data-largura="igual"
+    className={`coluna-do-quadro flex flex-col overflow-hidden ${LARGURA_DA_COLUNA}`}
   >
     {/* "Comanda": o nome da coluna é palavra, não pílula colorida — a cor fica
         para o que avisa (atraso, pagamento). */}
     <header className="flex shrink-0 items-baseline gap-2 px-1 pb-2 pt-1">
       <h2 className="text-body font-semibold text-fg-token">{rotulo}</h2>
       <span className="font-display text-base font-bold tabular-nums text-fg-muted-token">{pedidos.length}</span>
-      {extra && <span className="ml-auto truncate text-caption text-fg-muted-token">{extra}</span>}
+      {/* Colado no número, não na ponta: na ponta encostava no título da
+          coluna vizinha ("típico 19 min Em entrega" — 16/12). */}
+      {extra && <span className="truncate text-caption text-fg-muted-token">· {extra}</span>}
     </header>
 
     <SortableContext items={pedidos.map((o) => o.id)} strategy={verticalListSortingStrategy}>

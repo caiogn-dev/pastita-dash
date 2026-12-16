@@ -328,7 +328,6 @@ export const OrdersPage: React.FC = () => {
       .filter((col) => !focusColumn || col.id === focusColumn)
       .map((col) => (periodo === 'atrasados' ? { ...col, orders: col.orders.filter((o) => atrasados.has(o.id)) } : col)),
   [colunasDeHoje, focusColumn, periodo, atrasados]);
-  const algumaColunaComPedido = columnData.some((c) => c.orders.length > 0);
 
   const agendaVisivel = useMemo(() => agendaDoPeriodo(agenda, periodo, agora), [agenda, periodo, agora]);
   const contagens = useMemo<Record<PeriodoDoQuadro, number>>(() => ({
@@ -525,8 +524,8 @@ export const OrdersPage: React.FC = () => {
       onDetail={handleDetail}
     />
   ) : (
-    // Colunas do dia. Vazia ao lado de cheia fica estreita; abaixo de xl,
-    // rolagem horizontal — o quadro nunca estoura a tela para baixo.
+    // Colunas do dia, sempre da mesma largura; abaixo de xl, rolagem
+    // horizontal — o quadro nunca estoura a tela para baixo.
     <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
       {columnData.map((col) => (
         <ColunaDoQuadro
@@ -535,7 +534,6 @@ export const OrdersPage: React.FC = () => {
           rotulo={col.label}
           tom={estadoDePedido(col.statuses[0]).tone}
           pedidos={col.orders}
-          estreita={!focusColumn && algumaColunaComPedido && col.orders.length === 0}
           extra={col.id === 'preparing' && avgPrepMinutes !== null
             ? <span title="Tempo típico entre confirmar e ficar pronto">típico {tempoCurto(avgPrepMinutes)}</span>
             : undefined}

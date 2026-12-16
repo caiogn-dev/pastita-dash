@@ -10,6 +10,12 @@
  *
  * O número diz quanto a opção mostra. `tom` pinta o número que pede atenção
  * (atrasados) — só quando é maior que zero: zero vermelho é alarme falso.
+ *
+ * Forma "Comanda" (dono, 16/12 — "as bordas dos blocos para separação"): o
+ * cinza `surface-2` sobre o balcão cinza sumia, e nada separava uma opção da
+ * outra. Agora é papel com borda, um fio entre cada opção, e a escolhida
+ * ganha o fundo do balcão com um traço de tinta embaixo — aba de comanda, não
+ * botão preto (o preto da tela é do "Novo pedido").
  */
 import React, { useRef } from 'react';
 
@@ -71,7 +77,11 @@ export function FiltroRapido<T extends string = string>({
       role="radiogroup"
       aria-label={rotulo}
       onKeyDown={aoTeclar}
-      className={cn('inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg bg-surface-2 p-0.5', className)}
+      className={cn(
+        'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg border border-border-strong-token bg-surface',
+        'divide-x divide-border-token',
+        className,
+      )}
     >
       {opcoes.map((o, idx) => {
         const escolhida = o.valor === valor;
@@ -88,9 +98,11 @@ export function FiltroRapido<T extends string = string>({
             tabIndex={escolhida || (nenhuma && idx === 0) ? 0 : -1}
             onClick={() => onChange(o.valor)}
             className={cn(
-              'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-caption font-semibold transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-              escolhida ? 'bg-surface text-fg-token shadow-repouso' : 'text-fg-muted-token hover:text-fg-token',
+              'flex items-center gap-1.5 whitespace-nowrap px-3 text-caption font-semibold transition-colors',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
+              escolhida
+                ? 'bg-brand-soft text-fg-token shadow-[inset_0_-2px_0_var(--brand)]'
+                : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token',
             )}
           >
             <span>{o.rotulo}</span>

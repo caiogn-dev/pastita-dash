@@ -18,6 +18,15 @@ describe('Gaveta', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  // Pedido do dono, 16/12: a gaveta do pedido "não parece um cartão".
+  it('flutuante vira cartão solto da borda; sem a opção continua painel', () => {
+    const { rerender } = render(<Gaveta ariaLabel="Pedido" onClose={jest.fn()} flutuante><button>x</button></Gaveta>);
+    expect(screen.getByRole('dialog', { name: 'Pedido' })).toHaveAttribute('data-forma', 'cartao');
+
+    rerender(<Gaveta ariaLabel="Pedido" onClose={jest.fn()}><button>x</button></Gaveta>);
+    expect(screen.getByRole('dialog', { name: 'Pedido' })).toHaveAttribute('data-forma', 'painel');
+  });
+
   it('clicar no fundo fecha', () => {
     const onClose = jest.fn();
     render(<Gaveta ariaLabel="Ficha" onClose={onClose}><button>x</button></Gaveta>);

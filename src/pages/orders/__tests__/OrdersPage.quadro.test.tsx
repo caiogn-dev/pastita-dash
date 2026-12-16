@@ -2,7 +2,7 @@
  * O quadro de pedidos redesenhado (pedido do dono, 04/12 — executado 14/12).
  *
  * Comportamento, não layout de string: encomenda de amanhã fora de
- * "Confirmado", coluna vazia estreita, número curto, cancelar no "⋯",
+ * "Confirmado", colunas de largura igual, número curto, cancelar no "⋯",
  * vermelho só depois da faixa, carregando com a forma do quadro e falha sem
  * "vazio enganoso". A carga, o tempo real e os serviços são os de verdade —
  * só a rede é falsa.
@@ -94,13 +94,15 @@ describe('quadro de pedidos', () => {
     expect(screen.queryByRole('region', { name: /^Confirmado/ })).not.toBeInTheDocument();
   });
 
-  it('coluna vazia fica estreita ao lado de coluna com pedido', async () => {
+  // Dono, 16/12: "se o bloco Preparando não tiver pedido, ele é reduzido,
+  // causando desarmonia". Revoga a coluna estreita de 04/12: vazia ou cheia,
+  // as quatro dividem a largura por igual.
+  it('colunas do dia têm a mesma largura, com ou sem pedido', async () => {
     await carregado();
 
-    expect(coluna(/^Recebido: 0/)).toHaveAttribute('data-largura', 'estreita');
-    expect(coluna(/^Em entrega: 0/)).toHaveAttribute('data-largura', 'estreita');
-    expect(coluna(/^Confirmado: 1/)).toHaveAttribute('data-largura', 'cheia');
-    expect(coluna(/^Preparando: 1/)).toHaveAttribute('data-largura', 'cheia');
+    for (const nome of [/^Recebido: 0/, /^Confirmado: 1/, /^Preparando: 1/, /^Em entrega: 0/]) {
+      expect(coluna(nome)).toHaveAttribute('data-largura', 'igual');
+    }
   });
 
   it('cartão com número curto', async () => {
