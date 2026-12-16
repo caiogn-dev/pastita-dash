@@ -21,7 +21,9 @@ export interface SecaoProps {
  */
 export const Secao: React.FC<SecaoProps> = ({ titulo, descricao, contador, acoes, children, plana = false, className }) => (
   <section className={cn(plana ? '' : 'superficie', className)} aria-label={titulo}>
-    <header className={cn('flex flex-wrap items-start justify-between gap-3', plana ? 'mb-3' : 'px-5 py-4 border-b border-border-token')}>
+    {/* Altura mínima = a de um botão pequeno + respiro: caixas lado a lado
+        (com botão, com número, só título) fecham o cabeçalho na mesma linha. */}
+    <header className={cn('flex flex-wrap items-center justify-between gap-3', plana ? 'mb-3' : 'min-h-16 px-5 py-3 border-b border-border-token')}>
       <div className="min-w-0">
         <h2 className="text-base font-semibold text-fg-token">
           {titulo}

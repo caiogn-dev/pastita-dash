@@ -67,7 +67,6 @@ export const ChameHoje: React.FC<ChameHojeProps> = ({ rotaDaLoja, className }) =
   return (
     <Secao
       titulo="Chame hoje"
-      descricao="Parando de pedir"
       contador={estado === 'lista' ? total : undefined}
       className={className}
       acoes={
