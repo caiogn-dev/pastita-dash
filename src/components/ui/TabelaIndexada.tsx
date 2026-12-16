@@ -13,7 +13,7 @@
  *     no aparelho com `chaveDaDensidade`;
  *   - **busca** com `/` de qualquer lugar da tela; busca sem resultado diz
  *     "Nada encontrado" com "Limpar busca" (e não o vazio de "nenhum cadastro");
- *   - **tabela plana** (sem caixa em volta), cabeçalho em frase, números
+ *   - **tabela numa folha** (papel sobre balcão, Comanda), cabeçalho em frase, números
  *     tabulares (`numero` na coluna).
  *
  * Quem filtra é a página (no servidor ou na memória): a tabela só mostra
@@ -243,7 +243,8 @@ export function TabelaIndexada<T, A extends string = string>({
             chave={chave}
             carregando={carregando}
             vazio={vazioAgora}
-            moldura={false}
+            // Comanda (15/12): papel sobre balcão — a lista fica numa folha,
+            // como a de Clientes. A tabela plana era da direção "Passe".
             densidade={densidadeAtual}
             selecao={acoesEmMassa ? { selecionados: selecao, onMudar: mudarSelecao } : undefined}
           />

@@ -276,7 +276,7 @@ export const ProdutoPage: React.FC = () => {
         </nav>
 
         {/* ── Seções ── */}
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
           <SecaoBasico
             form={form}
             mudar={f.mudar}

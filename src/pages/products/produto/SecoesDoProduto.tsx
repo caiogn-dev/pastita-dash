@@ -42,7 +42,7 @@ import { PREFIXO_DA_SECAO } from './partesDoProduto';
 // Lazy: a receita é a seção menos usada e puxa o cliente de nutrição inteiro.
 const ReceitaDoProduto = lazy(() => import('../../nutrition/ReceitaDoProduto'));
 
-/** Uma seção: título, fio em cima, sem caixa (DIRECAO: seção = espaço + fio). */
+/** Uma seção: uma folha de papel sobre o balcão, como os blocos de Configurações (Comanda, 15/12). */
 export const Secao: React.FC<{ id: AbaDoProduto; titulo: string; children: React.ReactNode; className?: string }> = ({
   id,
   titulo,
@@ -52,7 +52,7 @@ export const Secao: React.FC<{ id: AbaDoProduto; titulo: string; children: React
   <section
     id={`${PREFIXO_DA_SECAO}${id}`}
     aria-labelledby={`${PREFIXO_DA_SECAO}${id}-titulo`}
-    className={cn('scroll-mt-4 border-t border-border-token pt-6 first:border-t-0 first:pt-0', className)}
+    className={cn('superficie scroll-mt-4 p-5 sm:p-6', className)}
   >
     <h2 id={`${PREFIXO_DA_SECAO}${id}-titulo`} className="mb-4 text-lead font-semibold text-fg-token">
       {titulo}
