@@ -14,6 +14,7 @@ import {
   ArrowPathIcon,
   ArrowTrendingUpIcon,
   ChartPieIcon,
+  FlagIcon,
   BellAlertIcon, CurrencyDollarIcon, MapPinIcon, MapIcon,
 } from '@heroicons/react/24/outline';
 
@@ -258,6 +259,7 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
         { name: 'Visão geral', href: '/analytics/visao-geral', icon: ChartBarIcon },
         // Várias lojas do dono somadas, com pizza por loja e por marca (17/12).
         { name: 'Lojas juntas', href: '/analytics/grupo', icon: ChartPieIcon, tambem: ['grupo', 'marcas', 'pizza', 'todas as lojas'] },
+        { name: 'Metas',       href: '/metas',                 icon: FlagIcon, tambem: ['okr', 'objetivo', 'meta do mês', 'kpi'] },
         { name: 'Vendas',      href: '/analytics/vendas',      icon: ArrowTrendingUpIcon },
         { name: 'Clientes',    href: '/analytics/clientes',    icon: UsersIcon },
         { name: 'Operação',    href: '/analytics/operacao',    icon: ClockIcon, tambem: ['ranking', 'entregador', 'atendente', 'tempo de entrega'] },

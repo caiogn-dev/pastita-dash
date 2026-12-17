@@ -53,7 +53,7 @@ describe('arquitetura por tarefa (26/10): cada tela mora onde o lojista a procur
 
   it('Relatórios mede e vigia: os relatórios, as lojas juntas e os Vigias', () => {
     expect(hrefs('Relatórios')).toEqual([
-      '/analytics/visao-geral', '/analytics/grupo', '/analytics/vendas', '/analytics/clientes', '/analytics/operacao', '/vigias',
+      '/analytics/visao-geral', '/analytics/grupo', '/metas', '/analytics/vendas', '/analytics/clientes', '/analytics/operacao', '/vigias',
     ]);
   });
 

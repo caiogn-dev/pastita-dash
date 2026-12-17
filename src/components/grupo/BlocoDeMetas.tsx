@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { useSalvarMeta } from '../../hooks/queries/useGrupo';
 import type { LojaDoGrupo, MetaDoEscopo, MetasDoMes } from '../../services/grupo';
 import { corDaSituacao, fracaoDoMes, nomeDoMes, reais, reaisCurto } from './formato';
+import { BarraDeMeta } from './BarraDeMeta';
 import { LogoRedondo } from './LogoRedondo';
 import { MetaEditavel, type SugestaoDeMeta } from './MetaEditavel';
 
@@ -99,32 +100,7 @@ const LinhaDeMeta: React.FC<{
           )}
         </div>
 
-        <div className="relative mt-2 h-2.5">
-          {temMeta ? (
-            <div
-              role="progressbar"
-              aria-label={`Faturamento – ${nome}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(pct, 100)}
-              className="h-full overflow-hidden rounded-full bg-surface-2"
-            >
-              <div
-                className="h-full rounded-full transition-[width,background-color] duration-500 ease-out"
-                style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: cor }}
-              />
-            </div>
-          ) : (
-            <div className="h-full rounded-full border border-dashed border-border-strong-token" />
-          )}
-          {fracao !== null && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 h-[18px] w-0.5 -translate-x-1/2 rounded-full bg-fg-token opacity-60"
-              style={{ left: `${fracao * 100}%` }}
-            />
-          )}
-        </div>
+        <BarraDeMeta rotulo={`Faturamento – ${nome}`} pct={temMeta ? pct : null} cor={cor} fracao={fracao} className="mt-2" />
 
         {temMeta && (
           <p className="mt-1.5 text-xs text-fg-muted-token">

@@ -86,9 +86,13 @@ export function aplicarMeta(metas: MetasDoMes, v: SalvarMetaInput, grupoInteiro 
 
 const mesmoMes = (metas: MetasDoMes, mes: string) => (metas.mes || '').slice(0, 7) === mes;
 
+/** Para as telas saberem quais metas estão a caminho do servidor (useMutationState). */
+export const CHAVE_DE_SALVAR_META = ['grupo', 'salvar-meta'] as const;
+
 export function useSalvarMeta() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: CHAVE_DE_SALVAR_META,
     mutationFn: salvarMeta,
     onMutate: async (v: SalvarMetaInput) => {
       await queryClient.cancelQueries({ queryKey: ['grupo'] });

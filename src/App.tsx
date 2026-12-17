@@ -58,6 +58,7 @@ const CustomersPage = lazy(() => import('./pages/customers/CustomersPage').then(
 // Analytics/Reports Pages
 const AnalyticsPage = lazy(() => import('./pages/reports').then(m => ({ default: m.AnalyticsPage })));
 const LojasJuntasPage = lazy(() => import('./pages/reports/LojasJuntasPage'));
+const MetasPage = lazy(() => import('./pages/metas/MetasPage'));
 const ColaboradoresPage = lazy(() => import('./pages/settings/equipe/ColaboradoresPage'));
 const ImportarCardapioPage = lazy(() => import('./pages/products/importar/ImportarCardapioPage'));
 
@@ -235,6 +236,7 @@ const AppContent: React.FC = () => {
         {/* Analytics/Reports Routes */}
         <Route path="analytics" element={<Navigate to="/analytics/visao-geral" replace />} />
         <Route path="analytics/grupo" element={<PageBoundary><LojasJuntasPage /></PageBoundary>} />
+        <Route path="metas" element={<PageBoundary><MetasPage /></PageBoundary>} />
         <Route path="analytics/:relatorio" element={<PageBoundary><AnalyticsPage /></PageBoundary>} />
         <Route path="vigias" element={<PageBoundary><VigiasPage /></PageBoundary>} />
         <Route path="reports" element={<Navigate to="/analytics" replace />} />
