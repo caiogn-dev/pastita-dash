@@ -47,6 +47,17 @@ describe('PainelDoGrupo', () => {
     expect(screen.getByText('Ivoneth: 5% dos pedidos, 46% do faturamento')).toBeInTheDocument();
   });
 
+  it('tirar uma marca na lista não fecha a lista nem apaga o painel enquanto busca', () => {
+    // Revisão 17/12: a chave nova chegava sem dado, o painel sumia e levava a
+    // lista aberta junto — uma caixinha por vez, reabrindo a cada toque.
+    renderPainel();
+    fireEvent.click(screen.getByRole('button', { name: /Trocar/ }));
+    const lista = screen.getByRole('dialog', { name: 'Lojas no relatório' });
+    fireEvent.click(within(lista).getByRole('checkbox', { name: /Santa Parmê/ }));
+    expect(screen.getByRole('dialog', { name: 'Lojas no relatório' })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Por loja' })).getByText('R$ 14.852')).toBeInTheDocument();
+  });
+
   it('some com grupo false', () => {
     const { container } = renderPainel({ grupo: false });
     expect(container).toBeEmptyDOMElement();

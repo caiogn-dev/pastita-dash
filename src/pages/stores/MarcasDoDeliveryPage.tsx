@@ -13,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
-import { Button, Campo, EmptyState, EnvioDeImagem, EsqueletoDe, FalhaAoCarregar, Input, PageShell } from '../../components/ui';
+import { Button, Campo, EmptyState, EnvioDeImagem, EsqueletoDe, FalhaAoCarregar, Input, PageShell, SeloDeEstado } from '../../components/ui';
 import { LogoRedondo } from '../../components/grupo/LogoRedondo';
 import { nomeDoMes, pedidosTexto, reais } from '../../components/grupo/formato';
 import { useStore } from '../../hooks/useStore';
@@ -49,6 +49,7 @@ const appDoCodigo = (codigo: string) => (/^\d+$/.test(codigo) ? '99' : 'ifood');
 const CartaoDaMarca: React.FC<{
   marca: MarcaDoDelivery;
   ativo: boolean;
+  /** undefined = o número ainda não chegou (ou não há grupo): o cartão não afirma nada. */
   venda?: { faturamento: number; pedidos: number };
   mes: string;
   onAbrir: () => void;
@@ -76,15 +77,15 @@ const CartaoDaMarca: React.FC<{
             <span className="truncate">{a.nome_visto || 'ligado'}</span>
           </span>
         ))}
-        {marca.codigos.length === 0 && (
-          <span className="text-xs font-semibold" style={{ color: 'var(--warning)' }}>nenhum app ligado</span>
-        )}
+        {marca.codigos.length === 0 && <SeloDeEstado tone="warning">nenhum app ligado</SeloDeEstado>}
       </span>
-      <span className="mt-auto text-xs text-fg-muted-token">
-        {venda && venda.pedidos > 0
-          ? <><span className="font-display text-sm font-bold text-fg-token">{reais(venda.faturamento)}</span> · {pedidosTexto(venda.pedidos)}</>
-          : `sem venda em ${mes}`}
-      </span>
+      {venda && (
+        <span className="mt-auto text-xs text-fg-muted-token">
+          {venda.pedidos > 0
+            ? <><span className="font-display text-sm font-bold text-fg-token">{reais(venda.faturamento)}</span> · {pedidosTexto(venda.pedidos)}</>
+            : `sem venda em ${mes}`}
+        </span>
+      )}
     </button>
   </li>
 );
@@ -181,18 +182,25 @@ const PainelDaMarca: React.FC<{
         <h3 className="text-sm font-medium text-fg-token">Códigos nos apps</h3>
         <ul aria-label="Códigos nos apps" className="flex flex-col divide-y divide-border-token rounded-lg border border-border-token">
           {r.codigos.length === 0 && (
-            <li className="px-3 py-2.5 text-sm" style={{ color: 'var(--warning)' }}>nenhum app ligado</li>
+            <li className="px-3 py-2.5"><SeloDeEstado tone="warning">nenhum app ligado</SeloDeEstado></li>
           )}
           {r.codigos.map((codigo) => (
             <li key={codigo} className="flex min-h-11 items-center gap-2.5 px-3 py-1.5">
               <span className="w-10 shrink-0 text-xs font-bold text-fg-token">{nomeDoApp(appDe(codigo))}</span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm text-fg-token">{nomeVisto(codigo) || 'ainda sem pedido'}</span>
-                <span className="truncate font-mono text-badge text-fg-muted-token">{codigo}</span>
+                {nomeVisto(codigo) ? (
+                  <span className="truncate text-sm text-fg-token">{nomeVisto(codigo)}</span>
+                ) : (
+                  <>
+                    <span className="truncate text-sm text-fg-muted-token">ainda sem pedido</span>
+                    {/* Só sem nome o código aparece: é o único jeito de saber qual é. */}
+                    <span className="truncate font-mono text-badge text-fg-muted-token">{codigo}</span>
+                  </>
+                )}
               </span>
               <button
                 type="button"
-                aria-label={`Tirar ${codigo}`}
+                aria-label={`Tirar ${nomeVisto(codigo) || codigo}`}
                 onClick={() => onMudar({ ...r, codigos: r.codigos.filter((c) => c !== codigo) })}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-fg-muted-token hover:bg-surface-2 hover:text-fg-token"
               >
@@ -264,9 +272,13 @@ export const MarcasDoDeliveryPage: React.FC = () => {
     falhou: consulta.isError,
     quantidade: marcas.length,
   });
-  const mes = nomeDoMes(new Date().toISOString().slice(0, 10));
-  const vendaDe = (m: MarcaDoDelivery) =>
-    numeros && numeros.grupo === true ? numeros.por_marca.find((x) => x.chave === m.chave) : undefined;
+  // Mês no relógio de quem olha (toISOString é UTC: depois das 21h do último dia já era o mês seguinte).
+  const hoje = new Date();
+  const mes = nomeDoMes(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01`);
+  const vendaDe = (m: MarcaDoDelivery) => {
+    if (!numeros || numeros.grupo !== true) return undefined;
+    return numeros.por_marca.find((x) => x.chave === m.chave) ?? { faturamento: 0, pedidos: 0 };
+  };
 
   const abrir = (m: MarcaDoDelivery) =>
     setRascunho({ id: m.id, nome: m.nome, cor: m.cor, codigos: [...m.codigos], logo: null, logoAtual: m.logo_url });

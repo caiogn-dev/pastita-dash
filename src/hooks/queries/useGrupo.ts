@@ -5,13 +5,14 @@
  * mostra aquela meta (Início, Lojas juntas, Metas). Se o servidor recusar,
  * tudo volta ao que era e um toast diz por quê.
  */
-import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   getMetas,
   getNumerosDoGrupo,
   motivoDoErro,
   salvarMeta,
+  type CampoNumericoDaMeta,
   type MetaDoEscopo,
   type MetasDoMes,
   type NumerosDoGrupo,
@@ -31,6 +32,9 @@ export function useNumerosDoGrupo(params: ParamsDosNumeros, ligado = true) {
     staleTime: 60_000,
     retry: false,
     enabled: ligado,
+    // Trocar loja, marca ou período troca a chave: sem isto o painel some
+    // durante a busca e leva junto a lista de lojas aberta (revisão 17/12).
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -38,23 +42,23 @@ export function useMetas(mes: string) {
   return useQuery({ queryKey: chaveDasMetas(mes), queryFn: () => getMetas(mes), staleTime: 60_000 });
 }
 
-const NUMERICOS = ['faturamento', 'pedidos', 'ticket_medio'] as const;
-
-/** Grupo sem meta própria mostra a soma das metas das lojas. */
-function somaDasLojas(grupo: MetaDoEscopo, lojas: Record<string, MetaDoEscopo>): MetaDoEscopo {
+/**
+ * A meta do grupo campo a campo, como o servidor (17/12): o campo que o dono
+ * escreveu no grupo manda; o resto é a soma das lojas, e o ticket sai da conta.
+ */
+function metaDoGrupo(grupo: MetaDoEscopo, lojas: Record<string, MetaDoEscopo>): MetaDoEscopo {
   const todas = Object.values(lojas);
+  const proprio = (campo: CampoNumericoDaMeta) => grupo.proprios.includes(campo);
   const soma = (campo: 'faturamento' | 'pedidos') => {
     const com = todas.map((m) => m[campo]).filter((v): v is number => v !== null && v > 0);
     return com.length ? com.reduce((a, b) => a + b, 0) : null;
   };
-  const faturamento = soma('faturamento');
-  const pedidos = soma('pedidos');
-  return {
-    ...grupo,
-    faturamento,
-    pedidos,
-    ticket_medio: faturamento !== null && pedidos ? Math.round((faturamento / pedidos) * 100) / 100 : null,
-  };
+  const faturamento = proprio('faturamento') ? grupo.faturamento : soma('faturamento');
+  const pedidos = proprio('pedidos') ? grupo.pedidos : soma('pedidos');
+  const ticket_medio = proprio('ticket_medio')
+    ? grupo.ticket_medio
+    : faturamento !== null && pedidos ? Math.round((faturamento / pedidos) * 100) / 100 : null;
+  return { ...grupo, faturamento, pedidos, ticket_medio };
 }
 
 function valorNovo(campo: SalvarMetaInput['campo'], valor: SalvarMetaInput['valor']) {
@@ -76,12 +80,14 @@ export function aplicarMeta(metas: MetasDoMes, v: SalvarMetaInput, grupoInteiro 
     const atual = metas.lojas[v.loja];
     if (!atual) return metas;
     const lojas = { ...metas.lojas, [v.loja]: trocar(atual) };
-    const grupo = metas.grupo.propria ? metas.grupo : somaDasLojas(metas.grupo, lojas);
-    return { ...metas, lojas, grupo };
+    return { ...metas, lojas, grupo: metaDoGrupo(metas.grupo, lojas) };
   }
   if (!grupoInteiro) return metas;
-  const grupo = trocar(metas.grupo.propria ? metas.grupo : { ...metas.grupo, ...Object.fromEntries(NUMERICOS.map((c) => [c, null])) });
-  return { ...metas, grupo: { ...grupo, propria: true } };
+  if (v.campo === 'objetivo') return { ...metas, grupo: trocar(metas.grupo) };
+  const campo = v.campo;
+  const outros = metas.grupo.proprios.filter((c) => c !== campo);
+  const proprios = novo === null ? outros : [...outros, campo];
+  return { ...metas, grupo: metaDoGrupo({ ...trocar(metas.grupo), proprios, propria: true }, metas.lojas) };
 }
 
 const mesmoMes = (metas: MetasDoMes, mes: string) => (metas.mes || '').slice(0, 7) === mes;

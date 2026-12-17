@@ -35,6 +35,9 @@ export const MetaEditavel: React.FC<Props> = ({
   const [largura, setLargura] = useState(0);
   const botao = useRef<HTMLButtonElement>(null);
   const campo = useRef<HTMLInputElement>(null);
+  // O Chrome dispara blur no campo que some: depois do Esc ou do Enter esse
+  // blur não pode salvar de novo (nem salvar o que o Esc desfez).
+  const fechou = useRef(false);
   const exibido = valor === null ? null : textoDaMeta(valor, formato);
 
   useLayoutEffect(() => {
@@ -50,10 +53,14 @@ export const MetaEditavel: React.FC<Props> = ({
   const abrir = () => {
     setLargura(botao.current?.offsetWidth ?? 0);
     setTexto(exibido ?? '');
+    fechou.current = false;
     setAberto(true);
   };
 
-  const fechar = () => setAberto(false);
+  const fechar = () => {
+    fechou.current = true;
+    setAberto(false);
+  };
 
   const salvar = (novo: number | null) => {
     fechar();
@@ -99,7 +106,7 @@ export const MetaEditavel: React.FC<Props> = ({
           if (e.key === 'Enter') { e.preventDefault(); confirmar(); }
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
         }}
-        onBlur={() => confirmar(true)}
+        onBlur={() => { if (!fechou.current) confirmar(true); }}
         onAnimationEnd={() => setTremendo(false)}
         style={{ width: Math.max(largura + 12, 72) }}
         className={`${tremendo ? 'animate-tremer' : ''} ${className}`}

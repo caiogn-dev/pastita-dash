@@ -85,6 +85,7 @@ export const PainelDoGrupo: React.FC<Props> = ({ period, titulo, mostrarMetas = 
   const [medida, setMedida] = useState<Medida>('faturamento');
   const consulta = useNumerosDoGrupo({ lojas: lojasDoGrupo, marcasFora, period });
   const dados = consulta.data;
+  const buscando = consulta.isPlaceholderData;
 
   if (!dados || dados.grupo !== true) return null;
   const g: Grupo = dados;
@@ -146,45 +147,50 @@ export const PainelDoGrupo: React.FC<Props> = ({ period, titulo, mostrarMetas = 
     <div className="flex flex-col gap-4">
       {titulo && <h2 className="font-display text-2xl font-extrabold text-fg-token">{titulo}</h2>}
       <SeletorDeLojas disponiveis={g.lojas_disponiveis} numeros={g} />
-      <KpiGrid itens={kpis} />
+      <div
+        aria-busy={buscando}
+        className={`flex flex-col gap-4 transition-opacity duration-200 ${buscando ? 'opacity-60' : ''}`}
+      >
+        <KpiGrid itens={kpis} />
 
-      <section aria-label="Participação" className="superficie p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-2xl font-extrabold text-fg-token">Participação</h2>
-          <Segmentado<Medida>
-            rotulo="Medida"
-            valor={medida}
-            onChange={setMedida}
-            opcoes={[{ valor: 'faturamento', rotulo: 'Faturamento' }, { valor: 'pedidos', rotulo: 'Pedidos' }]}
+        <section aria-label="Participação" className="superficie p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-2xl font-extrabold text-fg-token">Participação</h2>
+            <Segmentado<Medida>
+              rotulo="Medida"
+              valor={medida}
+              onChange={setMedida}
+              opcoes={[{ valor: 'faturamento', rotulo: 'Faturamento' }, { valor: 'pedidos', rotulo: 'Pedidos' }]}
+            />
+          </div>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <Fatias titulo="Por loja" linhas={g.por_loja} medida={medida} total={totalDaMedida} />
+            <Fatias titulo="Por marca" linhas={g.por_marca} medida={medida} total={totalDaMedida} />
+          </div>
+        </section>
+
+        <section aria-label="Pedidos × faturamento" className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl font-extrabold text-fg-token">Pedidos × faturamento</h2>
+          {frases.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {frases.map((f) => (
+                <li key={f} className="text-sm font-semibold text-fg-token">{f}</li>
+              ))}
+            </ul>
+          )}
+          <Tabela<LinhaDaTabela>
+            itens={linhas}
+            colunas={colunas}
+            chave={(l) => l.id}
+            rotuloDaLinha={(l) => (l.total ? 'Grupo' : `${l.nome}${l.nomeDaLoja && l.nomeDaLoja !== l.nome ? ` (${l.nomeDaLoja})` : ''}`)}
+            classeDaLinha={(l) => (l.total ? 'font-bold [&>td]:border-t [&>td]:border-border-strong-token' : '')}
           />
-        </div>
-        <div className="grid gap-8 lg:grid-cols-2">
-          <Fatias titulo="Por loja" linhas={g.por_loja} medida={medida} total={totalDaMedida} />
-          <Fatias titulo="Por marca" linhas={g.por_marca} medida={medida} total={totalDaMedida} />
-        </div>
-      </section>
+        </section>
 
-      <section aria-label="Pedidos × faturamento" className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-extrabold text-fg-token">Pedidos × faturamento</h2>
-        {frases.length > 0 && (
-          <ul className="flex flex-col gap-1">
-            {frases.map((f) => (
-              <li key={f} className="text-sm font-semibold text-fg-token">{f}</li>
-            ))}
-          </ul>
+        {mostrarMetas && (
+          <BlocoDeMetas metas={g.metas} lojas={lojasEscolhidas} selecaoCompleta={selecaoCompleta} />
         )}
-        <Tabela<LinhaDaTabela>
-          itens={linhas}
-          colunas={colunas}
-          chave={(l) => l.id}
-          rotuloDaLinha={(l) => (l.total ? 'Grupo' : `${l.nome}${l.nomeDaLoja && l.nomeDaLoja !== l.nome ? ` (${l.nomeDaLoja})` : ''}`)}
-          classeDaLinha={(l) => (l.total ? 'font-bold [&>td]:border-t [&>td]:border-border-strong-token' : '')}
-        />
-      </section>
-
-      {mostrarMetas && (
-        <BlocoDeMetas metas={g.metas} lojas={lojasEscolhidas} selecaoCompleta={selecaoCompleta} />
-      )}
+      </div>
     </div>
   );
 };

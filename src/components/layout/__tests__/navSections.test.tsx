@@ -51,9 +51,9 @@ describe('arquitetura por tarefa (26/10): cada tela mora onde o lojista a procur
     ]);
   });
 
-  it('Relatórios mede e vigia: os relatórios, as lojas juntas e os Vigias', () => {
+  it('Relatórios mede e vigia: os relatórios e os Vigias', () => {
     expect(hrefs('Relatórios')).toEqual([
-      '/analytics/visao-geral', '/analytics/grupo', '/metas', '/analytics/vendas', '/analytics/clientes', '/analytics/operacao', '/vigias',
+      '/analytics/visao-geral', '/analytics/vendas', '/analytics/clientes', '/analytics/operacao', '/vigias',
     ]);
   });
 
@@ -162,7 +162,6 @@ it('Configurações: a loja, a entrega, o dinheiro, a vitrine, o equipamento e a
     ['Entrega', '/stores/loja-x/delivery'],
     ['Pagamentos', '/stores/loja-x/payments'],
     ['Aparência da loja', '/stores/loja-x/aparencia'],
-    ['Marcas do delivery', '/stores/loja-x/marcas-do-delivery'],
     ['Impressoras e comanda', '/stores/loja-x/printing'],
     ['Equipe', '/colaboradores'],
   ]);
@@ -227,6 +226,33 @@ it('menu sem sigla nem inglês: KDS, TACO, Fila humana e Storefront ganharam nom
   for (const velho of ['Cozinha (KDS)', 'Ingredientes e TACO', 'Fila humana', 'Storefront']) {
     expect(nomes).not.toContain(velho);
   }
+});
+
+describe('Lojas juntas, Metas e Marcas do delivery (17/12)', () => {
+  // Revisão 17/12: para quem tem uma loja só (a maioria) ou é da equipe,
+  // essas telas abriam vazias.
+  const montar = (opts: { grupoEnabled?: boolean; marcasEnabled?: boolean }) => buildNavSections({
+    storeHref: (p: string) => `/stores/loja-x/${p}`, automationEnabled: true, ...opts,
+  }).flatMap((s) => s.items.map((i) => i.href));
+
+  it('Lojas juntas e Metas só para o dono de 2 ou mais lojas', () => {
+    expect(montar({ grupoEnabled: true })).toEqual(expect.arrayContaining(['/analytics/grupo', '/metas']));
+    const sem = montar({ grupoEnabled: false });
+    expect(sem).not.toContain('/analytics/grupo');
+    expect(sem).not.toContain('/metas');
+  });
+
+  it('Lojas juntas e Metas ficam logo depois da Visão geral', () => {
+    const relatorios = buildNavSections({ storeHref, automationEnabled: true, grupoEnabled: true })
+      .find((s) => s.label === 'Relatórios')!.items.map((i) => i.href);
+    expect(relatorios.slice(0, 3)).toEqual(['/analytics/visao-geral', '/analytics/grupo', '/metas']);
+  });
+
+  it('Marcas do delivery só para o dono da loja aberta, depois de Aparência', () => {
+    expect(montar({ marcasEnabled: false })).not.toContain('/stores/loja-x/marcas-do-delivery');
+    const cfg = montar({ marcasEnabled: true });
+    expect(cfg.indexOf('/stores/loja-x/marcas-do-delivery')).toBe(cfg.indexOf('/stores/loja-x/aparencia') + 1);
+  });
 });
 
 describe('Assinantes (plano de saladas)', () => {

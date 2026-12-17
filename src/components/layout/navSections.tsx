@@ -102,6 +102,10 @@ export interface BuildNavSectionsOpts {
   /** Loja com plano de saladas ligado (`metadata.planos_de_saladas.ativo`). */
   planosEnabled?: boolean;
   caixaEnabled?: boolean;
+  /** Dono de 2+ lojas ativas: Lojas juntas e Metas (17/12). */
+  grupoEnabled?: boolean;
+  /** Dono da loja aberta: Marcas do delivery (a equipe recebe 403). */
+  marcasEnabled?: boolean;
 }
 
 /**
@@ -125,7 +129,9 @@ export interface BuildNavSectionsOpts {
  *   Relatórios   — o que mede
  *   Configurações— como a loja funciona (inclusive impressora e equipe)
  */
-export function buildNavSections({ storeHref, unreadBadge, automationEnabled, caixaEnabled = true, planosEnabled = false }: BuildNavSectionsOpts): NavSection[] {
+export function buildNavSections({
+  storeHref, unreadBadge, automationEnabled, caixaEnabled = true, planosEnabled = false, grupoEnabled = false, marcasEnabled = false,
+}: BuildNavSectionsOpts): NavSection[] {
   // Cupom e link na bio valem para toda loja. As telas que disparam WhatsApp
   // (recuperador, promoção do dia, campanha, Instagram, modelos da Meta) só
   // aparecem com WhatsApp conectado — antes o gate escondia Marketing inteiro.
@@ -258,8 +264,11 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
       items: [
         { name: 'Visão geral', href: '/analytics/visao-geral', icon: ChartBarIcon },
         // Várias lojas do dono somadas, com pizza por loja e por marca (17/12).
-        { name: 'Lojas juntas', href: '/analytics/grupo', icon: ChartPieIcon, tambem: ['grupo', 'marcas', 'pizza', 'todas as lojas'] },
-        { name: 'Metas',       href: '/metas',                 icon: FlagIcon, tambem: ['okr', 'objetivo', 'meta do mês', 'kpi'] },
+        // Só para quem tem grupo: com uma loja só a tela não tem o que somar.
+        ...(grupoEnabled ? [
+          { name: 'Lojas juntas', href: '/analytics/grupo', icon: ChartPieIcon, tambem: ['grupo', 'marcas', 'pizza', 'todas as lojas'] },
+          { name: 'Metas', href: '/metas', icon: FlagIcon, tambem: ['okr', 'objetivo', 'meta do mês', 'kpi'] },
+        ] : []),
         { name: 'Vendas',      href: '/analytics/vendas',      icon: ArrowTrendingUpIcon },
         { name: 'Clientes',    href: '/analytics/clientes',    icon: UsersIcon },
         { name: 'Operação',    href: '/analytics/operacao',    icon: ClockIcon, tambem: ['ranking', 'entregador', 'atendente', 'tempo de entrega'] },
@@ -281,7 +290,7 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
         { name: 'Pagamentos', href: storeHref('payments'),   icon: CreditCardIcon, tambem: ['mercado pago', 'pix', 'vale', 'recebimento', 'caixa'] },
         { name: 'Aparência da loja', href: storeHref('aparencia'), icon: BuildingStorefrontIcon, tambem: ['storefront', 'vitrine', 'cores', 'logo', 'capa', 'tema', 'minhas marcas', 'outras lojas'] },
         // Santa Parmê, Escondidão… as marcas que vendem pela cozinha no iFood e no 99 (17/12).
-        { name: 'Marcas do delivery', href: storeHref('marcas-do-delivery'), icon: SwatchIcon, tambem: ['ifood', '99', 'santa parmê', 'marca', 'logo'] },
+        ...(marcasEnabled ? [{ name: 'Marcas do delivery', href: storeHref('marcas-do-delivery'), icon: SwatchIcon, tambem: ['ifood', '99', 'santa parmê', 'marca', 'logo'] }] : []),
         // Saiu de Etiquetas: a mesma tela configura a COMANDA do pedido.
         { name: 'Impressoras e comanda', href: storeHref('printing'), icon: PrinterIcon, tambem: ['impressora', 'comanda', 'print agent'] },
         // Quem tem login e quem entrega (26/10: entregadores saíram de Pedidos).

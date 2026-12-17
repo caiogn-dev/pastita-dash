@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import api from '../../../services/api';
 import { MetaEditavel } from '../MetaEditavel';
 import { BlocoDeMetas } from '../BlocoDeMetas';
+import { ObjetivoEditavel } from '../ObjetivoEditavel';
 import type { LojaDoGrupo, MetaDoEscopo, MetasDoMes } from '../../../services/grupo';
 
 jest.mock('../../../services/api', () => ({
@@ -43,6 +44,17 @@ function renderBloco(selecaoCompleta = true) {
 
 const barraDe = (nome: string) => screen.getByRole('progressbar', { name: new RegExp(nome) });
 
+// O Chrome dispara blur no campo que some da tela, e o React entrega esse
+// blur ao onBlur do campo que acabou de sair (o jsdom não faz isso). Aqui o
+// blur é chamado como o Chrome chamaria, depois do Esc e depois do Enter.
+// Guarda o onBlur do último render ANTES da tecla: é ele que o Chrome aciona
+// no meio da remoção (depois o React solta as props do nó).
+const blurDoChrome = (campo: HTMLElement) => {
+  const chave = Object.keys(campo).find((k) => k.startsWith('__reactProps$')) as string;
+  const { onBlur } = (campo as unknown as Record<string, { onBlur: (e: unknown) => void }>)[chave];
+  return () => act(() => onBlur({ currentTarget: campo, target: campo }));
+};
+
 describe('MetaEditavel', () => {
   it('Esc não salva', () => {
     const onSalvar = jest.fn();
@@ -53,6 +65,31 @@ describe('MetaEditavel', () => {
     fireEvent.keyDown(campo, { key: 'Escape' });
     expect(onSalvar).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /25\.000/ })).toBeInTheDocument();
+  });
+
+  it('Esc não salva nem com o blur que o Chrome manda quando o campo some', () => {
+    const onSalvar = jest.fn();
+    render(<MetaEditavel valor={25000} formato="dinheiro" rotulo="Meta" onSalvar={onSalvar} />);
+    fireEvent.click(screen.getByRole('button', { name: /Meta/ }));
+    const campo = screen.getByRole('textbox', { name: 'Meta' });
+    fireEvent.change(campo, { target: { value: '99 mil' } });
+    const blur = blurDoChrome(campo);
+    fireEvent.keyDown(campo, { key: 'Escape' });
+    blur();
+    expect(onSalvar).not.toHaveBeenCalled();
+  });
+
+  it('Enter salva uma vez só, mesmo com o blur do Chrome', () => {
+    const onSalvar = jest.fn();
+    render(<MetaEditavel valor={25000} formato="dinheiro" rotulo="Meta" onSalvar={onSalvar} />);
+    fireEvent.click(screen.getByRole('button', { name: /Meta/ }));
+    const campo = screen.getByRole('textbox', { name: 'Meta' });
+    fireEvent.change(campo, { target: { value: '30 mil' } });
+    const blur = blurDoChrome(campo);
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    blur();
+    expect(onSalvar).toHaveBeenCalledTimes(1);
+    expect(onSalvar).toHaveBeenCalledWith(30000);
   });
 
   it('texto inválido não envia e mantém aberto', () => {
@@ -122,5 +159,28 @@ describe('BlocoDeMetas', () => {
   it('loja sem meta mostra Definir meta', () => {
     renderBloco();
     expect(screen.getByRole('button', { name: /Meta de faturamento – Cê Saladas: Definir meta/ })).toBeInTheDocument();
+  });
+});
+
+describe('ObjetivoEditavel', () => {
+  it('Esc desfaz mesmo com o blur do Chrome; Enter salva uma vez', () => {
+    const onSalvar = jest.fn();
+    render(<ObjetivoEditavel valor="Passar de 60 mil" onSalvar={onSalvar} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Passar de 60 mil' }));
+    let campo = screen.getByRole('textbox', { name: 'Objetivo' });
+    fireEvent.change(campo, { target: { value: 'Errado' } });
+    let blur = blurDoChrome(campo);
+    fireEvent.keyDown(campo, { key: 'Escape' });
+    blur();
+    expect(onSalvar).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Passar de 60 mil' }));
+    campo = screen.getByRole('textbox', { name: 'Objetivo' });
+    fireEvent.change(campo, { target: { value: 'Passar de 70 mil' } });
+    blur = blurDoChrome(campo);
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    blur();
+    expect(onSalvar).toHaveBeenCalledTimes(1);
+    expect(onSalvar).toHaveBeenCalledWith('Passar de 70 mil');
   });
 });

@@ -11,7 +11,7 @@ import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutationState } from '@tanstack/react-query';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { EsqueletoDe, FalhaAoCarregar, PageShell, Tabela, type ColunaDaTabela } from '../../components/ui';
+import { EsqueletoDe, FalhaAoCarregar, PageShell, SeloDeEstado, Tabela, type ColunaDaTabela } from '../../components/ui';
 import { BarraDeMeta } from '../../components/grupo/BarraDeMeta';
 import { LogoRedondo } from '../../components/grupo/LogoRedondo';
 import { MetaEditavel, type SugestaoDeMeta } from '../../components/grupo/MetaEditavel';
@@ -202,12 +202,13 @@ const situacao = (m: MetaDoEscopo) => {
   if (!m.faturamento) return <span className="text-fg-muted-token">—</span>;
   const base = m.ritmo_faturamento ?? m.feito_faturamento;
   if (base >= m.faturamento) {
-    return <span className="font-semibold" style={{ color: 'var(--success)' }}>{m.ritmo_faturamento !== null ? 'passa da meta' : 'bateu a meta'}</span>;
+    return <SeloDeEstado tone="success">{m.ritmo_faturamento !== null ? 'passa da meta' : 'bateu a meta'}</SeloDeEstado>;
   }
+  // Mesma régua da barra (corDaSituacao): quase (≥ 90%) ou longe.
   return (
-    <span className="font-semibold" style={{ color: corDaSituacao(base, m.faturamento) }}>
+    <SeloDeEstado tone={base / m.faturamento >= 0.9 ? 'warning' : 'danger'}>
       {m.ritmo_faturamento !== null ? 'faltam' : 'faltou'} {reais(m.faturamento - base)}
-    </span>
+    </SeloDeEstado>
   );
 };
 

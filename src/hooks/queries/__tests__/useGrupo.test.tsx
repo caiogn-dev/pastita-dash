@@ -3,8 +3,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../../services/api';
-import { chaveDosNumeros, useNumerosDoGrupo, useSalvarMeta } from '../useGrupo';
-import type { MetaDoEscopo, NumerosDoGrupo } from '../../../services/grupo';
+import { aplicarMeta, chaveDosNumeros, useNumerosDoGrupo, useSalvarMeta } from '../useGrupo';
+import { lerMeta, type MetaDoEscopo, type MetasDoMes, type NumerosDoGrupo } from '../../../services/grupo';
 
 jest.mock('../../../services/api', () => ({
   __esModule: true,
@@ -17,7 +17,7 @@ const mockApi = api as jest.Mocked<typeof api>;
 const meta = (extra: Partial<MetaDoEscopo> = {}): MetaDoEscopo => ({
   faturamento: null, pedidos: null, ticket_medio: null, objetivo: '',
   feito_faturamento: 100, feito_pedidos: 2, feito_ticket: 50,
-  ritmo_faturamento: 300, ritmo_pedidos: 6, propria: true, ...extra,
+  ritmo_faturamento: 300, ritmo_pedidos: 6, propria: true, proprios: [], ...extra,
 });
 
 const NUMEROS: NumerosDoGrupo = {
@@ -117,5 +117,40 @@ describe('useNumerosDoGrupo', () => {
     expect(dados.totais.faturamento).toBe(32497.1);
     expect(dados.totais.ticket_medio).toBeNull();
     expect(mockApi.get).toHaveBeenCalledWith('/stores/grupo/numeros/', { params: { lojas: 'ce', period: 'mes' } });
+  });
+});
+
+describe('meta do grupo campo a campo', () => {
+  // Revisão 17/12: escrever só o objetivo do grupo apagava a soma das lojas.
+  const METAS: MetasDoMes = {
+    mes: '2026-12-01',
+    grupo: meta({ propria: false, proprios: [], faturamento: 38000, pedidos: 200, ticket_medio: 190 }),
+    lojas: { ivo: meta({ faturamento: 25000, pedidos: 50 }), ce: meta({ faturamento: 13000, pedidos: 150 }) },
+    marcas: {},
+  };
+  const grupo = (v: Partial<Parameters<typeof aplicarMeta>[1]>, de = METAS) =>
+    aplicarMeta(de, { mes: '2026-12', loja: null, marca: null, campo: 'objetivo', valor: '', ...v }).grupo;
+
+  it('objetivo não mexe na soma', () => {
+    const g = grupo({ campo: 'objetivo', valor: 'Passar de 60 mil' });
+    expect([g.objetivo, g.faturamento, g.pedidos, g.ticket_medio]).toEqual(['Passar de 60 mil', 38000, 200, 190]);
+  });
+
+  it('um campo próprio deixa os outros na soma, e a loja segue somando onde não é próprio', () => {
+    const comPedidos = aplicarMeta(METAS, { mes: '2026-12', loja: null, marca: null, campo: 'pedidos', valor: 400 });
+    expect([comPedidos.grupo.faturamento, comPedidos.grupo.pedidos, comPedidos.grupo.ticket_medio]).toEqual([38000, 400, 95]);
+    expect(comPedidos.grupo.proprios).toEqual(['pedidos']);
+
+    const lojaMudou = aplicarMeta(comPedidos, { mes: '2026-12', loja: 'ce', marca: null, campo: 'faturamento', valor: 15000 });
+    expect([lojaMudou.grupo.faturamento, lojaMudou.grupo.pedidos, lojaMudou.grupo.ticket_medio]).toEqual([40000, 400, 100]);
+
+    const apagou = grupo({ campo: 'pedidos', valor: null }, comPedidos);
+    expect([apagou.pedidos, apagou.ticket_medio, apagou.proprios]).toEqual([200, 190, []]);
+  });
+
+  it('servidor antigo sem `proprios`: os campos preenchidos de uma meta própria contam como próprios', () => {
+    expect(lerMeta({ propria: true, faturamento: '60000.00', pedidos: null }).proprios).toEqual(['faturamento']);
+    expect(lerMeta({ propria: false, faturamento: '38000.00' }).proprios).toEqual([]);
+    expect(lerMeta({ propria: true, faturamento: '60000.00', proprios: [] }).proprios).toEqual([]);
   });
 });

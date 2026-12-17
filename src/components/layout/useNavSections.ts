@@ -14,10 +14,15 @@ import { useStore } from '../../hooks/useStore';
 import { useTotalUnreadCount } from '../../stores/chatStore';
 import { useAutomationEnabled } from '../../hooks/useAutomationEnabled';
 import { lojaUsaCaixa } from '../../utils/lojaUsaCaixa';
+import { souDonoDe, temGrupo } from '../../utils/grupoDoDono';
+import { useAuthStore } from '../../stores/authStore';
 import { buildNavSections, type NavSection } from './navSections';
 
 export function useNavSections(): NavSection[] {
-  const { store } = useStore();
+  const { store, stores } = useStore();
+  const usuarioId = useAuthStore((s) => s.user?.id);
+  const grupoEnabled = temGrupo(stores, usuarioId);
+  const marcasEnabled = souDonoDe(store, usuarioId);
   const totalUnreadCount = useTotalUnreadCount();
   const automationEnabled = useAutomationEnabled();
   const caixaEnabled = lojaUsaCaixa(store);
@@ -42,8 +47,10 @@ export function useNavSections(): NavSection[] {
         automationEnabled,
         caixaEnabled,
         planosEnabled,
+        grupoEnabled,
+        marcasEnabled,
       }),
-    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled, planosEnabled]
+    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled, planosEnabled, grupoEnabled, marcasEnabled]
   );
 }
 

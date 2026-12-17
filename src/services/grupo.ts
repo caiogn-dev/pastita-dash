@@ -54,7 +54,12 @@ export interface MetaDoEscopo {
   ritmo_pedidos: number | null;
   /** false = o grupo não tem meta própria; os números são a soma das lojas. */
   propria: boolean;
+  /** Campos que o dono escreveu no grupo; o resto é a soma das lojas (17/12). */
+  proprios: CampoNumericoDaMeta[];
 }
+
+export const CAMPOS_NUMERICOS_DA_META = ['faturamento', 'pedidos', 'ticket_medio'] as const;
+export type CampoNumericoDaMeta = (typeof CAMPOS_NUMERICOS_DA_META)[number];
 
 export interface MetasDoMes {
   mes: string;
@@ -139,6 +144,10 @@ export function lerMeta(m: Record<string, unknown>): MetaDoEscopo {
     ritmo_faturamento: talvez(m.ritmo_faturamento),
     ritmo_pedidos: talvez(m.ritmo_pedidos),
     propria: m.propria !== false,
+    proprios: Array.isArray(m.proprios)
+      ? CAMPOS_NUMERICOS_DA_META.filter((c) => (m.proprios as unknown[]).includes(c))
+      // Servidor de antes de 17/12 não manda `proprios`: meta própria = tudo o que veio preenchido.
+      : m.propria !== false ? CAMPOS_NUMERICOS_DA_META.filter((c) => talvez(m[c]) !== null) : [],
   };
 }
 

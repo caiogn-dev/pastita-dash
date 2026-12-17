@@ -39,6 +39,14 @@ beforeEach(() => {
 });
 
 describe('MetasPage', () => {
+  it('situação da tabela é ponto + palavra', async () => {
+    renderPagina();
+    const tabela = (await screen.findAllByRole('table'))[0];
+    const estados = within(tabela).getAllByText(/^(faltam|faltou|passa da meta|bateu a meta)/);
+    expect(estados.length).toBeGreaterThan(0);
+    for (const estado of estados) expect(estado.querySelector('[aria-hidden]')).not.toBeNull();
+  });
+
   it('trocar de mês busca o mês novo', async () => {
     renderPagina();
     await screen.findByRole('heading', { name: /dezembro/i, level: 2 });

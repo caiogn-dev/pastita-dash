@@ -4,7 +4,7 @@ import type { MetaDoEscopo, NumerosDoGrupo } from '../../../services/grupo';
 export const metaVazia = (extra: Partial<MetaDoEscopo> = {}): MetaDoEscopo => ({
   faturamento: null, pedidos: null, ticket_medio: null, objetivo: '',
   feito_faturamento: 0, feito_pedidos: 0, feito_ticket: null,
-  ritmo_faturamento: null, ritmo_pedidos: null, propria: true, ...extra,
+  ritmo_faturamento: null, ritmo_pedidos: null, propria: true, proprios: [], ...extra,
 });
 
 const loja = (slug: string, nome: string, faturamento: number, pedidos: number, cor: string) => ({
@@ -41,7 +41,7 @@ export const DEZEMBRO: NumerosDoGrupo = {
   ],
   metas: {
     mes: '2026-12-01',
-    grupo: metaVazia({ faturamento: 60000, feito_faturamento: 32496, feito_pedidos: 369, ritmo_faturamento: 59258, propria: true }),
+    grupo: metaVazia({ faturamento: 60000, feito_faturamento: 32496, feito_pedidos: 369, ritmo_faturamento: 59258, propria: true, proprios: ['faturamento'] }),
     lojas: {
       ivoneth: metaVazia({ feito_faturamento: 14852, feito_pedidos: 20 }),
       agriao: metaVazia({ faturamento: 25000, feito_faturamento: 11590, feito_pedidos: 257 }),
