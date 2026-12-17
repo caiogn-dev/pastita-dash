@@ -1,0 +1,113 @@
+/**
+ * Números das lojas juntas e metas do mês (17/12).
+ *
+ * A meta é otimista: o número e a barra mudam no clique, em todo lugar que
+ * mostra aquela meta (Início, Lojas juntas, Metas). Se o servidor recusar,
+ * tudo volta ao que era e um toast diz por quê.
+ */
+import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import {
+  getMetas,
+  getNumerosDoGrupo,
+  motivoDoErro,
+  salvarMeta,
+  type MetaDoEscopo,
+  type MetasDoMes,
+  type NumerosDoGrupo,
+  type ParamsDosNumeros,
+  type SalvarMetaInput,
+} from '../../services/grupo';
+
+export const chaveDosNumeros = ({ lojas, marcasFora, period }: ParamsDosNumeros): QueryKey =>
+  ['grupo', 'numeros', lojas.join(','), marcasFora.join(','), period];
+
+export const chaveDasMetas = (mes: string): QueryKey => ['grupo', 'metas', mes];
+
+export function useNumerosDoGrupo(params: ParamsDosNumeros, ligado = true) {
+  return useQuery({
+    queryKey: chaveDosNumeros(params),
+    queryFn: () => getNumerosDoGrupo(params),
+    staleTime: 60_000,
+    retry: false,
+    enabled: ligado,
+  });
+}
+
+export function useMetas(mes: string) {
+  return useQuery({ queryKey: chaveDasMetas(mes), queryFn: () => getMetas(mes), staleTime: 60_000 });
+}
+
+const NUMERICOS = ['faturamento', 'pedidos', 'ticket_medio'] as const;
+
+/** Grupo sem meta própria mostra a soma das metas das lojas. */
+function somaDasLojas(grupo: MetaDoEscopo, lojas: Record<string, MetaDoEscopo>): MetaDoEscopo {
+  const todas = Object.values(lojas);
+  const soma = (campo: 'faturamento' | 'pedidos') => {
+    const com = todas.map((m) => m[campo]).filter((v): v is number => v !== null && v > 0);
+    return com.length ? com.reduce((a, b) => a + b, 0) : null;
+  };
+  const faturamento = soma('faturamento');
+  const pedidos = soma('pedidos');
+  return {
+    ...grupo,
+    faturamento,
+    pedidos,
+    ticket_medio: faturamento !== null && pedidos ? Math.round((faturamento / pedidos) * 100) / 100 : null,
+  };
+}
+
+function valorNovo(campo: SalvarMetaInput['campo'], valor: SalvarMetaInput['valor']) {
+  if (campo === 'objetivo') return String(valor ?? '');
+  if (valor === null || valor === '') return null;
+  const n = typeof valor === 'number' ? valor : Number(String(valor).replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+/** A meta com o campo novo, já no formato das telas. Exportada para os testes das telas. */
+export function aplicarMeta(metas: MetasDoMes, v: SalvarMetaInput, grupoInteiro = true): MetasDoMes {
+  const novo = valorNovo(v.campo, v.valor);
+  const trocar = (m: MetaDoEscopo): MetaDoEscopo => ({ ...m, [v.campo]: novo });
+  if (v.marca) {
+    const atual = metas.marcas[v.marca];
+    return atual ? { ...metas, marcas: { ...metas.marcas, [v.marca]: trocar(atual) } } : metas;
+  }
+  if (v.loja) {
+    const atual = metas.lojas[v.loja];
+    if (!atual) return metas;
+    const lojas = { ...metas.lojas, [v.loja]: trocar(atual) };
+    const grupo = metas.grupo.propria ? metas.grupo : somaDasLojas(metas.grupo, lojas);
+    return { ...metas, lojas, grupo };
+  }
+  if (!grupoInteiro) return metas;
+  const grupo = trocar(metas.grupo.propria ? metas.grupo : { ...metas.grupo, ...Object.fromEntries(NUMERICOS.map((c) => [c, null])) });
+  return { ...metas, grupo: { ...grupo, propria: true } };
+}
+
+const mesmoMes = (metas: MetasDoMes, mes: string) => (metas.mes || '').slice(0, 7) === mes;
+
+export function useSalvarMeta() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: salvarMeta,
+    onMutate: async (v: SalvarMetaInput) => {
+      await queryClient.cancelQueries({ queryKey: ['grupo'] });
+      const antes = queryClient.getQueriesData<NumerosDoGrupo | MetasDoMes>({ queryKey: ['grupo'] });
+      for (const [chave, dados] of antes) {
+        if (!dados) continue;
+        if (chave[1] === 'numeros' && 'metas' in dados && dados.grupo === true && mesmoMes(dados.metas, v.mes)) {
+          const inteiro = dados.lojas.length === dados.lojas_disponiveis.length;
+          queryClient.setQueryData(chave, { ...dados, metas: aplicarMeta(dados.metas, v, inteiro) });
+        } else if (chave[1] === 'metas' && chave[2] === v.mes) {
+          queryClient.setQueryData(chave, aplicarMeta(dados as MetasDoMes, v));
+        }
+      }
+      return { antes };
+    },
+    onError: (erro, _v, ctx) => {
+      ctx?.antes.forEach(([chave, dados]) => queryClient.setQueryData(chave, dados));
+      toast.error(motivoDoErro(erro));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['grupo'] }),
+  });
+}
