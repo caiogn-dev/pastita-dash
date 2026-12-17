@@ -196,7 +196,7 @@ export const MapaDasEntregas: React.FC<Props> = ({ sede, linhas, pinos, motos })
   };
 
   return (
-    <section aria-label="Mapa" className="relative min-h-0 overflow-hidden rounded-xl border border-border-token bg-surface-2">
+    <section aria-label="Mapa" className="superficie relative min-h-0 overflow-hidden bg-surface-2">
       <div ref={caixa} className="absolute inset-0" />
       {falhou && (
         <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-fg-muted-token">
@@ -209,7 +209,7 @@ export const MapaDasEntregas: React.FC<Props> = ({ sede, linhas, pinos, motos })
           onClick={verTudo}
           aria-label="Ver todas as paradas"
           title="Ver todas as paradas"
-          className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-lg border border-border-token bg-surface text-fg-muted-token hover:text-fg-token"
+          className="absolute bottom-3 left-3 superficie grid h-9 w-9 place-items-center text-fg-muted-token hover:text-fg-token"
         >
           <ArrowsPointingOutIcon className="h-4 w-4" />
         </button>

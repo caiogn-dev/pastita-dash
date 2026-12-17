@@ -137,7 +137,7 @@ describe('cancelar entregador com motivo do iFood', () => {
     expect(motivosDeCancelamento).toHaveBeenCalledWith('p1');
     const confirmar = within(dialogo).getByRole('button', { name: 'Confirmar cancelamento' });
     expect(confirmar).toBeDisabled();
-    fireEvent.click(within(dialogo).getByRole('radio', { name: 'Loja errou o endereço' }));
+    fireEvent.change(within(dialogo).getByLabelText('Motivo'), { target: { value: '810' } });
     fireEvent.click(confirmar);
     expect(await screen.findByText('Cancelada')).toBeInTheDocument();
     expect(cancelar).toHaveBeenCalledWith('p1', '810');
@@ -170,7 +170,7 @@ describe('cancelar entregador com motivo do iFood', () => {
     render(<EntregadorIfood pedidoId="p1" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancelar entregador' }));
     const dialogo = await screen.findByRole('dialog');
-    fireEvent.click(within(dialogo).getByRole('radio', { name: 'Pedido cancelado pelo cliente' }));
+    fireEvent.change(within(dialogo).getByLabelText('Motivo'), { target: { value: '809' } });
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Confirmar cancelamento' }));
     await waitFor(() => expect(toast().error).toHaveBeenCalledWith('Entregador já saiu'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();

@@ -99,7 +99,8 @@ test('abre com a rota já sugerida: fila marcada com rota·parada, cobrança à 
   expect(within(fila).getByText('Entregador do app')).toBeInTheDocument();
   const rotas = screen.getByRole('region', { name: 'Rotas para enviar' });
   expect(within(rotas).getByText('Rota 1')).toBeInTheDocument();
-  expect(within(rotas).getByText('COBRAR')).toBeInTheDocument();
+  // Comanda: palavra com ponto âmbar, não caixa-alta (17/12).
+  expect(within(rotas).getByText('Cobrar')).toBeInTheDocument();
   expect(within(rotas).getByText(/R\$\s?17,80/)).toBeInTheDocument();
 });
 
@@ -139,7 +140,7 @@ test('Na rua mostra o progresso e marca entregue pelo painel', async () => {
   servico.doDia.mockResolvedValue(dia({ fila: [], rotas: [rotaNaRua()] }));
   servico.entregue.mockResolvedValue(rotaNaRua());
   renderizar();
-  await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
+  await userEvent.click(await screen.findByRole('radio', { name: /Na rua/ }));
   const rua = screen.getByRole('region', { name: 'Rotas na rua' });
   expect(within(rua).getByText('Rota 1 · 1 de 2 entregues')).toBeInTheDocument();
   await userEvent.click(within(rua).getByRole('button', { name: 'Parada 2 da Rota 1' }));
@@ -150,7 +151,7 @@ test('Na rua mostra o progresso e marca entregue pelo painel', async () => {
 test('Na rua: "Ainda sem rota" mostra a fila inteira, mesmo o que está no rascunho', async () => {
   servico.doDia.mockResolvedValue(dia({ rotas: [rotaNaRua()] }));
   renderizar();
-  await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
+  await userEvent.click(await screen.findByRole('radio', { name: /Na rua/ }));
   const fila = screen.getByRole('region', { name: 'Ainda sem rota' });
   expect(within(fila).getByText('Cliente a')).toBeInTheDocument();
   expect(within(fila).getByText('Cliente b')).toBeInTheDocument();
@@ -160,7 +161,7 @@ test('cancelar a rota pede confirmação antes', async () => {
   servico.doDia.mockResolvedValue(dia({ fila: [], rotas: [rotaNaRua()] }));
   servico.cancelar.mockResolvedValue({ ...rotaNaRua(), status: 'cancelada' });
   renderizar();
-  await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
+  await userEvent.click(await screen.findByRole('radio', { name: /Na rua/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Rota 1' }));
   await userEvent.click(screen.getByRole('menuitem', { name: 'Cancelar a rota' }));
   expect(servico.cancelar).not.toHaveBeenCalled();
@@ -238,7 +239,7 @@ describe('mexer numa rota que já foi enviada', () => {
 
   const abrirNaRua = async () => {
     renderizar();
-    await userEvent.click(await screen.findByRole('tab', { name: /Na rua/ }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Na rua/ }));
     return screen.getByRole('region', { name: 'Rotas na rua' });
   };
 

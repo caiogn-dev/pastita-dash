@@ -7,7 +7,7 @@
  */
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Button } from '../../components/ui';
+import { Button, Campo, Input } from '../../components/ui';
 import { Switch } from '../../components/common/Switch';
 
 export type DescontoRetirada = { ativo: boolean; percentual: number | null; ate: string };
@@ -73,37 +73,29 @@ export const DescontoRetiradaCard: React.FC<Props> = ({ metadataAtual, onSalvar 
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="retirada-percentual" className="block text-sm font-medium text-fg-token">Desconto</label>
-          <div className="mt-1 flex items-center gap-2">
-            <input
-              id="retirada-percentual"
-              type="number"
-              min="1"
-              max="100"
-              step="1"
-              inputMode="decimal"
-              disabled={!d.ativo}
-              value={d.percentual ?? ''}
-              onChange={(e) => setD((p) => ({ ...p, percentual: e.target.value === '' ? null : Number(e.target.value) }))}
-              className="w-28 rounded border border-border-token bg-transparent px-3 py-2 text-sm text-fg-token disabled:opacity-50"
-            />
-            <span className="text-sm text-fg-muted-token">% no pedido</span>
-          </div>
-        </div>
-        <div>
-          <label htmlFor="retirada-ate" className="block text-sm font-medium text-fg-token">
-            Até <span className="font-normal text-fg-muted-token">(opcional)</span>
-          </label>
-          <input
+        <Campo rotulo="Desconto" dica="% no pedido">
+          <Input
+            id="retirada-percentual"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            inputMode="decimal"
+            className="w-28"
+            disabled={!d.ativo}
+            value={d.percentual ?? ''}
+            onChange={(e) => setD((p) => ({ ...p, percentual: e.target.value === '' ? null : Number(e.target.value) }))}
+          />
+        </Campo>
+        <Campo rotulo="Até" extra="opcional">
+          <Input
             id="retirada-ate"
             type="date"
             disabled={!d.ativo}
             value={d.ate}
             onChange={(e) => setD((p) => ({ ...p, ate: e.target.value }))}
-            className="mt-1 rounded border border-border-token bg-transparent px-3 py-2 text-sm text-fg-token disabled:opacity-50"
           />
-        </div>
+        </Campo>
       </div>
 
       {problema && (
@@ -112,7 +104,7 @@ export const DescontoRetiradaCard: React.FC<Props> = ({ metadataAtual, onSalvar 
 
       {d.ativo && !problema && (
         <div className="mt-4 superficie-2-token px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-fg-muted-token">O cliente vê</p>
+          <p className="text-caption text-fg-muted-token">O cliente vê</p>
           <p className="mt-1 text-sm font-medium text-fg-token">Retirada −{d.percentual}% no pedido</p>
         </div>
       )}

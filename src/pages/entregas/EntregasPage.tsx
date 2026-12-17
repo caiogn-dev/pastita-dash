@@ -12,13 +12,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
-import { ConfirmModal, FalhaAoCarregar, PageShell, SearchInput, Skeleton } from '../../components/ui';
+import { ConfirmModal, FalhaAoCarregar, FiltroRapido, PageShell, SearchInput, Skeleton } from '../../components/ui';
 import { useStore } from '../../hooks';
 import { getErrorMessage } from '../../services/api';
 import {
   entregasService, type DiaDasEntregas, type EntregasDoDia, type ParadaDaRota, type RotaDaCasa,
 } from '../../services/entregas';
-import { cn } from '../../utils/cn';
 import { FilaDePedidos, type LugarNaRota } from './FilaDePedidos';
 import { MapaDasEntregas, type LinhaDoMapa, type MotoDoMapa, type PinoDoMapa } from './MapaDasEntregas';
 import {
@@ -286,42 +285,29 @@ export const EntregasPage: React.FC = () => {
   const destacar = (n: number) => setDestaque((d) => (d === n ? null : n));
 
   // ── Tela ─────────────────────────────────────────────────────────────────
-  const aba = (v: Vista, rotulo: React.ReactNode) => (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={vista === v}
-      onClick={() => { setVista(v); setMarca(''); setDestaque(null); }}
-      className={cn('flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold', vista === v ? 'bg-surface-2 text-fg-token' : 'text-fg-muted-token')}
-    >
-      {rotulo}
-    </button>
-  );
-  const botaoDia = (d: DiaDasEntregas, rotulo: string) => (
-    <button
-      type="button"
-      aria-pressed={dia === d}
-      onClick={() => setDia(d)}
-      className={cn('rounded-md px-2.5 py-1 text-xs font-semibold', dia === d ? 'bg-surface-2 text-fg-token' : 'text-fg-muted-token')}
-    >
-      {rotulo}
-    </button>
-  );
-
   return (
     <PageShell
       variante="quadro"
       titulo="Entregas"
       filtros={(
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label="Vista" className="flex rounded-lg border border-border-token bg-surface p-0.5">
-            {aba('montar', 'Montar rotas')}
-            {aba('rua', <>Na rua{naRua.length > 0 && <span className="text-brand">{naRua.length}</span>}</>)}
-          </div>
-          <div role="group" aria-label="Dia" className="flex rounded-lg border border-border-token bg-surface p-0.5">
-            {botaoDia('hoje', 'Hoje')}
-            {botaoDia('amanha', 'Amanhã')}
-          </div>
+          {/* A mesma faixa do quadro de Pedidos (Comanda, 16/12): papel, fio
+              entre as opções, escolhida com traço de tinta. */}
+          <FiltroRapido<Vista>
+            rotulo="Vista"
+            valor={vista}
+            onChange={(v) => { setVista(v); setMarca(''); setDestaque(null); }}
+            opcoes={[
+              { valor: 'montar', rotulo: 'Montar rotas' },
+              { valor: 'rua', rotulo: 'Na rua', contagem: naRua.length > 0 ? naRua.length : undefined },
+            ]}
+          />
+          <FiltroRapido<DiaDasEntregas>
+            rotulo="Dia"
+            valor={dia}
+            onChange={setDia}
+            opcoes={[{ valor: 'hoje', rotulo: 'Hoje' }, { valor: 'amanha', rotulo: 'Amanhã' }]}
+          />
           <div className="ml-auto w-60 max-md:w-full">
             <SearchInput
               value={busca}

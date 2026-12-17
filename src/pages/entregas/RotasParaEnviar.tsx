@@ -12,7 +12,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowPathIcon, PaperAirplaneIcon, PlusIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 
-import { Button, RowActions, Select, Switch } from '../../components/ui';
+import { Button, RowActions, SeloDeEstado, Select, Switch } from '../../components/ui';
 import type { EntregadorDaCasa, PedidoDaEntrega } from '../../services/entregas';
 import { formatCurrency } from '../../utils/formatters';
 import { cn } from '../../utils/cn';
@@ -63,7 +63,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
   };
 
   return (
-    <section aria-label="Rotas para enviar" className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border-token bg-surface">
+    <section aria-label="Rotas para enviar" className="superficie flex min-h-0 flex-col overflow-hidden">
       <header className="relative flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
         Rotas<span className="font-medium text-fg-muted-token">{rascunho.length}</span>
         <span className="ml-auto flex min-w-0 items-center gap-1.5">
@@ -95,7 +95,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
           </button>
         </span>
         {(turnoAberto || (aviso === 'Ninguém no turno' && entregadores.length > 0)) && (
-          <div className="absolute right-2 top-full z-20 mt-1 w-64 rounded-xl border border-border-token bg-surface p-2 shadow-lg">
+          <div className="absolute right-2 top-full z-20 mt-1 w-64 superficie-alta p-2">
             <p className="px-1.5 pb-1.5 text-xs font-semibold text-fg-muted-token">No turno</p>
             <ul className="flex flex-col">
               {entregadores.map((e) => (
@@ -287,7 +287,7 @@ const LinhaDaParada: React.FC<{
       <span className="flex flex-col items-end gap-0.5 whitespace-nowrap">
         <span className="text-fg-muted-token">{parada.eta ? `~${hora(parada.eta)}` : km(parada.km ?? primeiro?.km)}</span>
         {cobrar.length > 0 && (
-          <span title={cobrar.flatMap((p) => p.cobranca.linhas).join('\n')} className="rounded border border-warning-token px-1 text-badge font-extrabold text-warning-token">COBRAR</span>
+          <span title={cobrar.flatMap((p) => p.cobranca.linhas).join('\n')}><SeloDeEstado tone="warning" ponto>Cobrar</SeloDeEstado></span>
         )}
         {preparo && <span title="Ainda na cozinha" className="text-badge font-bold text-info-token">preparo</span>}
         {parada.atrasa && <span title="Chega depois do horário prometido" className="text-badge font-bold text-danger-token">atrasa</span>}

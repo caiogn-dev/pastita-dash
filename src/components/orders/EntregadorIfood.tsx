@@ -26,6 +26,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { IfoodIcon } from '../brand/BrandIcons';
 import { usePolling } from '../../hooks/usePolling';
 import { Button, Modal } from '../common';
+import { Select } from '../ui';
 import { ContagemRegressiva } from './ContagemRegressiva';
 
 const ATUALIZAR_A_CADA_MS = 30_000;
@@ -78,26 +79,15 @@ const CancelarEntregador: React.FC<{
   return (
     <Modal isOpen={motivos !== null} onClose={onFechar} title="Cancelar entregador iFood">
       <div className="space-y-4">
-        <div role="radiogroup" aria-label="Motivo do cancelamento" className="grid gap-2 sm:grid-cols-2">
-          {(motivos ?? []).map((m) => (
-            <label
-              key={m.codigo}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-                codigo === m.codigo ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-token hover:bg-bg-hover'
-              }`}
-            >
-              <input
-                type="radio"
-                name="motivo-cancelamento-entrega-ifood"
-                value={m.codigo}
-                checked={codigo === m.codigo}
-                onChange={() => setCodigo(m.codigo)}
-                className="accent-[var(--brand)]"
-              />
-              {m.descricao}
-            </label>
-          ))}
-        </div>
+        {/* Select do kit, como o motivo da Negociação ao lado (17/12 — o
+            radio montado à mão furava a catraca de campos crus). */}
+        <Select
+          rotulo="Motivo"
+          vazio="Escolha…"
+          valor={codigo}
+          onMudar={setCodigo}
+          opcoes={(motivos ?? []).map((m) => ({ valor: m.codigo, rotulo: m.descricao }))}
+        />
         <div className="flex justify-end gap-3 pt-2">
           <Button variant="secondary" onClick={onFechar}>Voltar</Button>
           <Button variant="danger" disabled={!codigo || enviando} isLoading={enviando} onClick={() => onConfirmar(codigo)}>

@@ -45,7 +45,7 @@ export const NaRua: React.FC<Props> = ({
   rotas, agora, semRota, ocupadas, rotaDestacada, onDestacar, onIniciar, onCancelar, onEntregue, onNaoEntregue, onMontar,
   entregadores, onReordenar, onTirar, onMover, onPassar,
 }) => (
-  <section aria-label="Rotas na rua" className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border-token bg-surface">
+  <section aria-label="Rotas na rua" className="superficie flex min-h-0 flex-col overflow-hidden">
     <header className="flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
       Na rua<span className="font-medium text-fg-muted-token">{rotas.length}</span>
       <span className="ml-auto text-xs font-medium text-fg-muted-token">{hora(agora.toISOString())}</span>
