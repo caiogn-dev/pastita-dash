@@ -54,6 +54,13 @@ interface RootStore {
   orders: { [storeId: string]: StoreOrder[] };
   setOrders: (storeId: string, orders: StoreOrder[]) => void;
   clearOrders: (storeId: string) => void;
+
+  // Lojas juntas (17/12): quais lojas do dono entram nos números somados.
+  // Vazio = todas (é o que o servidor entende). Persistido no aparelho.
+  lojasDoGrupo: string[];
+  marcasFora: string[];
+  setLojasDoGrupo: (slugs: string[]) => void;
+  alternarMarca: (chave: string) => void;
 }
 
 const SELECTED_STORE_KEY = 'cardapidex_selected_store';
@@ -87,6 +94,36 @@ const persistirSelecao = <T extends { selectedStoreId: string }>(
   if (next.selectedStoreId !== anterior) gravarSelecao(next.selectedStoreId);
   return next;
 };
+
+const LOJAS_DO_GRUPO_KEY = 'painel:lojas-do-grupo';
+
+const lerGrupo = (): { lojas: string[]; marcasFora: string[] } => {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(LOJAS_DO_GRUPO_KEY) || '{}');
+    const lista = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+    return { lojas: lista(salvo.lojas), marcasFora: lista(salvo.marcasFora) };
+  } catch {
+    return { lojas: [], marcasFora: [] };
+  }
+};
+
+const gravarGrupo = (lojas: string[], marcasFora: string[]): void => {
+  try {
+    localStorage.setItem(LOJAS_DO_GRUPO_KEY, JSON.stringify({ lojas, marcasFora }));
+  } catch { /* storage indisponível */ }
+};
+
+/**
+ * A seleção que vale para a tela: sem slug que o dono não tem mais, e vazio
+ * (ou só lixo) quer dizer todas.
+ */
+export const selecaoValida = (disponiveis: { slug: string }[], lojas: string[]): string[] => {
+  const conhecidas = disponiveis.map((l) => l.slug);
+  const validas = conhecidas.filter((slug) => lojas.includes(slug));
+  return validas.length ? validas : conhecidas;
+};
+
+const grupoInicial = lerGrupo();
 
 export const useRootStore = create<RootStore>((set) => ({
   // Auth
@@ -153,6 +190,23 @@ export const useRootStore = create<RootStore>((set) => ({
       const key = resolveStoreKey(state.stores, storeId);
       const { [key]: _, ...rest } = state.orders;
       return { orders: rest };
+    }),
+
+  lojasDoGrupo: grupoInicial.lojas,
+  marcasFora: grupoInicial.marcasFora,
+  setLojasDoGrupo: (slugs) =>
+    set((state) => {
+      const lojas = Array.from(new Set(slugs));
+      gravarGrupo(lojas, state.marcasFora);
+      return { lojasDoGrupo: lojas };
+    }),
+  alternarMarca: (chave) =>
+    set((state) => {
+      const marcasFora = state.marcasFora.includes(chave)
+        ? state.marcasFora.filter((c) => c !== chave)
+        : [...state.marcasFora, chave];
+      gravarGrupo(state.lojasDoGrupo, marcasFora);
+      return { marcasFora };
     }),
 }));
 
