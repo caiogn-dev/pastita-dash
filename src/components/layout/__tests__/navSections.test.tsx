@@ -162,6 +162,7 @@ it('Configurações: a loja, a entrega, o dinheiro, a vitrine, o equipamento e a
     ['Entrega', '/stores/loja-x/delivery'],
     ['Pagamentos', '/stores/loja-x/payments'],
     ['Aparência da loja', '/stores/loja-x/aparencia'],
+    ['Marcas do delivery', '/stores/loja-x/marcas-do-delivery'],
     ['Impressoras e comanda', '/stores/loja-x/printing'],
     ['Equipe', '/colaboradores'],
   ]);

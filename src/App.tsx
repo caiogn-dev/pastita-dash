@@ -65,6 +65,7 @@ const ImportarCardapioPage = lazy(() => import('./pages/products/importar/Import
 // Stores Pages
 const StoresPage = lazy(() => import('./pages/stores').then(m => ({ default: m.StoresPage })));
 const MinhasMarcasPage = lazy(() => import('./pages/stores/MinhasMarcasPage'));
+const MarcasDoDeliveryPage = lazy(() => import('./pages/stores/MarcasDoDeliveryPage'));
 const StoreDetailPage = lazy(() => import('./pages/stores').then(m => ({ default: m.StoreDetailPage })));
 const StoreSettingsPage = lazy(() => import('./pages/stores').then(m => ({ default: m.StoreSettingsPage })));
 const StorefrontPage = lazy(() => import('./pages/stores').then(m => ({ default: m.StorefrontPage })));
@@ -271,6 +272,7 @@ const AppContent: React.FC = () => {
           <Route path="settings" element={<PageBoundary><StoreSettingsPage /></PageBoundary>} />
           <Route path="aparencia" element={<PageBoundary><StorefrontPage /></PageBoundary>} />
           <Route path="marcas" element={<PageBoundary><MinhasMarcasPage /></PageBoundary>} />
+          <Route path="marcas-do-delivery" element={<PageBoundary><MarcasDoDeliveryPage /></PageBoundary>} />
           {/* Endereço antigo: favoritos e links de suporte continuam abrindo. */}
           {/* Duplicava Aparência (auditoria 27/10, varredura 30/11). */}
           <Route path="storefront" element={<Navigate to="../aparencia" relative="path" replace />} />

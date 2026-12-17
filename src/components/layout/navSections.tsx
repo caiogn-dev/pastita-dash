@@ -4,7 +4,7 @@ import {
   CreditCardIcon, Cog6ToothIcon,
   ChatBubbleBottomCenterTextIcon, AcademicCapIcon, SunIcon, UserGroupIcon, TagIcon, Squares2X2Icon, BuildingStorefrontIcon,
   MegaphoneIcon, DocumentTextIcon, ClockIcon, PresentationChartLineIcon, StarIcon, RectangleGroupIcon,
-  QrCodeIcon, GiftIcon, LinkIcon, BeakerIcon,
+  QrCodeIcon, GiftIcon, LinkIcon, BeakerIcon, SwatchIcon,
   // Um ícone por destino. Antes CreditCardIcon aparecia em três itens,
   // ClockIcon em três e TagIcon em dois: com o mesmo desenho repetido o
   // operador para de usar o ícone para se localizar e lê tudo de novo.
@@ -280,6 +280,8 @@ export function buildNavSections({ storeHref, unreadBadge, automationEnabled, ca
         // Era um extrato (26/10); agora configura como a loja recebe.
         { name: 'Pagamentos', href: storeHref('payments'),   icon: CreditCardIcon, tambem: ['mercado pago', 'pix', 'vale', 'recebimento', 'caixa'] },
         { name: 'Aparência da loja', href: storeHref('aparencia'), icon: BuildingStorefrontIcon, tambem: ['storefront', 'vitrine', 'cores', 'logo', 'capa', 'tema', 'minhas marcas', 'outras lojas'] },
+        // Santa Parmê, Escondidão… as marcas que vendem pela cozinha no iFood e no 99 (17/12).
+        { name: 'Marcas do delivery', href: storeHref('marcas-do-delivery'), icon: SwatchIcon, tambem: ['ifood', '99', 'santa parmê', 'marca', 'logo'] },
         // Saiu de Etiquetas: a mesma tela configura a COMANDA do pedido.
         { name: 'Impressoras e comanda', href: storeHref('printing'), icon: PrinterIcon, tambem: ['impressora', 'comanda', 'print agent'] },
         // Quem tem login e quem entrega (26/10: entregadores saíram de Pedidos).
