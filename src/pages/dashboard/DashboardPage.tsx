@@ -268,6 +268,10 @@ export const DashboardPage: React.FC = () => {
       {/* Detalhe do pedido em modal (aberto via ?pedido=<id>) */}
       <OrderDetailModal onOrderChanged={handleOrderChanged} />
 
+      {/* Lojas juntas (17/12): só para dono de 2+ lojas, e NO TOPO — embaixo do
+          dia da loja o dono não achava onde escolher as lojas. */}
+      <PainelDoGrupo period="mes" />
+
       {loadError ? (
         // As três fontes caíram: um aviso só, com o botão. Os blocos abaixo
         // mostrariam três vazios enganosos ("nenhum pedido", "nada a fazer").
@@ -330,9 +334,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </>
       )}
-
-      {/* Lojas juntas (17/12): só aparece para quem é dono de 2+ lojas. */}
-      <PainelDoGrupo period="mes" />
 
       {/* Um embaixo do outro, largura cheia: lado a lado, um cartão vazio ficava
           menor que o vizinho (dono, 04/12). */}

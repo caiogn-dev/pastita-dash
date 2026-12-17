@@ -125,6 +125,18 @@ describe('DashboardPage — lojas juntas', () => {
     expect(mockedGet).toHaveBeenCalledWith('/stores/grupo/numeros/', { params: { period: 'mes' } });
   });
 
+  it('o seletor de lojas é a PRIMEIRA coisa do Início, antes do dia da loja (dono 17/12: "aonde eu seleciono?")', async () => {
+    mockedGet.mockImplementation((url: string) =>
+      url === '/stores/grupo/numeros/'
+        ? Promise.resolve({ data: JSON.parse(JSON.stringify(DEZEMBRO)) })
+        : Promise.reject({ response: { status: 404 } }));
+    renderPage();
+    const seletor = await screen.findByRole('region', { name: 'Lojas selecionadas' });
+    const dia = await screen.findByRole('heading', { name: 'Para fazer agora' });
+    // eslint-disable-next-line no-bitwise
+    expect(seletor.compareDocumentPosition(dia) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('Início não mostra nada e não avisa erro quando a API devolve 404', async () => {
     mockedGet.mockRejectedValue({ response: { status: 404 } });
     renderPage();
