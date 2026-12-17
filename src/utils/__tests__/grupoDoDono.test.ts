@@ -17,4 +17,14 @@ describe('grupo do dono', () => {
     expect(temGrupo([loja(7), loja(9)], '7')).toBe(false);
     expect(temGrupo([loja(7), loja(7, 'inactive')], '7')).toBe(false);
   });
+
+  it('vale o sou_dono do servidor: Dono pela equipe entra mesmo sem ser o owner do cadastro', () => {
+    const daEquipe = { owner: 14, status: 'active' as const, sou_dono: true };
+    expect(souDonoDe(daEquipe, '1')).toBe(true);
+    expect(temGrupo([daEquipe, daEquipe], '1')).toBe(true);
+  });
+
+  it('sou_dono false manda mesmo quando o owner bate (servidor decide)', () => {
+    expect(souDonoDe({ owner: 7, status: 'active', sou_dono: false }, '7')).toBe(false);
+  });
 });

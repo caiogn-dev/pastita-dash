@@ -86,6 +86,8 @@ export interface Store {
   operating_hours: Record<string, { open: string; close: string; is_open: boolean }>;
   is_open: boolean;
   owner: number;
+  /** Dono pelo cadastro ou Dono na equipe (o servidor decide). */
+  sou_dono?: boolean;
   metadata: Record<string, unknown>;
   /** Checkout pergunta "qual a ocasião?" (lido/gravado por campo próprio). */
   perguntar_ocasiao?: boolean;
