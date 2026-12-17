@@ -15,6 +15,11 @@ jest.mock('../../../components/dashboard/VigiasDoDiaCard', () => ({
   __esModule: true,
   VigiasDoDiaCard: () => null,
 }));
+// Lojas juntas tem teste próprio (DashboardPage.grupo.test.tsx).
+jest.mock('../../../components/grupo/PainelDoGrupo', () => ({
+  __esModule: true,
+  PainelDoGrupo: () => null,
+}));
 
 // ── Mocks das dependências pesadas do dashboard ──────────────────────────────
 jest.mock('../../../services/storesApi', () => ({

@@ -34,6 +34,7 @@ import { AiDailySummaryCard } from '../../components/dashboard/AiDailySummaryCar
 import { VigiasDoDiaCard } from '../../components/dashboard/VigiasDoDiaCard';
 import ForecastPanel from '../../components/dashboard/ForecastPanel';
 import { CarrinhosAbandonadosCard } from '../../components/dashboard/CarrinhosAbandonadosCard';
+import { PainelDoGrupo } from '../../components/grupo/PainelDoGrupo';
 import { useAiDailySummary } from '../../hooks/queries/useAiDailySummary';
 import type { ProjectHealth } from '../../types/dashboard';
 import { ACIMA_DA_BARRA_DE_BAIXO } from '../../mobile/acimaDaBarraDeBaixo';
@@ -329,6 +330,9 @@ export const DashboardPage: React.FC = () => {
           </div>
         </>
       )}
+
+      {/* Lojas juntas (17/12): só aparece para quem é dono de 2+ lojas. */}
+      <PainelDoGrupo period="mes" />
 
       {/* Um embaixo do outro, largura cheia: lado a lado, um cartão vazio ficava
           menor que o vizinho (dono, 04/12). */}

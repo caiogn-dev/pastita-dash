@@ -51,8 +51,10 @@ describe('menu enxuto', () => {
   // — "página Entregas no grupo Operação, logo após Pedidos".
   // 42 em 12/12: Roleta de descontos, pedida pelo dono no desenho aprovado em
   // 11/12 — "Marketing › Roleta de descontos".
-  it('o menu inteiro cabe em até 42 destinos', () => {
-    expect(destinos().length).toBeLessThanOrEqual(42);
+  // 45 em 17/12: Lojas juntas, Metas e Marcas do delivery — desenho das lojas
+  // juntas aprovado pelo dono em 17/12 ("aprovado, pode aplicar").
+  it('o menu inteiro cabe em até 45 destinos', () => {
+    expect(destinos().length).toBeLessThanOrEqual(45);
   });
 
   // 26/10: as telas órfãs foram apagadas, mas o endereço salvo não quebra —

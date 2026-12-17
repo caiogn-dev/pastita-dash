@@ -14,6 +14,10 @@ jest.mock('../../../components/dashboard/VigiasDoDiaCard', () => ({
   __esModule: true,
   VigiasDoDiaCard: () => null,
 }));
+jest.mock('../../../components/grupo/PainelDoGrupo', () => ({
+  __esModule: true,
+  PainelDoGrupo: () => null,
+}));
 
 // ── Mocks das dependências pesadas do dashboard (mesmo conjunto do
 //    DashboardPage.test.tsx). O foco aqui é o card de avaliações. ────────────
