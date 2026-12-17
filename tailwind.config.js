@@ -304,6 +304,8 @@ const config = {
         'shimmer': 'shimmer 2s infinite',
         'bounce-soft': 'bounceSoft 0.5s ease-out',
         'wiggle': 'wiggle 0.5s ease-in-out',
+        // Campo que recusou o que foi digitado (meta do grupo, 17/12).
+        'tremer': 'tremer 0.32s ease-in-out',
         'spin-slow': 'spin 3s linear infinite',
       },
       keyframes: {
@@ -346,6 +348,11 @@ const config = {
         wiggle: {
           '0%, 100%': { transform: 'rotate(-3deg)' },
           '50%': { transform: 'rotate(3deg)' },
+        },
+        tremer: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%, 60%': { transform: 'translateX(-4px)' },
+          '40%, 80%': { transform: 'translateX(4px)' },
         },
       },
       // ============================================
