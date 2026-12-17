@@ -11,7 +11,7 @@ import {
 // `aria-modal`. Quando o consumidor monta o cabeçalho com `DialogTitle`, o
 // diálogo precisa herdar esse título como NOME ACESSÍVEL automaticamente —
 // sem o consumidor ter que passar `ariaLabelledby` à mão e casar ids. Sem
-// isso, leitores de tela anunciam só "diálogo" (ex.: WhatsAppAuthDialog).
+// isso, leitores de tela anunciam só "diálogo" (ex.: o antigo diálogo de login do WhatsApp).
 describe('Dialog — nome acessível a partir do DialogTitle', () => {
   it('usa o texto do DialogTitle como nome acessível do diálogo', () => {
     render(
