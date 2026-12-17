@@ -13,7 +13,8 @@
  */
 import React, { useState } from 'react';
 
-export interface DonutSlice { name: string; value: number }
+/** `cor` opcional: a cor da loja/marca (17/12). Sem ela, a paleta abaixo. */
+export interface DonutSlice { name: string; value: number; cor?: string }
 
 // Ouro da marca primeiro; demais cores do mapa de zonas (já validadas no tema)
 const CORES = ['#D4AF37', '#F97316', '#4CAF50', '#2196F3', '#9C27B0', '#607D8B'];
@@ -50,7 +51,7 @@ export const DonutChart: React.FC<{
       proporcao,
       comprimento,
       deslocamento: -percorrido,
-      cor: CORES[i % CORES.length],
+      cor: fatia.cor ?? CORES[i % CORES.length],
     };
     percorrido += comprimento;
     return arco;
