@@ -133,7 +133,7 @@ const CartaoDeMeta: React.FC<{
   const bateu = c.meta !== null && c.feito !== null && c.feito >= c.meta;
 
   return (
-    <section aria-label={c.titulo} className="flex flex-col gap-2 rounded-xl border border-border-token bg-surface p-5">
+    <section aria-label={c.titulo} className="flex flex-col gap-2 superficie p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-fg-muted-token">{c.titulo}</h3>
         {salvando && <span role="status" aria-label="salvando" className="h-1.5 w-1.5 animate-pulse rounded-full bg-fg-muted-token" />}
@@ -388,7 +388,7 @@ export const MetasPage: React.FC = () => {
                 key={aberto.chave}
                 valor={aberto.meta.objetivo}
                 onSalvar={(t) => gravar(aberto, 'objetivo', t)}
-                className="font-display text-2xl font-bold"
+                className="font-display text-2xl font-extrabold"
               />
             </section>
 

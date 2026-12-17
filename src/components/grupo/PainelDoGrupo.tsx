@@ -148,7 +148,7 @@ export const PainelDoGrupo: React.FC<Props> = ({ period, titulo, mostrarMetas = 
       <SeletorDeLojas disponiveis={g.lojas_disponiveis} numeros={g} />
       <KpiGrid itens={kpis} />
 
-      <section aria-label="Participação" className="rounded-xl border border-border-token bg-surface p-5">
+      <section aria-label="Participação" className="superficie p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-extrabold text-fg-token">Participação</h2>
           <Segmentado<Medida>

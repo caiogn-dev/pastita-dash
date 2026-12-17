@@ -13,6 +13,7 @@ import { useStore } from '../../hooks/useStore';
 import type { LojaDoGrupo, NumerosDoGrupo } from '../../services/grupo';
 import { pedidosTexto, reais } from './formato';
 import { LogoRedondo } from './LogoRedondo';
+import { CaixaDeMarcar } from '../ui';
 
 interface Props {
   disponiveis: LojaDoGrupo[];
@@ -63,7 +64,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
   return (
     <section
       aria-label="Lojas selecionadas"
-      className="relative flex flex-wrap items-center gap-2 rounded-xl border border-border-token bg-surface p-2.5"
+      className="relative flex flex-wrap items-center gap-2 superficie p-2.5"
     >
       {disponiveis.map((loja) => {
         const marcada = escolhidas.includes(loja.slug);
@@ -156,37 +157,34 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                 const linha = daLoja(loja.slug);
                 return (
                   <li key={loja.slug}>
-                    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-surface-2">
-                      <input
-                        type="checkbox"
-                        checked={marcada}
-                        disabled={marcada && escolhidas.length === 1}
-                        onChange={() => alternarLoja(loja.slug)}
-                        className="h-5 w-5 shrink-0 accent-[var(--fg)]"
-                      />
+                    <CaixaDeMarcar
+                      marcada={marcada}
+                      desabilitada={marcada && escolhidas.length === 1}
+                      onAlternar={() => alternarLoja(loja.slug)}
+                      className="min-h-14 gap-3 rounded-lg px-3 py-2.5 hover:bg-surface-2"
+                    >
                       <LogoRedondo nome={loja.nome} logo={loja.logo_url} cor={loja.cor} tamanho={36} />
-                      <span className="flex-1 text-[15px] font-bold text-fg-token">{loja.nome}</span>
+                      <span className="flex-1 text-lead font-bold text-fg-token">{loja.nome}</span>
                       {linha && (
                         <span className="text-right text-xs text-fg-muted-token">
                           <span className="block font-display text-base font-bold tabular-nums text-fg-token">{reais(linha.faturamento)}</span>
                           {pedidosTexto(linha.pedidos)}
                         </span>
                       )}
-                    </label>
+                    </CaixaDeMarcar>
                     {loja.marcas.length > 1 && (
                       <ul className="mb-1 ml-8 border-l border-border-token pl-3">
                         {loja.marcas.map((marca) => {
                           const valor = daMarca(marca.chave);
                           return (
                             <li key={marca.chave}>
-                              <label className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 ${marcada ? 'cursor-pointer hover:bg-surface-2' : 'opacity-50'}`}>
-                                <input
-                                  type="checkbox"
-                                  checked={!marcasFora.includes(marca.chave)}
-                                  disabled={!marcada}
-                                  onChange={() => alternarMarca(marca.chave)}
-                                  className="h-[18px] w-[18px] shrink-0 accent-[var(--fg)]"
-                                />
+                              <CaixaDeMarcar
+                                tamanho="sm"
+                                marcada={!marcasFora.includes(marca.chave)}
+                                desabilitada={!marcada}
+                                onAlternar={() => alternarMarca(marca.chave)}
+                                className={`min-h-11 gap-2.5 rounded-lg px-2 ${marcada ? 'hover:bg-surface-2' : 'opacity-50'}`}
+                              >
                                 <LogoRedondo nome={marca.nome} logo={marca.logo_url} cor={marca.cor} tamanho={24} />
                                 <span className="flex-1 text-sm text-fg-token">{marca.nome}</span>
                                 {valor && (
@@ -194,7 +192,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                                     {valor.faturamento > 0 ? reais(valor.faturamento) : 'sem venda'}
                                   </span>
                                 )}
-                              </label>
+                              </CaixaDeMarcar>
                             </li>
                           );
                         })}

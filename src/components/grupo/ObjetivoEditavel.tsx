@@ -4,6 +4,7 @@
  * desfaz. Sem texto, o lugar diz "Escrever objetivo".
  */
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { CampoNoLugar } from '../ui';
 
 interface Props {
   valor: string;
@@ -28,7 +29,7 @@ export const ObjetivoEditavel: React.FC<Props> = ({ valor, onSalvar, className =
 
   if (aberto) {
     return (
-      <input
+      <CampoNoLugar
         ref={campo}
         aria-label="Objetivo"
         value={texto}
@@ -39,7 +40,7 @@ export const ObjetivoEditavel: React.FC<Props> = ({ valor, onSalvar, className =
           if (e.key === 'Enter') { e.preventDefault(); salvar(); }
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setAberto(false); }
         }}
-        className={`w-full border-0 border-b-2 border-fg-token bg-transparent p-0 text-inherit outline-none [font:inherit] ${className}`}
+        className={`w-full ${className}`}
       />
     );
   }

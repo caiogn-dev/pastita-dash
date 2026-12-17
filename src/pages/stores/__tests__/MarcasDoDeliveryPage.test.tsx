@@ -67,7 +67,7 @@ describe('MarcasDoDeliveryPage', () => {
     renderPagina();
     fireEvent.click(await screen.findByRole('button', { name: /Santa Parmê/ }));
     const arquivo = new File(['x'], 'logo.png', { type: 'image/png' });
-    fireEvent.change(screen.getByLabelText('Trocar logo'), { target: { files: [arquivo] } });
+    fireEvent.change(screen.getByLabelText('Logo'), { target: { files: [arquivo] } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(mockApi.patch).toHaveBeenCalled());
     const [url, corpo] = mockApi.patch.mock.calls[0] as [string, FormData];

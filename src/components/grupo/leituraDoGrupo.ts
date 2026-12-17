@@ -6,10 +6,10 @@
  * e o ticket do grupo sem a loja de ticket alto, que sozinha infla a média.
  */
 import type { NumerosDoGrupo } from '../../services/grupo';
+import { formatCurrency } from '../../utils/formatters';
 
 const LIMIAR_PP = 20;
 const TICKET_DESTOANTE = 3;
-const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
 
 const forma = (nome: string, ped: number, fat: number) =>
   `${nome}: ${Math.round(ped)}% dos pedidos, ${Math.round(fat)}% do faturamento`;
@@ -37,7 +37,7 @@ export function frasesDoGrupo(n: NumerosDoGrupo): string[] {
   const restoPed = pedidos - maior.pedidos;
   if ((maior.ticket_medio ?? 0) >= TICKET_DESTOANTE * ticketDoGrupo && restoPed > 0) {
     const sem = (faturamento - maior.faturamento) / restoPed;
-    frases.push(`Ticket do grupo sem ${maior.nome}: ${REAIS.format(sem).replace(/\u00A0/g, ' ')}`);
+    frases.push(`Ticket do grupo sem ${maior.nome}: ${formatCurrency(sem)}`);
   }
   return frases;
 }

@@ -116,4 +116,14 @@ describe('spec: dinheiro no painel', () => {
       expect(formatCurrency(null, { semSimbolo: true })).toBe('0,00');
     });
   });
+
+  describe('sem centavos, para o painel do grupo e as metas', () => {
+    it('`semCentavos` arredonda para o real inteiro', () => {
+      // "R$ 14.852" no painel de várias lojas: centavo ali é ruído.
+      expect(formatCurrency(14852.49, { semCentavos: true })).toBe('R$ 14.852');
+      expect(formatCurrency(14852.5, { semCentavos: true })).toBe('R$ 14.853');
+      expect(formatCurrency('32496.10', { semCentavos: true })).toBe('R$ 32.496');
+      expect(formatCurrency(null, { semCentavos: true })).toBe('R$ 0');
+    });
+  });
 });

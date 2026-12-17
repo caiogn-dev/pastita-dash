@@ -14,6 +14,8 @@ export type ValorEmDinheiro = number | string | null | undefined;
 export interface OpcoesDeDinheiro {
   /** Só o número, para quando o "R$" já está no cabeçalho da coluna. */
   semSimbolo?: boolean;
+  /** Real inteiro ("R$ 14.852"): painel do grupo e metas, onde centavo é ruído. */
+  semCentavos?: boolean;
 }
 
 /**
@@ -48,14 +50,15 @@ export const lerDinheiro = paraNumero;
 export function formatCurrency(valor: ValorEmDinheiro, opcoes?: OpcoesDeDinheiro): string {
   const numero = paraNumero(valor);
 
+  const casas = opcoes?.semCentavos ? 0 : 2;
   const texto = new Intl.NumberFormat('pt-BR', {
     style: opcoes?.semSimbolo ? 'decimal' : 'currency',
     currency: 'BRL',
-    minimumFractionDigits: 2,
+    minimumFractionDigits: casas,
     // Sem o máximo, o Intl NÃO arredonda e R$ 1.234,567 chega à tela com três
     // casas. Qualquer divisão — ticket médio, comissão, rateio de frete —
     // produz esse número.
-    maximumFractionDigits: 2,
+    maximumFractionDigits: casas,
   }).format(numero);
 
   // O Intl separa "R$" do número com U+00A0. Invisível na tela, sobrevive à

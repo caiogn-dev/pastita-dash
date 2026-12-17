@@ -9,6 +9,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { textoDaMeta } from './formato';
 import { lerNumeroBr } from './numeroBr';
+import { CampoNoLugar } from '../ui';
 
 export interface SugestaoDeMeta {
   rotulo: string;
@@ -88,9 +89,8 @@ export const MetaEditavel: React.FC<Props> = ({
 
   return (
     <span className="relative inline-block align-baseline">
-      <input
+      <CampoNoLugar
         ref={campo}
-        type="text"
         inputMode="decimal"
         aria-label={rotulo}
         value={texto}
@@ -102,9 +102,7 @@ export const MetaEditavel: React.FC<Props> = ({
         onBlur={() => confirmar(true)}
         onAnimationEnd={() => setTremendo(false)}
         style={{ width: Math.max(largura + 12, 72) }}
-        className={`m-0 border-0 border-b-2 border-fg-token bg-transparent p-0 text-inherit outline-none [font:inherit] ${
-          tremendo ? 'animate-tremer' : ''
-        } ${className}`}
+        className={`${tremendo ? 'animate-tremer' : ''} ${className}`}
       />
       {sugestoes.length > 0 && (
         <span className="absolute left-0 top-full z-20 mt-1.5 flex gap-1.5 whitespace-nowrap">

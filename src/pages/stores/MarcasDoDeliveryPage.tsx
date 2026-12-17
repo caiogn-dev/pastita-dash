@@ -12,7 +12,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { Button, Campo, EmptyState, EsqueletoDe, FalhaAoCarregar, PageShell } from '../../components/ui';
+import toast from 'react-hot-toast';
+import { Button, Campo, EmptyState, EnvioDeImagem, EsqueletoDe, FalhaAoCarregar, Input, PageShell } from '../../components/ui';
 import { LogoRedondo } from '../../components/grupo/LogoRedondo';
 import { nomeDoMes, pedidosTexto, reais } from '../../components/grupo/formato';
 import { useStore } from '../../hooks/useStore';
@@ -57,7 +58,7 @@ const CartaoDaMarca: React.FC<{
       type="button"
       onClick={onAbrir}
       aria-pressed={ativo}
-      className={`flex h-full w-full flex-col gap-3 rounded-xl border bg-surface p-4 text-left transition-colors ${
+      className={`flex h-full w-full flex-col gap-3 rounded-lg border bg-surface p-4 shadow-repouso text-left transition-colors ${
         ativo ? 'border-fg-token ring-1 ring-[var(--fg)]' : 'border-border-token hover:border-border-strong-token'
       }`}
     >
@@ -129,40 +130,30 @@ const PainelDaMarca: React.FC<{
   return (
     <aside
       aria-label={r.id ? `Editar ${marca?.nome ?? r.nome}` : 'Nova marca'}
-      className="flex flex-col gap-5 self-start rounded-xl border border-border-token bg-surface p-5 lg:sticky lg:top-4"
+      className="flex flex-col gap-5 self-start superficie p-5 lg:sticky lg:top-4"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-extrabold text-fg-token">{r.id ? 'Marca' : 'Nova marca'}</h2>
+      <div className="flex items-center gap-3">
+        <LogoRedondo nome={r.nome || '?'} logo={r.previa || r.logoAtual} cor={r.cor} tamanho={56} />
+        <h2 className="min-w-0 flex-1 truncate font-display text-2xl font-extrabold text-fg-token">{r.nome.trim() || 'Nova marca'}</h2>
         <button type="button" aria-label="Fechar" onClick={onFechar}
           className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-token hover:bg-surface-2">
           <XMarkIcon aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <LogoRedondo nome={r.nome || '?'} logo={r.previa || r.logoAtual} cor={r.cor} tamanho={96} />
-        <label className="cursor-pointer text-sm font-semibold text-fg-token underline underline-offset-4">
-          Trocar logo
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            onChange={(e) => {
-              const arquivo = e.target.files?.[0];
-              if (arquivo) onMudar({ ...r, logo: arquivo, previa: URL.createObjectURL(arquivo) });
-            }}
-          />
-        </label>
-      </div>
+      <EnvioDeImagem
+        rotulo="Logo"
+        previaUrl={r.previa || r.logoAtual || null}
+        onEscolher={(arquivo) => onMudar({ ...r, logo: arquivo, previa: URL.createObjectURL(arquivo) })}
+        onInvalido={() => toast.error('A logo precisa ser PNG, JPG ou WebP')}
+      />
 
       <Campo rotulo="Nome">
-        <input
+        <Input
           ref={nome}
-          type="text"
           maxLength={80}
           value={r.nome}
           onChange={(e) => onMudar({ ...r, nome: e.target.value })}
-          className="min-h-11 w-full rounded-lg border border-[#8E8E96] bg-surface px-3 text-[15px] text-fg-token outline-none focus:border-fg-token"
         />
       </Campo>
 
@@ -197,7 +188,7 @@ const PainelDaMarca: React.FC<{
               <span className="w-10 shrink-0 text-xs font-bold text-fg-token">{nomeDoApp(appDe(codigo))}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm text-fg-token">{nomeVisto(codigo) || 'ainda sem pedido'}</span>
-                <span className="truncate font-mono text-[11px] text-fg-muted-token">{codigo}</span>
+                <span className="truncate font-mono text-badge text-fg-muted-token">{codigo}</span>
               </span>
               <button
                 type="button"
@@ -225,8 +216,7 @@ const PainelDaMarca: React.FC<{
             ))}
           </div>
         )}
-        <input
-          type="text"
+        <Input
           aria-label="Colar código"
           placeholder="Colar código do iFood ou do 99"
           value={colado}
@@ -235,7 +225,6 @@ const PainelDaMarca: React.FC<{
             if (e.key === 'Enter') { e.preventDefault(); adicionar(colado); setColado(''); }
           }}
           onBlur={() => { if (colado.trim()) { adicionar(colado); setColado(''); } }}
-          className="min-h-10 w-full rounded-lg border border-dashed border-border-strong-token bg-transparent px-3 text-sm text-fg-token outline-none focus:border-solid focus:border-fg-token"
         />
       </div>
 

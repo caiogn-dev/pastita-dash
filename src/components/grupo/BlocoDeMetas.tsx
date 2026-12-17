@@ -70,7 +70,7 @@ const LinhaDeMeta: React.FC<{
     <li className="grid grid-cols-1 gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center">
       <div className="flex min-w-0 items-center gap-3">
         {linha.avatar}
-        <span className="truncate text-[15px] font-semibold text-fg-token">{nome}</span>
+        <span className="truncate text-lead font-semibold text-fg-token">{nome}</span>
         {salvando && (
           <span role="status" aria-label="salvando" className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-fg-muted-token" />
         )}
@@ -155,7 +155,7 @@ export const BlocoDeMetas: React.FC<Props> = ({ metas, lojas, selecaoCompleta })
   };
 
   return (
-    <section aria-label="Metas do mês" className="rounded-xl border border-border-token bg-surface">
+    <section aria-label="Metas do mês" className="superficie">
       <header className="flex items-baseline justify-between gap-3 px-5 pb-1 pt-4">
         <h2 className="font-display text-2xl font-extrabold text-fg-token">Metas de {nomeDoMes(metas.mes)}</h2>
       </header>
