@@ -385,7 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
               'linear-gradient(90deg, transparent 0%, var(--chrome-hairline, transparent) 50%, transparent 100%)',
           }}
         />
-        <div className="flex items-center gap-3 px-4 h-16">
+        <div className="flex items-center gap-3 px-4 h-14">
 
           {/* ESQUERDA — o contexto da LOJA.
               Ver `ordemDaNavbar.ts`: a barra separa o que é da loja do que é

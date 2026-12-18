@@ -140,7 +140,7 @@ const ConteudoDoLayout: React.FC = () => {
           `relative` (sem z-index, então sem camada nova): quem rola é a âncora
           dos absolutos da página. Sem ele, o input invisível da foto ancorava
           na casca e a esticava (18/12, ver alturaDaCasca.ts). */}
-      <main className="relative flex-1 overflow-auto bg-transparent px-7 py-5 max-xl:px-5 max-md:px-3 max-md:py-3">
+      <main className="relative flex-1 overflow-auto bg-transparent px-6 pb-5 pt-3 max-xl:px-5 max-md:px-3 max-md:py-2">
         <Outlet />
       </main>
     </Casca>

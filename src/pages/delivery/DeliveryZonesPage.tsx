@@ -362,7 +362,7 @@ export const DeliveryZonesPage: React.FC = () => {
       {/* Molde Prefiro (20/11, 2ª volta): o MAPA é a tela; a configuração é
           UM painel por cima dele, com rolagem própria. Antes eram 4 cartões
           empilhados ao lado de um mapa menor que eles — "bloco jogado". */}
-      <div className="relative overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border-token lg:h-[calc(100vh-170px)] lg:min-h-[600px]">
+      <div className="relative overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border-token lg:h-[calc(100dvh-140px)] lg:min-h-[600px]">
         <div className="h-72 lg:absolute lg:inset-0 lg:h-full">
           {storeLocation && temCoordenadas ? (
             <DeliveryZonesMap storeLocation={storeLocation} zones={zones} promo={anelPromo} limite={anelLimite} height="100%" />

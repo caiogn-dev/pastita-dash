@@ -74,7 +74,7 @@ export const ColunaDeContexto: React.FC<ColunaDeContextoProps> = ({
         aria-label={titulo}
         className={cn(
           'superficie flex min-w-0 flex-col',
-          'lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start',
+          'lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:self-start',
           'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:shadow-flutuante',
           className,
         )}
