@@ -79,3 +79,35 @@ describe('StatCard — dia que não começou não é queda', () => {
     expect(screen.queryByText(/1800|1\.800/)).not.toBeInTheDocument();
   });
 });
+
+describe('StatCard — quando subir é ruim', () => {
+  // Cancelado subindo é notícia ruim; pintar de verde inverte o sinal.
+  it('subida com menorEMelhor pinta de perigo', () => {
+    render(
+      <StatCard
+        label="Cancelados"
+        value="6"
+        comparativo={{ variacaoPct: 20, rotulo: 'vs. semana passada', menorEMelhor: true }}
+      />
+    );
+    expect(screen.getByText(/20,0%/)).toHaveClass('text-[var(--danger)]');
+  });
+
+  it('queda com menorEMelhor pinta de sucesso', () => {
+    render(
+      <StatCard
+        label="Cancelados"
+        value="4"
+        comparativo={{ variacaoPct: -20, rotulo: 'vs. semana passada', menorEMelhor: true }}
+      />
+    );
+    expect(screen.getByText(/20,0%/)).toHaveClass('text-[var(--success)]');
+  });
+
+  it('sem menorEMelhor, subida continua verde', () => {
+    render(
+      <StatCard label="Faturamento" value="R$ 10,00" comparativo={{ variacaoPct: 20, rotulo: 'vs. semana passada' }} />
+    );
+    expect(screen.getByText(/20,0%/)).toHaveClass('text-[var(--success)]');
+  });
+});

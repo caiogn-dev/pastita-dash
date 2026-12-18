@@ -21,6 +21,8 @@ export type StatCardTone = 'default' | 'brand' | 'warning' | 'success' | 'danger
 export interface StatCardComparativo {
   variacaoPct: number | null;
   rotulo: string;
+  /** Cancelado, reembolso, atraso: aqui subir é a notícia ruim e pinta de perigo. */
+  menorEMelhor?: boolean;
 }
 
 export interface StatCardProps {
@@ -114,6 +116,8 @@ export const StatCard: React.FC<StatCardProps> = ({
 
   const subiu = !semBase && typeof pct === 'number' && pct > 0;
   const caiu = !semBase && typeof pct === 'number' && pct < 0;
+  const melhorou = comparativo?.menorEMelhor ? caiu : subiu;
+  const piorou = comparativo?.menorEMelhor ? subiu : caiu;
 
   return (
     <Card
@@ -175,8 +179,8 @@ export const StatCard: React.FC<StatCardProps> = ({
               <span
                 className={cn(
                   'font-semibold tabular-nums',
-                  subiu && 'text-[var(--success)]',
-                  caiu && 'text-[var(--danger)]',
+                  melhorou && 'text-[var(--success)]',
+                  piorou && 'text-[var(--danger)]',
                   !subiu && !caiu && 'text-fg-muted-token'
                 )}
               >
