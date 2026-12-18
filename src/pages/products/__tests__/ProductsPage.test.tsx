@@ -5,15 +5,17 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ProductsPage } from '../ProductsPage';
 import * as storesApi from '../../../services/storesApi';
 
-// Onde a página levou: a linha abre `/stores/:loja/products/:id`.
+// Onde a página levou (o importador, no cardápio vazio).
 const Onde: React.FC = () => <span data-testid="onde">{useLocation().pathname}</span>;
 
-const renderPage = () => {
+// Desde 18/12 a tela abre POR CATEGORIA (como era até 14/12); a tabela é a
+// outra vista, em `?visao=tabela`.
+const TABELA = '/stores/ce/products?visao=tabela';
+
+const renderPage = (rota = TABELA) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // Rota de verdade: a página navega para o importador (vazio) e para a
-  // página do produto (linha), relativo a `/stores/:loja/products`.
   return render(
-    <MemoryRouter initialEntries={['/stores/ce/products']}>
+    <MemoryRouter initialEntries={[rota]}>
       <QueryClientProvider client={client}>
         <Routes>
           <Route path="/stores/:storeId/products" element={<ProductsPage />} />
@@ -62,10 +64,11 @@ jest.mock('../components/ReajusteDePrecoModal', () => ({
 }));
 
 // Guarda as props do modal para os testes chamarem `onSaved` como o modal real.
-const modalProps: { atual?: { onSaved: () => void } } = {};
+type PropsDoModal = { onSaved: () => void; onClose: () => void; product?: { id?: string; category?: string | null } | null; flatProducts: { id: string }[] };
+const modalProps: { atual?: PropsDoModal } = {};
 jest.mock('../ProductFormModal', () => ({
   __esModule: true,
-  ProductFormModal: (props: { onSaved: () => void }) => {
+  ProductFormModal: (props: PropsDoModal) => {
     modalProps.atual = props;
     return null;
   },
@@ -80,6 +83,7 @@ jest.mock('react-hot-toast', () => ({
 }));
 
 beforeEach(() => {
+  modalProps.atual = undefined;
   (storesApi.getCategories as any).mockResolvedValue([
     { id: 'a', name: 'Almoço', sort_order: 1, is_active: true },
   ]);
@@ -114,31 +118,67 @@ test('um botão de ouro só: Novo produto; o resto mora no ⋯', async () => {
   await tabela();
   expect(screen.getByRole('button', { name: /novo produto/i })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Mais ações do cardápio' }));
-  for (const item of ['Organizar categorias', 'Nova categoria', 'Reajustar preços', 'Baixar PDF']) {
+  for (const item of ['Nova categoria', 'Reajustar preços', 'Baixar PDF']) {
     expect(screen.getByRole('menuitem', { name: item })).toBeInTheDocument();
   }
 });
 
-test('a linha abre a página do produto', async () => {
+// Editar volta a ser o modal de antes (dono, 18/12: a página do produto
+// "ficou lixo"). A tela não sai da lista.
+test('na tabela, a linha abre o editor do produto sem sair da lista', async () => {
   renderPage();
   const t = await tabela();
   fireEvent.click(await t.findByRole('row', { name: 'Abrir Arroz' }));
-  expect(await screen.findByTestId('onde')).toHaveTextContent('/stores/ce/products/p1');
+  await waitFor(() => expect(modalProps.atual?.product?.id).toBe('p1'));
+  expect(screen.queryByTestId('onde')).not.toBeInTheDocument();
+  // As setas ‹ › do modal andam pela lista na ordem do cardápio.
+  expect(modalProps.atual!.flatProducts.map((p) => p.id)).toEqual(['p1']);
 });
 
-test('link antigo com ?abrir=<id> cai na página do produto', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <MemoryRouter initialEntries={['/stores/ce/products?abrir=p1']}>
-      <QueryClientProvider client={client}>
-        <Routes>
-          <Route path="/stores/:storeId/products" element={<ProductsPage />} />
-          <Route path="*" element={<Onde />} />
-        </Routes>
-      </QueryClientProvider>
-    </MemoryRouter>,
-  );
-  expect(await screen.findByTestId('onde')).toHaveTextContent('/stores/ce/products/p1');
+test('link com ?abrir=<id> (e a antiga página do produto) abre o editor daquele item', async () => {
+  renderPage('/stores/ce/products?abrir=p1');
+  await waitFor(() => expect(modalProps.atual?.product?.id).toBe('p1'));
+  expect(screen.queryByTestId('onde')).not.toBeInTheDocument();
+});
+
+describe('por categoria (a tela de antes, de volta em 18/12)', () => {
+  test('abre por categoria, com aviso, renomear, montador e excluir de cada uma à vista', async () => {
+    renderPage('/stores/ce/products');
+    expect(await screen.findByRole('button', { name: 'Aviso no cardápio de Almoço' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Renomear categoria' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Configurar montador em Almoço' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excluir categoria Almoço' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /adicionar novo item/i })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  test('tocar no produto abre o editor', async () => {
+    renderPage('/stores/ce/products');
+    fireEvent.click(await screen.findByRole('button', { name: /^Arroz/ }));
+    await waitFor(() => expect(modalProps.atual?.product?.id).toBe('p1'));
+  });
+
+  test('"Adicionar novo item" já nasce na categoria', async () => {
+    renderPage('/stores/ce/products');
+    fireEvent.click(await screen.findByRole('button', { name: /adicionar novo item/i }));
+    await waitFor(() => expect(modalProps.atual?.product).toEqual({ category: 'a' }));
+  });
+
+  test('a busca recorta os produtos dentro das categorias', async () => {
+    renderPage('/stores/ce/products');
+    await screen.findByRole('button', { name: /^Arroz/ });
+    fireEvent.change(screen.getByRole('searchbox', { name: /buscar produto/i }), { target: { value: 'feijão' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Arroz/ })).not.toBeInTheDocument());
+  });
+
+  test('Categorias | Tabela troca a vista', async () => {
+    renderPage('/stores/ce/products');
+    await screen.findByRole('button', { name: 'Aviso no cardápio de Almoço' });
+    fireEvent.click(screen.getByRole('radio', { name: 'Tabela' }));
+    expect(await (await tabela()).findByText('Arroz')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Categorias' }));
+    expect(await screen.findByRole('button', { name: 'Aviso no cardápio de Almoço' })).toBeInTheDocument();
+  });
 });
 
 // Quando a busca de produtos cai SEM cache, `productsQuery.data` fica undefined e
@@ -262,11 +302,8 @@ describe('abas, categoria e organizar (14/12)', () => {
     expect(storesApi.updateProduct).toHaveBeenCalledWith('p2', { status: 'inactive' });
   });
 
-  test('organizar categorias: trilho com contagem; tocar rola até a categoria', async () => {
-    renderPage();
-    await tabela();
-    fireEvent.click(screen.getByRole('button', { name: 'Mais ações do cardápio' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Organizar categorias' }));
+  test('por categoria: trilho com contagem; tocar rola até a categoria', async () => {
+    renderPage('/stores/ce/products');
     const trilho = await screen.findByRole('navigation', { name: /categorias/i });
     const bebidas = await waitFor(() => {
       const b = Array.from(trilho.querySelectorAll('button')).find((x) => /Bebidas/.test(x.textContent || ''));

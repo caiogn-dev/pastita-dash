@@ -26,8 +26,11 @@ import {
   Button,
   EmptyState,
   EsqueletoDe,
+  FalhaAoCarregar,
+  FiltroRapido,
   PageShell,
   RowActions,
+  SearchInput,
   Select,
   useAtalho,
   type AbaDeVisao,
@@ -50,7 +53,9 @@ import { OrganizarCardapio, type AcoesDaCategoria } from './components/Organizar
 import { AddCategoryModal } from './components/AddCategoryModal';
 import { MontadorModal, type ConfigMontador } from './components/MontadorModal';
 import { ReajusteDePrecoModal } from './components/ReajusteDePrecoModal';
-import { ProductFormModal } from './ProductFormModal';
+import { ProductFormModal, type ProductFormModalProps } from './ProductFormModal';
+
+type Visao = 'categorias' | 'tabela';
 
 const ESTADOS: EstadoDoProduto[] = ['todos', 'no_ar', 'pausados', 'sem_estoque', 'acabando', 'sem_foto'];
 
@@ -71,8 +76,10 @@ export const ProductsPage: React.FC = () => {
   const [addCatSaving, setAddCatSaving] = useState(false);
   const [reajusteAberto, setReajusteAberto] = useState(false);
   const [podeDesfazerReajuste, setPodeDesfazerReajuste] = useState(false);
-  // Só CRIAR abre o modal; editar é a página do produto.
+  // Criar E editar abrem o modal (dono, 18/12: a página do produto de 15/12
+  // "ficou lixo" — volta o editor de antes, com as setas ‹ › pela lista).
   const [novoProduto, setNovoProduto] = useState<{ category?: string | null } | null>(null);
+  const [editando, setEditando] = useState<Product | null>(null);
 
   // Busca, aba, categoria e modo na URL: sair para editar um prato e voltar
   // não apaga o recorte (auditoria 20/10; Clientes e Histórico já faziam assim).
@@ -81,7 +88,10 @@ export const ProductsPage: React.FC = () => {
   const estadoNaUrl = params.get('estado') as EstadoDoProduto | null;
   const aba: EstadoDoProduto = estadoNaUrl && ESTADOS.includes(estadoNaUrl) ? estadoNaUrl : 'todos';
   const categoriaFiltro = params.get('categoria') ?? '';
-  const organizando = params.get('visao') === 'organizar';
+  // A tela abre POR CATEGORIA, como era até 14/12: é lá que mora o que é da
+  // categoria (aviso no cardápio, nome, montador, pausar, excluir, arrastar,
+  // "+ item"). A tabela plana virou a outra vista (abas, ações em massa).
+  const porTabela = params.get('visao') === 'tabela';
   const mudarParam = useCallback((chave: string, valor: string, padrao: string) => {
     setParams((atual) => {
       const novo = new URLSearchParams(atual);
@@ -93,15 +103,7 @@ export const ProductsPage: React.FC = () => {
   const setBusca = useCallback((v: string) => mudarParam('busca', v, ''), [mudarParam]);
   const setAba = useCallback((v: EstadoDoProduto) => mudarParam('estado', v, 'todos'), [mudarParam]);
   const setCategoriaFiltro = useCallback((v: string) => mudarParam('categoria', v, ''), [mudarParam]);
-  const setOrganizando = useCallback((v: boolean) => mudarParam('visao', v ? 'organizar' : '', ''), [mudarParam]);
-
-  const abrirProduto = useCallback((p: { id: string | number }) => navegar(String(p.id)), [navegar]);
-
-  // Link antigo (`?abrir=<id>`) e insight que apontava um item: a página do produto.
-  const abrirNaUrl = params.get('abrir');
-  useEffect(() => {
-    if (abrirNaUrl) navegar(abrirNaUrl, { replace: true });
-  }, [abrirNaUrl, navegar]);
+  const setVisao = useCallback((v: Visao) => mudarParam('visao', v, 'categorias'), [mudarParam]);
 
   const onError = useCallback((e: unknown) => {
     console.error(e);
@@ -132,6 +134,24 @@ export const ProductsPage: React.FC = () => {
     if (productsQuery.data) setProducts((productsQuery.data.results ?? []) as unknown as Product[]);
   }, [productsQuery.data]);
 
+  const abrirProduto = useCallback(
+    (p: { id: string | number }) => setEditando(products.find((x) => x.id === p.id) ?? (p as Product)),
+    [products],
+  );
+
+  // `?abrir=<id>`: link direto (e a antiga página do produto, que redireciona
+  // para cá). Abre quando a lista chega e sai da URL.
+  const abrirNaUrl = params.get('abrir');
+  useEffect(() => {
+    if (!abrirNaUrl || !productsQuery.data) return;
+    // Da consulta, não do estado: no primeiro render com dados o estado
+    // `products` ainda está vazio (é semeado num efeito).
+    const lista = (productsQuery.data.results ?? []) as unknown as Product[];
+    const alvo = lista.find((p) => String(p.id) === abrirNaUrl);
+    if (alvo) setEditando(alvo);
+    mudarParam('abrir', '', '');
+  }, [abrirNaUrl, productsQuery.data, mudarParam]);
+
   const mut = useInlineProductMutations({ products, setProducts, onError });
   const { onDragEnd } = useProductReorder({ products, setProducts, categories, setCategories, onError });
   const [ConfirmDialog, confirmar] = useConfirm();
@@ -159,6 +179,15 @@ export const ProductsPage: React.FC = () => {
     [daCategoria, termo],
   );
   const visiveis = useMemo(() => filtrarPorEstado(daBusca, aba), [daBusca, aba]);
+
+  // Por categoria, a busca recorta os itens dentro de cada categoria; com
+  // busca, categoria sem nenhum item que case sai da tela.
+  const gruposVisiveis = useMemo(() => {
+    if (!termo) return grupos;
+    return grupos
+      .map((g) => ({ ...g, products: g.products.filter((p) => p.name.toLowerCase().includes(termo)) }))
+      .filter((g) => g.products.length > 0);
+  }, [grupos, termo]);
 
   // As contagens das abas são do cardápio inteiro (a régua dos números de
   // antes); a busca e a categoria recortam o que a aba mostra.
@@ -320,7 +349,7 @@ export const ProductsPage: React.FC = () => {
     abrirCardapioPdf().catch((erro) => toast.error(`Não foi possível gerar o PDF: ${getErrorMessage(erro)}`));
   };
 
-  useAtalho('n', () => setNovoProduto({}), { descricao: 'Novo produto', ativo: !organizando });
+  useAtalho('n', () => setNovoProduto({}), { descricao: 'Novo produto' });
 
   // ── Peças ────────────────────────────────────────────────────────────────
   const opcoesDeCategoria = [
@@ -347,7 +376,6 @@ export const ProductsPage: React.FC = () => {
     <RowActions
       rotulo="Mais ações do cardápio"
       acoes={[
-        { rotulo: organizando ? 'Voltar à lista' : 'Organizar categorias', onClick: () => setOrganizando(!organizando) },
         { rotulo: 'Nova categoria', onClick: () => setAddCatOpen(true) },
         { rotulo: 'Reajustar preços', onClick: () => setReajusteAberto(true) },
         // Informativos não ganhou item no menu (trava de destinos, 03/10): o
@@ -361,25 +389,36 @@ export const ProductsPage: React.FC = () => {
 
   return (
     <PageShell
-      titulo={organizando ? 'Organizar categorias' : 'Produtos'}
+      titulo="Produtos"
       className="pb-24"
       acoes={
-        organizando ? (
-          <>
-            <Button variant="outline" onClick={() => setAddCatOpen(true)} leftIcon={<PlusIcon className="h-4 w-4" />}>
-              Nova categoria
-            </Button>
-            <Button onClick={() => setOrganizando(false)}>Concluir</Button>
-          </>
-        ) : (
-          <>
-            {maisAcoes}
-            <Button onClick={() => setNovoProduto({})} leftIcon={<PlusIcon className="h-4 w-4" />} title="Novo produto (atalho: N)">
-              Novo produto
-            </Button>
-          </>
-        )
+        <>
+          {maisAcoes}
+          <Button onClick={() => setNovoProduto({})} leftIcon={<PlusIcon className="h-4 w-4" />} title="Novo produto (atalho: N)">
+            Novo produto
+          </Button>
+        </>
       }
+      filtros={estado === 'vazio' ? undefined : (
+        <div className="flex flex-wrap items-center gap-2">
+          <FiltroRapido<Visao>
+            rotulo="Vista"
+            valor={porTabela ? 'tabela' : 'categorias'}
+            onChange={setVisao}
+            opcoes={[{ valor: 'categorias', rotulo: 'Categorias' }, { valor: 'tabela', rotulo: 'Tabela' }]}
+          />
+          {/* A tabela traz a própria barra de busca. */}
+          {!porTabela && (
+            <SearchInput
+              aria-label="Buscar produto"
+              placeholder="Buscar produto"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="w-full sm:w-72"
+            />
+          )}
+        </div>
+      )}
     >
       {ConfirmDialog}
       {ConfirmaExclusao}
@@ -402,12 +441,6 @@ export const ProductsPage: React.FC = () => {
             </div>
           }
         />
-      ) : organizando ? (
-        estado === 'lista' ? (
-          <OrganizarCardapio grupos={grupos} rowHandlers={rowHandlers} onDragEnd={onDragEnd} acoes={acoesDaCategoria} />
-        ) : (
-          <EsqueletoDe molde="tabela" rotulo="Carregando o cardápio…" />
-        )
       ) : (
         <>
           {podeDesfazerReajuste && (
@@ -442,6 +475,22 @@ export const ProductsPage: React.FC = () => {
 
           {estado === 'carregando' ? (
             <EsqueletoDe molde="tabela" linhas={8} colunas={6} rotulo="Carregando o cardápio…" />
+          ) : !porTabela && estado === 'falhou' ? (
+            <FalhaAoCarregar
+              titulo="Não foi possível carregar o cardápio"
+              descricao="Seus produtos continuam salvos."
+              onTentarDeNovo={() => void productsQuery.refetch()}
+            />
+          ) : !porTabela ? (
+            gruposVisiveis.length ? (
+              <OrganizarCardapio grupos={gruposVisiveis} rowHandlers={rowHandlers} onDragEnd={onDragEnd} acoes={acoesDaCategoria} />
+            ) : (
+              <EmptyState
+                icone={<MagnifyingGlassIcon className="h-8 w-8" />}
+                titulo="Nenhum produto com esse nome"
+                acao={<Button variant="outline" size="sm" onClick={() => setBusca('')}>Limpar busca</Button>}
+              />
+            )
           ) : (
             <TabelaDeProdutos
               produtos={estado === 'lista' ? visiveis : []}
@@ -535,6 +584,29 @@ export const ProductsPage: React.FC = () => {
           productTypes={productTypes}
           onClose={() => setNovoProduto(null)}
           onSaved={() => { void productsQuery.refetch(); void carregarCategorias(); }}
+        />
+      )}
+      {editando && (
+        <ProductFormModal
+          isOpen
+          // A lista usa o `Product` do serviço antigo; o modal, o `StoreProduct`
+          // (mesmo objeto da API) — o cast é o mesmo de antes de 15/12.
+          product={editando as unknown as ProductFormModalProps['product']}
+          categories={categories}
+          // As setas ‹ › andam na ordem do cardápio (categoria, depois o item).
+          flatProducts={naOrdem as unknown as ProductFormModalProps['flatProducts']}
+          storeId={sid}
+          productTypes={productTypes}
+          onClose={() => setEditando(null)}
+          // O modal reabre lendo o produto da LISTA: sem rebuscar, o preço
+          // "de/por" salvo voltava velho ao reabrir (01/12).
+          onSaved={() => { void productsQuery.refetch(); void carregarCategorias(); }}
+          onExcluir={async () => {
+            if (await excluirProduto(editando)) {
+              setProducts((ps) => ps.filter((p) => p.id !== editando.id));
+              setEditando(null);
+            }
+          }}
         />
       )}
     </PageShell>
