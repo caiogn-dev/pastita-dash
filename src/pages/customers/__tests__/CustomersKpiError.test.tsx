@@ -91,8 +91,8 @@ test('stats com dados → renderiza os KPIs reais, sem estado de erro', () => {
   };
   render(<CustomersPage />);
 
-  // A receita do servidor (a régua de Pagamentos) vira um trecho do resumo.
-  expect(screen.getByTestId('resumo-da-base')).toHaveTextContent(/R\$\s*1\.500,00 em pedidos pagos/);
+  // A receita do servidor (a régua de Pagamentos) é um dos números da faixa.
+  expect(screen.getByTestId('resumo-da-base')).toHaveTextContent(/Em pedidos pagos\s*R\$\s*1\.500,00/);
   // "Ativos 30" (cadastro habilitado) saiu: tinha o mesmo nome da aba que
   // conta quem compra, com outro número.
   expect(screen.queryByText('Ativos')).not.toBeInTheDocument();

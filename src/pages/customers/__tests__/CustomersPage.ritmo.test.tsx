@@ -129,9 +129,10 @@ it('abas pelo ritmo, cada uma com a contagem da base inteira', () => {
 it('o resumo e as abas contam igual: o mesmo nome não tem dois números', () => {
   montar();
   const resumo = screen.getByTestId('resumo-da-base');
-  expect(resumo).toHaveTextContent(/6\s*clientes/);
-  expect(resumo).toHaveTextContent(/5\s*já compraram/);
-  expect(resumo).toHaveTextContent(/R\$\s*1\.234,50 em pedidos pagos/);
+  // Faixa de números (como o Prefiro): rótulo em cima, número embaixo.
+  expect(resumo).toHaveTextContent(/Clientes\s*6/);
+  expect(resumo).toHaveTextContent(/Já compraram\s*5/);
+  expect(resumo).toHaveTextContent(/Em pedidos pagos\s*R\$\s*1\.234,50/);
   // Todos = 6 no resumo e na aba; quem não comprou = 6 − 5 = a aba "Nunca compraram".
   const todos = Number(aba(/Todos/).textContent?.replace(/\D/g, ''));
   const nunca = Number(aba(/Nunca compraram/).textContent?.replace(/\D/g, ''));

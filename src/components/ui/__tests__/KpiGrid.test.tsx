@@ -45,4 +45,18 @@ describe('KpiGrid', () => {
     const { container } = render(<KpiGrid itens={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('cada número tem UM respiro só (o corpo do Card não soma outro p-4)', () => {
+    // 18/12: a casca do StatCard tinha p-4 e o corpo do Card mais p-4 —
+    // 32px por lado, faixa de 140px de altura para três números.
+    render(<KpiGrid itens={KPIS} />);
+    const rotulo = screen.getByText(KPIS[0].label);
+    let el: HTMLElement | null = rotulo;
+    const comPadding: string[] = [];
+    while (el && !el.matches('section')) {
+      if (/(^|\s)p-\d/.test(el.className)) comPadding.push(el.className);
+      el = el.parentElement;
+    }
+    expect(comPadding).toHaveLength(1);
+  });
 });

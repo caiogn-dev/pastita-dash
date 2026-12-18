@@ -129,9 +129,13 @@ export const StatCard: React.FC<StatCardProps> = ({
         },
       } : {})}
       variant={plano ? 'filled' : undefined}
+      // A casca já tem p-4; sem isto o corpo do Card somava outro (18/12).
+      noPadding={plano}
       className={cn(
         'p-4 transition-colors',
-        plano && 'rounded-none bg-surface',
+        // Faixa compacta (18/12, "KPI muito grande"): número de 24px e respiro
+        // de 12px — como o Prefiro, a faixa informa sem empurrar a tabela.
+        plano && 'rounded-none bg-surface px-4 py-2.5',
         clickable && 'cursor-pointer hover:bg-[var(--bg-hover)]',
         className
       )}
@@ -145,17 +149,23 @@ export const StatCard: React.FC<StatCardProps> = ({
             {label}
             {ajuda && <span className="ml-1 cursor-help opacity-60" aria-hidden>?</span>}
           </p>
-          <p
-            className={cn(
-              // tabular-nums: sem isso os dígitos mudam de largura e o número
-              // "pula" a cada atualização em tempo real — o painel parece
-              // instável mesmo quando o dado está certo.
-              'mt-1 font-display text-3xl font-bold leading-none tabular-nums',
-              VALUE_TONE[tone]
-            )}
-          >
-            {contando ? <span ref={refDoValor} /> : value}
-          </p>
+          {/* Na faixa (plano) a definição senta ao lado do número: duas
+              linhas em vez de três (18/12, "KPI muito grande"). */}
+          <div className={cn('mt-1', plano && 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5')}>
+            <p
+              className={cn(
+                // tabular-nums: sem isso os dígitos mudam de largura e o número
+                // "pula" a cada atualização em tempo real — o painel parece
+                // instável mesmo quando o dado está certo.
+                'font-display font-bold leading-none tabular-nums',
+                plano ? 'text-2xl' : 'text-3xl',
+                VALUE_TONE[tone]
+              )}
+            >
+              {contando ? <span ref={refDoValor} /> : value}
+            </p>
+            {plano && sub && <p className="text-caption text-fg-muted-token">{sub}</p>}
+          </div>
         </div>
       </div>
       {comparativo && (
@@ -187,7 +197,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           )}
         </p>
       )}
-      {sub && <p className="mt-1.5 text-caption text-fg-muted-token">{sub}</p>}
+      {sub && !plano && <p className="mt-1.5 text-caption text-fg-muted-token">{sub}</p>}
 
       {serie && serie.length > 1 && (
         // Depois do texto, não antes: a linha é contexto do número, e ler
