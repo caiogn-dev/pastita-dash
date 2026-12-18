@@ -28,7 +28,7 @@ export function StepCliente({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-widest text-fg-muted-token mb-2">
+        <label className="block text-caption font-medium text-fg-muted-token mb-2">
           Buscar cliente
         </label>
         <CustomerSearchInput
@@ -54,7 +54,7 @@ export function StepCliente({
       )}
       {customer && customer.addresses.length > 0 && (
         <div className="rounded-xl border border-border-token p-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-fg-muted-token mb-2">
+          <p className="text-caption font-medium text-fg-muted-token mb-2">
             Endereços salvos
           </p>
           <div className="space-y-1">

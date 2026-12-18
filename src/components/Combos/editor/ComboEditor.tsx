@@ -43,7 +43,7 @@ export interface ComboEditorProps {
 const Bloco: React.FC<{ titulo: string; acao?: React.ReactNode; children: React.ReactNode }> = ({ titulo, acao, children }) => (
   <section className="space-y-3">
     <div className="flex items-center justify-between gap-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted-token">{titulo}</h2>
+      <h2 className="text-base font-semibold text-fg-token">{titulo}</h2>
       {acao}
     </div>
     {children}

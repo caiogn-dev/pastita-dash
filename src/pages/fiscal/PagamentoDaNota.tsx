@@ -25,7 +25,7 @@ const FORMAS: Record<string, string> = {
 
 const Quadro: React.FC<{ rotulo: string; valor: number; destaque?: boolean }> = ({ rotulo, valor, destaque }) => (
   <div className={`superficie px-4 py-3 ${destaque ? 'border-brand' : ''}`}>
-    <p className="text-caption uppercase text-fg-muted-token">{rotulo}</p>
+    <p className="text-caption text-fg-muted-token">{rotulo}</p>
     <p className={`text-lg font-semibold tabular-nums ${destaque ? 'text-brand-ink' : 'text-fg-token'}`}>
       {formatCurrency(valor)}
     </p>

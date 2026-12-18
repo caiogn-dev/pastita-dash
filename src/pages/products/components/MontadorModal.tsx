@@ -95,7 +95,7 @@ export const MontadorModal: React.FC<Props> = ({
     >
       <header className="flex items-start justify-between gap-3 border-b border-border-token px-5 py-4">
         <div>
-          <p className="text-[length:var(--text-overline)] uppercase tracking-[var(--tracking-overline)] text-fg-muted-token">
+          <p className="text-caption text-fg-muted-token">
             Monte o seu
           </p>
           <h2 className="font-display text-[length:var(--text-lead)] text-fg-token">

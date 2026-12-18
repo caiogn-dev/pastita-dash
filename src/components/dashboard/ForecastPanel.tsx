@@ -67,7 +67,7 @@ const TrendHero: React.FC<{ pct: number; recentAvg?: number; reliable?: boolean;
   if (!reliable) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-xs uppercase tracking-wide text-fg-muted-token">Tendência</span>
+        <span className="text-caption text-fg-muted-token">Tendência</span>
         <span className="text-xl font-semibold text-fg-muted-token leading-tight">amostra pequena</span>
         <span className="text-xs text-fg-muted-token">
           {diasComVenda !== undefined
@@ -84,7 +84,7 @@ const TrendHero: React.FC<{ pct: number; recentAvg?: number; reliable?: boolean;
   const Icon = subindo ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs uppercase tracking-wide text-fg-muted-token">Tendência</span>
+      <span className="text-caption text-fg-muted-token">Tendência</span>
       <div className="flex items-center gap-2">
         {!estavel && <Icon className="h-6 w-6 shrink-0" style={{ color: tone }} aria-hidden="true" />}
         <span className="text-3xl font-semibold leading-none" style={{ color: tone }}>
@@ -107,7 +107,7 @@ const MonthProgress: React.FC<{ realized: number; projection: number; daysLeft: 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs uppercase tracking-wide text-fg-muted-token">Mês até agora</span>
+        <span className="text-caption text-fg-muted-token">Mês até agora</span>
         <span className="text-xs text-fg-muted-token">
           {daysLeft} {daysLeft === 1 ? 'dia restante' : 'dias restantes'}
         </span>
@@ -220,7 +220,7 @@ const ForecastPanel: React.FC<{ forecast?: ForecastData | null; loading?: boolea
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="min-w-0">
-          <h3 className="text-xs uppercase tracking-wide text-fg-muted-token mb-2">
+          <h3 className="text-caption text-fg-muted-token mb-2">
             Receita por dia
           </h3>
           {/* Barra, não área: com 18 de 28 dias em zero, a área vira um fio colado
@@ -240,7 +240,7 @@ const ForecastPanel: React.FC<{ forecast?: ForecastData | null; loading?: boolea
 
         {ranking.length > 0 && (
           <div className="min-w-0">
-            <h3 className="text-xs uppercase tracking-wide text-fg-muted-token mb-2">
+            <h3 className="text-caption text-fg-muted-token mb-2">
               Média por dia da semana
             </h3>
             {/* `hideZero={false}`: aqui o zero É a informação.

@@ -338,7 +338,7 @@ export const NovaPromocao: React.FC<Props> = ({ contaId, onCriada, onCancelar })
 
         {/* Prévia: o post escolhido e a mensagem como o cliente vai ver. */}
         <aside className="flex flex-col gap-3 rounded-xl bg-surface-muted-token p-4">
-          <p className="text-caption font-semibold uppercase tracking-wide text-fg-muted-token">Prévia</p>
+          <p className="text-caption font-medium text-fg-muted-token">Prévia</p>
           {escolhida?.imagem ? (
             <img
               src={escolhida.imagem}

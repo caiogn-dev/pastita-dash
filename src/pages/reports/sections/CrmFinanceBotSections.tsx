@@ -214,10 +214,10 @@ export const CohortSection: React.FC<{ range: DateRange; enabled: boolean }> = (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-token">
-                <th className="pb-2 px-2 text-left text-xs font-semibold uppercase tracking-wide text-fg-muted-token">Safra</th>
-                <th className="pb-2 px-2 text-right text-xs font-semibold uppercase tracking-wide text-fg-muted-token">Clientes</th>
+                <th className="pb-2 px-2 text-left text-caption font-medium text-fg-muted-token">Safra</th>
+                <th className="pb-2 px-2 text-right text-caption font-medium text-fg-muted-token">Clientes</th>
                 {Array.from({ length: horizon }, (_, i) => (
-                  <th key={i} className="pb-2 px-2 text-center text-xs font-semibold uppercase tracking-wide text-fg-muted-token">
+                  <th key={i} className="pb-2 px-2 text-center text-caption font-medium text-fg-muted-token">
                     M+{i + 1}
                   </th>
                 ))}

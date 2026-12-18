@@ -80,7 +80,7 @@ export function StepItens({
       {/* Cart */}
       {cart.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-fg-muted-token">
+          <p className="text-caption font-medium text-fg-muted-token">
             Carrinho
           </p>
           {cart.map((item) => (

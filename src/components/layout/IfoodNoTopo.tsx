@@ -158,7 +158,7 @@ export const IfoodNoTopo: React.FC<{ storeSlug?: string | null }> = ({ storeSlug
             </button>
           ) : (
             <>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-fg-muted-token">Pausar</p>
+              <p className="mt-4 text-caption font-medium text-fg-muted-token">Pausar</p>
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {PAUSAS.map(({ rotulo, minutos }) => (
                   <button key={minutos} type="button" disabled={ocupado} onClick={() => pausar(minutos, rotulo)} className={botaoPausa}>

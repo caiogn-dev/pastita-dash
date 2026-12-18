@@ -309,7 +309,7 @@ export const FormulaDeEntregaCard: React.FC<Props> = ({
         </div>
 
         <div className="superficie-2 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted-token">
+          <p className="text-caption font-medium text-fg-muted-token">
             Quanto o cliente paga
           </p>
           <ul className="mt-3 space-y-2" data-testid="previa-de-precos">

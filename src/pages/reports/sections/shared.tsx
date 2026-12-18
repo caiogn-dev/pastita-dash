@@ -85,8 +85,8 @@ export const SectionCard: React.FC<{
   <Card className="p-5">
     <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-border-token/60">
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-fg-muted-token">{title}</h2>
-        {subtitle && <p className="text-sm text-fg-token mt-1">{subtitle}</p>}
+        <h2 className="text-base font-semibold text-fg-token">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-caption text-fg-muted-token">{subtitle}</p>}
       </div>
       {action}
     </div>
