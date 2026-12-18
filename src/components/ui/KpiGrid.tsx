@@ -49,6 +49,8 @@ const COLUNAS: Record<number, string> = {
   4: 'sm:grid-cols-2 xl:grid-cols-4',
   5: 'sm:grid-cols-5',
   6: 'sm:grid-cols-3 xl:grid-cols-6',
+  // Oito números (Histórico, como no Prefiro): 4 × 2, sem número sozinho na linha.
+  8: 'sm:grid-cols-2 xl:grid-cols-4',
 };
 
 export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) => {
@@ -60,7 +62,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) =>
       {/* Uma faixa só, com fio entre os números (14/12). Quatro cartões soltos
           eram o "mosaico de caixas" que fazia toda tela parecer igual. O fio é
           o fundo da grade aparecendo pelo `gap-px`. */}
-      <div className={cn('grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-[var(--border)] shadow-repouso', COLUNAS[Math.min(itens.length, 6)])}>
+      <div className={cn('grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-[var(--border)] shadow-repouso', COLUNAS[itens.length] ?? COLUNAS[6])}>
         {itens.map((kpi) => (
           <StatCard
             plano

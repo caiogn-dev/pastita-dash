@@ -34,11 +34,12 @@ import { ptBR } from 'date-fns/locale';
 import { dadosDoApp } from './pedidoDeApp';
 import { MarcaDoApp } from '../../components/orders/MarcaDoApp';
 
-import { Card, Button, PageShell, KpiGrid, EmptyState, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
+import { AbasDeVisao, Card, Button, PageShell, KpiGrid, EmptyState, FiltroRapido, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
+import { comparativoDe } from './comparativoDoHistorico';
 import { PageLoading } from '../../components/common';
 import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import { useStore, useDebounce } from '../../hooks';
-import { getOrders, getOrdersResumo, type StoreOrder } from '../../services/storesApi';
+import { getOrders, getOrdersResumo, type SegmentoDePedido, type StoreOrder } from '../../services/storesApi';
 import {
   janelaDePeriodo,
   janelaInvertida,
@@ -71,6 +72,15 @@ const tonalidadeDaLinha = (status: string) =>
     ? 'opacity-60'
     : '';
 
+/** Atalhos da lista, como no Prefiro. A contagem vem do resumo. */
+type Atalho = 'todos' | SegmentoDePedido;
+const ATALHOS: { id: Atalho; rotulo: string }[] = [
+  { id: 'todos', rotulo: 'Todos' },
+  { id: 'primeiro_pedido', rotulo: '1º pedido' },
+  { id: 'com_cupom', rotulo: 'Com cupom' },
+  { id: 'vip', rotulo: 'VIP' },
+];
+
 /** A loja vive dentro do objeto de filtros, no 2º item da chave. */
 const lojaDoFiltro = (chave: readonly unknown[]) => (chave[1] as { store?: string } | undefined)?.store;
 
@@ -85,6 +95,8 @@ export const HistoricoPedidosPage: React.FC = () => {
   const status = params.get('status') ?? '';
   const pagamento = params.get('pagamento') ?? '';
   const canal = params.get('canal') ?? '';
+  const segmentoDaUrl = params.get('segmento') ?? '';
+  const segmento = (ATALHOS.some((a) => a.id === segmentoDaUrl) ? segmentoDaUrl : 'todos') as Atalho;
   const pagina = Math.max(1, parseInt(params.get('pagina') ?? '1', 10));
 
   const [busca, setBusca] = useState(params.get('busca') ?? '');
@@ -113,12 +125,25 @@ export const HistoricoPedidosPage: React.FC = () => {
     }, { replace: true });
   };
 
+  // "Limpar" tira o que recorta a lista e mantém o período: quem limpa a
+  // busca quer ver o período inteiro de novo, não voltar para "30 dias".
+  const temFiltro = Boolean(status || pagamento || canal || busca.trim() || segmento !== 'todos');
+  const limpar = () => {
+    setBusca('');
+    setParams((prev) => {
+      const p = new URLSearchParams(prev);
+      ['status', 'pagamento', 'canal', 'busca', 'segmento', 'pagina'].forEach((k) => p.delete(k));
+      return p;
+    }, { replace: true });
+  };
+
   const filtros = {
     store: storeQuery,
     ...janela,
     ...(status ? { status } : {}),
     ...(pagamento ? { payment_method: pagamento } : {}),
     ...(canal ? { source: canal } : {}),
+    ...(segmento !== 'todos' ? { segmento } : {}),
     ...(buscaDebounced ? { search: buscaDebounced } : {}),
   };
 
@@ -234,31 +259,12 @@ export const HistoricoPedidosPage: React.FC = () => {
       }
       filtros={
         <div className="space-y-3">
-          <div
-            role="tablist"
-            aria-label="Período"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            {PERIODOS_DE_HISTORICO.map((p) => {
-              const ativo = p.value === periodo;
-              return (
-                <button
-                  key={p.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={ativo}
-                  onClick={() => mudar('periodo', p.value)}
-                  className={`inline-flex min-h-9 items-center rounded-pill border px-3.5 text-sm font-semibold transition-colors ${
-                    ativo
-                      ? 'border-brand bg-brand-soft text-fg-token'
-                      : 'border-border-token bg-surface text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
+          <FiltroRapido<ChaveDePeriodo>
+            rotulo="Período"
+            opcoes={PERIODOS_DE_HISTORICO.map((p) => ({ valor: p.value, rotulo: p.label }))}
+            valor={periodo}
+            onChange={(v) => mudar('periodo', v)}
+          />
 
           {periodo === 'personalizado' && (
             <div className="flex flex-wrap items-center gap-2">
@@ -326,6 +332,12 @@ export const HistoricoPedidosPage: React.FC = () => {
                 rotulo: CANAL_LABEL[valor],
               }))}
             />
+
+            {temFiltro && (
+              <Button variant="ghost" onClick={limpar}>
+                Limpar
+              </Button>
+            )}
           </div>
         </div>
       }
@@ -356,24 +368,55 @@ export const HistoricoPedidosPage: React.FC = () => {
               label: 'Pedidos',
               value: resumo.pedidos,
               definicao: 'tudo que entrou no período, inclusive cancelado e não pago',
+              comparativo: comparativoDe(resumo, 'pedidos'),
+            },
+            {
+              label: 'Pagos',
+              value: resumo.pedidos_faturados,
+              definicao: 'pedidos que entraram no faturamento',
+              comparativo: comparativoDe(resumo, 'pedidos_faturados'),
             },
             {
               label: 'Faturamento',
               value: formatCurrency(resumo.faturamento),
               tone: 'brand',
               definicao: resumo.definicoes?.faturamento ?? 'soma dos pedidos pagos',
+              comparativo: comparativoDe(resumo, 'faturamento'),
             },
             {
               label: 'Ticket médio',
               // "R$ 0,00" leria como venda de graça; sem venda, não há ticket.
               value: resumo.ticket_medio === null ? '—' : formatCurrency(resumo.ticket_medio),
               definicao: resumo.definicoes?.ticket_medio ?? 'faturamento sem frete ÷ pedidos que faturaram',
+              comparativo: comparativoDe(resumo, 'ticket_medio'),
             },
             {
               label: 'Cancelados e reembolsados',
               value: resumo.cancelados + (resumo.reembolsados ?? 0),
               definicao: 'aparecem na lista e não entram no faturamento',
+              comparativo: comparativoDe(resumo, 'cancelados_e_reembolsados', true),
             },
+            // Servidor antigo não manda os de cliente: some o card, não vira "0".
+            ...(resumo.clientes_unicos === undefined ? [] : [
+              {
+                label: 'Clientes únicos',
+                value: resumo.clientes_unicos,
+                definicao: 'quem comprou no período, contado uma vez',
+                comparativo: comparativoDe(resumo, 'clientes_unicos'),
+              },
+              {
+                label: 'Clientes novos',
+                value: resumo.clientes_novos ?? 0,
+                definicao: resumo.definicoes?.clientes_novos ?? 'primeira compra paga na loja caiu no período',
+                comparativo: comparativoDe(resumo, 'clientes_novos'),
+              },
+              {
+                label: 'Com cupom',
+                value: resumo.com_cupom ?? 0,
+                definicao: 'pedidos pagos que usaram cupom',
+                comparativo: comparativoDe(resumo, 'com_cupom'),
+              },
+            ]),
           ]}
         />
       ) : null}
@@ -447,6 +490,17 @@ export const HistoricoPedidosPage: React.FC = () => {
       </div>
 
       <Card className="overflow-hidden">
+        {resumo?.segmentos && (
+          <AbasDeVisao<Atalho>
+            ariaLabel="Atalhos"
+            className="px-2"
+            idDoPainel="historico-lista"
+            abas={ATALHOS.map((a) => ({ ...a, contagem: resumo.segmentos?.[a.id] }))}
+            ativa={segmento}
+            onMudar={(id) => mudar('segmento', id === 'todos' ? '' : id)}
+          />
+        )}
+        <div id="historico-lista">
         {pedidos.length === 0 ? (
           invertida ? (
             /* "Nenhum pedido neste recorte" seria verdade e inútil: manda o
@@ -580,6 +634,7 @@ export const HistoricoPedidosPage: React.FC = () => {
             ]}
           />
         )}
+        </div>
       </Card>
 
       {/* O detalhe é o MESMO modal do kanban: uma tela de pedido só, e sair
