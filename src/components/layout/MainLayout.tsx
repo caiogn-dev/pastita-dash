@@ -136,8 +136,11 @@ const ConteudoDoLayout: React.FC = () => {
           z-10, a navbar irmã (sticky z-40, opaca) pintava acima de TODA a
           subárvore da página — nenhum drawer adiantava declarar z-50 ou z-[60],
           e os 64px do topo (título e botão X) ficavam inalcançáveis em 11
-          superfícies. */}
-      <main className="flex-1 overflow-auto bg-transparent px-7 py-5 max-xl:px-5 max-md:px-3 max-md:py-3">
+          superfícies.
+          `relative` (sem z-index, então sem camada nova): quem rola é a âncora
+          dos absolutos da página. Sem ele, o input invisível da foto ancorava
+          na casca e a esticava (18/12, ver alturaDaCasca.ts). */}
+      <main className="relative flex-1 overflow-auto bg-transparent px-7 py-5 max-xl:px-5 max-md:px-3 max-md:py-3">
         <Outlet />
       </main>
     </Casca>

@@ -39,3 +39,12 @@ test('renders desktop chrome (no mobile shell) when not authenticated', () => {
   expect(screen.queryByTestId('mobile-shell')).not.toBeInTheDocument();
   expect(screen.getByTestId('desktop-navbar')).toBeInTheDocument();
 });
+
+// 18/12: o `<main>` é quem rola, então é ele que ancora o que é `absolute` lá
+// dentro. Sem `relative`, o input invisível da foto ancorava na CASCA e
+// esticava a casca para 2615px (ver alturaDaCasca.test.ts).
+it('o conteúdo que rola é a âncora dos absolutos da página', () => {
+  mobile = false;
+  const { container } = renderAt('/');
+  expect(container.querySelector('main')).toHaveClass('relative');
+});
