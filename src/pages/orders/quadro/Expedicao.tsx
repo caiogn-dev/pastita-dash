@@ -63,7 +63,16 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
   const troco = num(o.change_due);
   return (
     <li onClick={() => onDetail(o)}
-      className="cartao-do-quadro flex cursor-pointer flex-col gap-1.5 px-3 py-2.5">
+      tabIndex={0}
+      onKeyDown={(e) => {
+        // Só a própria linha abre; Enter no botão de avançar é do botão.
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onDetail(o);
+        }
+      }}
+      className="cartao-do-quadro flex cursor-pointer flex-col gap-1.5 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
       {/* Número e total nunca encolhem; a faixa de horário encurta — com
           três cartões por linha, era o total que saía pela borda. */}
       <span className="flex min-w-0 items-center gap-2 text-xs">
