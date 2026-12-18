@@ -14,7 +14,7 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toCsv, downloadCsv } from '../../utils/csv';
 import { formatAxisCurrency, formatCurrency, formatDecimal, formatPercentValue } from '../../utils/formatters';
-import { Aviso, Card, Button, Badge, StatCard, PageShell, KpiGrid } from '../../components/ui';
+import { Aviso, Card, Button, Badge, FiltroRapido, StatCard, PageShell, KpiGrid } from '../../components/ui';
 import { relatorioPorSlug, type TabValue } from './relatorios';
 import { EquipeSection } from './sections/EquipeSection';
 import { TimeSeriesChart } from '../../components/reports/TimeSeriesChart';
@@ -97,7 +97,7 @@ const KpiCard: React.FC<KpiCardProps> = ({ title, value, subtitle, change, tone 
   if (loading) {
     return (
       <Card className="p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted-token">{title}</p>
+        <p className="text-caption font-medium text-fg-muted-token">{title}</p>
         <div className="mt-1 h-8 w-24 animate-pulse bg-surface-2 rounded" />
       </Card>
     );
@@ -621,37 +621,26 @@ const AnalyticsPage: React.FC = () => {
       }
       // O filtro de período é sobre os DADOS, não sobre a página — por isso
       // desce para a faixa de filtros em vez de ficar entre os botões de ação.
-      filtros={<ReportsFilterBar value={range} onChange={setRange} />}
+      // Visões e período na MESMA faixa (18/12): a barra cinza das visões
+      // era uma linha a mais, com 24px de vão até o primeiro cartão.
+      filtros={
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* Uma visão só = nenhum seletor. */}
+          {relatorio.visoes.length > 1 && (
+            <FiltroRapido<string>
+              rotulo={`Visões de ${relatorio.titulo}`}
+              valor={activeTab}
+              onChange={(v) => setVisaoEscolhida(v as typeof activeTab)}
+              opcoes={relatorio.visoes.map((v) => ({ valor: v.value, rotulo: v.label }))}
+            />
+          )}
+          <ReportsFilterBar value={range} onChange={setRange} />
+        </div>
+      }
     >
       {/* Error */}
       {error && (
-        <Aviso tom="erro" titulo={error} className="mb-6" onFechar={() => setErrorDismissed(true)} />
-      )}
-
-      {/* Uma visão só = nenhum seletor. Botão que não escolhe nada é
-          decoração que o olho ainda precisa processar. */}
-      {relatorio.visoes.length > 1 && (
-        <div
-          role="tablist"
-          aria-label={`Visões de ${relatorio.titulo}`}
-          className="mb-6 inline-flex flex-wrap gap-1 superficie-2 p-1"
-        >
-          {relatorio.visoes.map((v) => (
-            <button
-              key={v.value}
-              role="tab"
-              aria-selected={activeTab === v.value}
-              onClick={() => setVisaoEscolhida(v.value)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                activeTab === v.value
-                  ? 'bg-surface text-fg-token shadow-sm'
-                  : 'text-fg-muted-token hover:text-fg-token'
-              }`}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
+        <Aviso tom="erro" titulo={error} className="mb-4" onFechar={() => setErrorDismissed(true)} />
       )}
 
       {/* Tab Content */}
