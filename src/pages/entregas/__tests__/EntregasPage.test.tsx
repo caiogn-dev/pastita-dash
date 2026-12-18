@@ -35,6 +35,7 @@ const servico = {
 jest.mock('../../../services/entregas', () => ({ entregasService: servico }));
 
 import { EntregasPage } from '../EntregasPage';
+import { useBotaoNoRodape } from '../../../components/ui/gavetaAberta';
 
 const pedido = (id: string, extra: Partial<PedidoDaEntrega> = {}): PedidoDaEntrega => ({
   id, numero: `CE-${id}`, cliente: `Cliente ${id}`, telefone: '', bairro: `Bairro ${id}`, endereco: '',
@@ -102,6 +103,20 @@ test('abre com a rota já sugerida: fila marcada com rota·parada, cobrança à 
   // Comanda: palavra com ponto âmbar, não caixa-alta (17/12).
   expect(within(rotas).getByText('Cobrar')).toBeInTheDocument();
   expect(within(rotas).getByText(/R\$\s?17,80/)).toBeInTheDocument();
+});
+
+// O "Enviar as N rotas" mora no pé da coluna da direita, embaixo da bolinha
+// do WhatsApp. A tela avisa: a bolinha sobe enquanto Entregas está aberta.
+test('Entregas avisa que tem botão no rodapé enquanto está aberta', async () => {
+  const Sonda: React.FC = () => <span data-testid="rodape">{String(useBotaoNoRodape())}</span>;
+  const { unmount } = render(<Sonda />);
+  expect(screen.getByTestId('rodape')).toHaveTextContent('false');
+  const pagina = renderizar();
+  await screen.findByRole('region', { name: 'Para sair' });
+  expect(screen.getByTestId('rodape')).toHaveTextContent('true');
+  pagina.unmount();
+  expect(screen.getByTestId('rodape')).toHaveTextContent('false');
+  unmount();
 });
 
 test('Enviar manda o entregador e as paradas na ordem da rota', async () => {

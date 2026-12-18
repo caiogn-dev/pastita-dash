@@ -4,6 +4,7 @@ import React from 'react';
 import type { CanalDaMarca, MarcaDoPedido, PedidoDaEntrega } from '../../services/entregas';
 import { cn } from '../../utils/cn';
 import { COR_DO_TOM, notaDoPedido } from './montagem';
+import { SeloDeEstado } from '../../components/ui';
 
 export const SeloDaMarca: React.FC<{ marca: Pick<MarcaDoPedido, 'nome' | 'sigla' | 'cor'>; pequeno?: boolean }> = ({ marca, pequeno }) => (
   <span
@@ -38,5 +39,9 @@ export const IconeDoCanal: React.FC<{ canal: CanalDaMarca }> = ({ canal }) => {
 
 export const NotaDoPedido: React.FC<{ pedido: PedidoDaEntrega; className?: string }> = ({ pedido, className }) => {
   const nota = notaDoPedido(pedido);
+  // Estado é ponto + palavra (DESIGN.md); cobrança e "pago" são recado, ficam texto.
+  if (nota.tom === 'preparo') {
+    return <SeloDeEstado tone="brand" className={cn('text-badge font-semibold', className)}>{nota.texto}</SeloDeEstado>;
+  }
   return <span className={cn('truncate text-badge font-semibold', COR_DO_TOM[nota.tom], className)} title={nota.texto}>{nota.texto}</span>;
 };

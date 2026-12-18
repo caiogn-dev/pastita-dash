@@ -19,7 +19,7 @@ import {
   PaperAirplaneIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { useGavetaAberta } from '../ui/gavetaAberta';
+import { useBotaoNoRodape, useGavetaAberta } from '../ui/gavetaAberta';
 import toast from 'react-hot-toast';
 
 import { conversationsService } from '../../services/conversations';
@@ -162,7 +162,9 @@ const Bolinha: React.FC = () => {
   // Gaveta aberta (pedido, cliente): o botão principal dela mora no rodapé,
   // bem aqui embaixo. Do lado direito, a bolinha sobe acima dele.
   const gavetaAberta = useGavetaAberta();
-  const baixo = posicao.baixo + (gavetaAberta && !ancoraEsquerda ? ACIMA_DO_RODAPE_DA_GAVETA : 0);
+  // Tela com o botão principal no pé, à direita (Entregas): sobe também.
+  const botaoNoRodape = useBotaoNoRodape();
+  const baixo = posicao.baixo + ((gavetaAberta || botaoNoRodape) && !ancoraEsquerda ? ACIMA_DO_RODAPE_DA_GAVETA : 0);
 
   const [tamanhoDesejado, setTamanhoDesejado] = useState<Tamanho>(lerTamanho);
   const [, setTela] = useState(0);
