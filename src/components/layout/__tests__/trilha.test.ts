@@ -41,6 +41,9 @@ describe('trilhaDoCaminho', () => {
     // não vira seção nova.
     const trilha = trilhaDoCaminho(sections, '/stores/minha-loja/link-bio/editar');
     expect(trilha.map((t) => t.rotulo)).toEqual(['Marketing', 'Link na Bio']);
+    // …e o item pai vira link (18/12): o título da sub-rota entra depois dele
+    // e "Link na Bio" leva de volta.
+    expect(trilha[1].href).toBe('/stores/minha-loja/link-bio');
   });
 
   it('a raiz não gera trilha', () => {

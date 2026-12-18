@@ -88,7 +88,12 @@ export function trilhaDoCaminho(sections: NavSection[], pathname: string): Trilh
   const casados = candidatos.filter((c) => c.href !== '/' && casa(c.href));
   if (!casados.length) return [];
 
-  return casados.reduce((a, b) => (b.href.length > a.href.length ? b : a)).trilha;
+  const melhor = casados.reduce((a, b) => (b.href.length > a.href.length ? b : a));
+  // Sub-rota (o produto aberto dentro de "Produtos"): o item do menu vira
+  // link de volta, e o título da página entra depois dele (PageShell, 18/12).
+  if (pathname === melhor.href) return melhor.trilha;
+  const pai = melhor.trilha.slice(0, -1);
+  return [...pai, { ...melhor.trilha[melhor.trilha.length - 1], href: melhor.href }];
 }
 
 export interface BuildNavSectionsOpts {
