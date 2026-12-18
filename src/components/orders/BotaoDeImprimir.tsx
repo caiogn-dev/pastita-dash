@@ -31,11 +31,19 @@ export interface BotaoDeImprimirProps {
    * do rodapé). No topo do pedido (redesign 14/12) ele abre para baixo.
    */
   menuAbaixo?: boolean;
+  /**
+   * Lado em que o menu (de baixo) se apoia. Padrão: direita. No cartão do
+   * pedido (512px, 16/12) a impressora fica à ESQUERDA da 2ª linha e o menu
+   * de 240px alinhado pela direita saía pela borda — o cartão cortava (18/12).
+   */
+  alinharMenu?: 'esquerda' | 'direita';
   /** Só a impressora, em toda largura (cabeçalho da gaveta do pedido). */
   soIcone?: boolean;
 }
 
-export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, ocupado, menuAbaixo = false, soIcone = false }) => {
+export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({
+  onImprimir, ocupado, menuAbaixo = false, alinharMenu = 'direita', soIcone = false,
+}) => {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -94,7 +102,9 @@ export const BotaoDeImprimir: React.FC<BotaoDeImprimirProps> = ({ onImprimir, oc
           role="menu"
           className={cn(
             'absolute z-50 superficie w-60 overflow-hidden py-1 shadow-flutuante',
-            menuAbaixo ? 'right-0 top-full mt-2' : 'bottom-full left-0 mb-2',
+            menuAbaixo
+              ? cn('top-full mt-2', alinharMenu === 'esquerda' ? 'left-0' : 'right-0')
+              : 'bottom-full left-0 mb-2',
           )}
         >
           <p className="px-3 pb-1 pt-2 text-caption font-medium text-fg-muted-token">Na impressora da loja</p>
