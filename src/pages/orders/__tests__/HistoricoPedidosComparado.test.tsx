@@ -100,7 +100,7 @@ test('os oito números do Prefiro estão na faixa', () => {
   renderPagina();
   for (const rotulo of [
     'Pedidos', 'Pagos', 'Faturamento', 'Ticket médio',
-    'Cancelados e reembolsados', 'Clientes únicos', 'Clientes novos', 'Com cupom',
+    'Cancelados e reembolsados', 'Clientes únicos', 'Clientes novos', 'Pagos com cupom',
   ]) {
     expect(screen.getByText(rotulo, { selector: 'p' })).toBeInTheDocument();
   }
@@ -153,4 +153,58 @@ test('nada da página antiga sumiu', () => {
   expect(screen.getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
   expect(screen.getByRole('combobox', { name: 'Forma de pagamento' })).toBeInTheDocument();
   expect(screen.getByRole('combobox', { name: 'Canal' })).toBeInTheDocument();
+});
+
+test('o card e o atalho de cupom não usam o mesmo nome para contas diferentes', () => {
+  // Card = pagos com cupom; atalho = qualquer pedido com cupom (inclusive
+  // PIX abandonado). Mesmo nome com dois números destrói a confiança nos dois.
+  renderPagina();
+  expect(screen.queryByText('Com cupom', { selector: 'p' })).not.toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: /Com cupom/ })).toBeInTheDocument();
+});
+
+test('cancelado que zera é notícia boa, não "sem movimento hoje"', () => {
+  resumoState = {
+    data: {
+      ...COMPARADO, cancelados: 0, reembolsados: 0, cancelados_e_reembolsados: 0,
+      variacao: { ...COMPARADO.variacao, cancelados_e_reembolsados: -100 },
+    },
+    isLoading: false, isError: false,
+  };
+  renderPagina('/orders/historico?periodo=7d');
+  const card = cartao('Cancelados e reembolsados');
+  expect(within(card).queryByText(/sem movimento/)).not.toBeInTheDocument();
+  expect(within(card).getByText(/100,0%/)).toHaveClass('text-[var(--success)]');
+});
+
+test('só o "Hoje" lê zero como dia que ainda não começou', () => {
+  resumoState = {
+    data: {
+      ...COMPARADO, faturamento: '0.00',
+      variacao: { ...COMPARADO.variacao, faturamento: -100 },
+    },
+    isLoading: false, isError: false,
+  };
+  renderPagina('/orders/historico?periodo=hoje');
+  expect(within(cartao('Faturamento')).getByText(/ainda sem movimento hoje/)).toBeInTheDocument();
+});
+
+test('Limpar filtros do vazio também tira a busca digitada e mantém o período', () => {
+  // A lista vazia mais comum é a busca sem resultado: o botão do vazio
+  // limpava a URL e deixava a busca valendo — o operador ficava preso.
+  renderPagina('/orders/historico?periodo=7d');
+  fireEvent.change(screen.getByLabelText('Buscar pedido'), { target: { value: 'ninguem' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+
+  expect(screen.getByLabelText('Buscar pedido')).toHaveValue('');
+  expect(screen.getByRole('radio', { name: /7 dias/ })).toHaveAttribute('aria-checked', 'true');
+  const filtros = chavesDaLista[chavesDaLista.length - 1][1] as Record<string, unknown>;
+  expect(filtros.search).toBeUndefined();
+});
+
+test('no celular o período rola sozinho, não a página inteira', () => {
+  // Sete opções lado a lado passam de 390px; sem o invólucro rolável o
+  // <main> inteiro escorregava para o lado.
+  renderPagina();
+  expect(screen.getByRole('radiogroup', { name: 'Período' }).parentElement).toHaveClass('overflow-x-auto');
 });

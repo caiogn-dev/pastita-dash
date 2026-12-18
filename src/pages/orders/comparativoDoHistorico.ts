@@ -17,12 +17,15 @@ export function rotuloDoAnterior(p: { de: string; ate: string }): string {
 export function comparativoDe(
   resumo: ResumoDePedidos,
   chave: ChaveComparada,
-  menorEMelhor = false,
+  { menorEMelhor = false, diaEmCurso = false }: { menorEMelhor?: boolean; diaEmCurso?: boolean } = {},
 ): StatCardComparativo | undefined {
   if (!resumo.variacao || !resumo.periodo_anterior) return undefined;
   return {
     variacaoPct: resumo.variacao[chave] ?? null,
     rotulo: rotuloDoAnterior(resumo.periodo_anterior),
     menorEMelhor,
+    // "Ainda sem movimento hoje" só faz sentido no Hoje, e nunca quando zerar
+    // é a boa notícia (cancelado).
+    diaEmCurso: diaEmCurso && !menorEMelhor,
   };
 }

@@ -39,11 +39,25 @@ describe('StatCard — dia que não começou não é queda', () => {
       <StatCard
         label="Receita hoje"
         value="R$ 0,00"
-        comparativo={{ variacaoPct: -100, rotulo: 'vs ontem' }}
+        comparativo={{ variacaoPct: -100, rotulo: 'vs ontem', diaEmCurso: true }}
       />
     );
     expect(screen.getByText(/ainda sem movimento hoje/i)).toBeInTheDocument();
     expect(screen.queryByText(/100/)).not.toBeInTheDocument();
+  });
+
+  it('fora do dia em curso, zerar é queda de verdade (ou alívio, se menor é melhor)', () => {
+    // A leitura "dia não começou" valia para qualquer período: cancelado que
+    // zerou na semana — a melhor notícia — aparecia como "sem movimento hoje".
+    render(
+      <StatCard
+        label="Cancelados"
+        value={0}
+        comparativo={{ variacaoPct: -100, rotulo: 'vs. 04/12–10/12', menorEMelhor: true }}
+      />
+    );
+    expect(screen.queryByText(/sem movimento/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/100,0%/)).toHaveClass('text-[var(--success)]');
   });
 
   it('queda de verdade continua vermelha', () => {

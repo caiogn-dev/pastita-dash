@@ -127,6 +127,7 @@ export const HistoricoPedidosPage: React.FC = () => {
 
   // "Limpar" tira o que recorta a lista e mantém o período: quem limpa a
   // busca quer ver o período inteiro de novo, não voltar para "30 dias".
+  const hoje = periodo === 'hoje';
   const temFiltro = Boolean(status || pagamento || canal || busca.trim() || segmento !== 'todos');
   const limpar = () => {
     setBusca('');
@@ -259,12 +260,15 @@ export const HistoricoPedidosPage: React.FC = () => {
       }
       filtros={
         <div className="space-y-3">
-          <FiltroRapido<ChaveDePeriodo>
-            rotulo="Período"
-            opcoes={PERIODOS_DE_HISTORICO.map((p) => ({ valor: p.value, rotulo: p.label }))}
-            valor={periodo}
-            onChange={(v) => mudar('periodo', v)}
-          />
+          {/* Sete opções passam de 390px: no celular rola o seletor, não a página. */}
+          <div className="max-w-full overflow-x-auto">
+            <FiltroRapido<ChaveDePeriodo>
+              rotulo="Período"
+              opcoes={PERIODOS_DE_HISTORICO.map((p) => ({ valor: p.value, rotulo: p.label }))}
+              valor={periodo}
+              onChange={(v) => mudar('periodo', v)}
+            />
+          </div>
 
           {periodo === 'personalizado' && (
             <div className="flex flex-wrap items-center gap-2">
@@ -368,33 +372,33 @@ export const HistoricoPedidosPage: React.FC = () => {
               label: 'Pedidos',
               value: resumo.pedidos,
               definicao: 'tudo que entrou no período, inclusive cancelado e não pago',
-              comparativo: comparativoDe(resumo, 'pedidos'),
+              comparativo: comparativoDe(resumo, 'pedidos', { diaEmCurso: hoje }),
             },
             {
               label: 'Pagos',
               value: resumo.pedidos_faturados,
               definicao: 'pedidos que entraram no faturamento',
-              comparativo: comparativoDe(resumo, 'pedidos_faturados'),
+              comparativo: comparativoDe(resumo, 'pedidos_faturados', { diaEmCurso: hoje }),
             },
             {
               label: 'Faturamento',
               value: formatCurrency(resumo.faturamento),
               tone: 'brand',
               definicao: resumo.definicoes?.faturamento ?? 'soma dos pedidos pagos',
-              comparativo: comparativoDe(resumo, 'faturamento'),
+              comparativo: comparativoDe(resumo, 'faturamento', { diaEmCurso: hoje }),
             },
             {
               label: 'Ticket médio',
               // "R$ 0,00" leria como venda de graça; sem venda, não há ticket.
               value: resumo.ticket_medio === null ? '—' : formatCurrency(resumo.ticket_medio),
               definicao: resumo.definicoes?.ticket_medio ?? 'faturamento sem frete ÷ pedidos que faturaram',
-              comparativo: comparativoDe(resumo, 'ticket_medio'),
+              comparativo: comparativoDe(resumo, 'ticket_medio', { diaEmCurso: hoje }),
             },
             {
               label: 'Cancelados e reembolsados',
               value: resumo.cancelados + (resumo.reembolsados ?? 0),
               definicao: 'aparecem na lista e não entram no faturamento',
-              comparativo: comparativoDe(resumo, 'cancelados_e_reembolsados', true),
+              comparativo: comparativoDe(resumo, 'cancelados_e_reembolsados', { menorEMelhor: true }),
             },
             // Servidor antigo não manda os de cliente: some o card, não vira "0".
             ...(resumo.clientes_unicos === undefined ? [] : [
@@ -402,19 +406,19 @@ export const HistoricoPedidosPage: React.FC = () => {
                 label: 'Clientes únicos',
                 value: resumo.clientes_unicos,
                 definicao: 'quem comprou no período, contado uma vez',
-                comparativo: comparativoDe(resumo, 'clientes_unicos'),
+                comparativo: comparativoDe(resumo, 'clientes_unicos', { diaEmCurso: hoje }),
               },
               {
                 label: 'Clientes novos',
                 value: resumo.clientes_novos ?? 0,
                 definicao: resumo.definicoes?.clientes_novos ?? 'primeira compra paga na loja caiu no período',
-                comparativo: comparativoDe(resumo, 'clientes_novos'),
+                comparativo: comparativoDe(resumo, 'clientes_novos', { diaEmCurso: hoje }),
               },
               {
-                label: 'Com cupom',
+                label: 'Pagos com cupom',
                 value: resumo.com_cupom ?? 0,
                 definicao: 'pedidos pagos que usaram cupom',
-                comparativo: comparativoDe(resumo, 'com_cupom'),
+                comparativo: comparativoDe(resumo, 'com_cupom', { diaEmCurso: hoje }),
               },
             ]),
           ]}
@@ -532,7 +536,16 @@ export const HistoricoPedidosPage: React.FC = () => {
             titulo="Nenhum pedido neste recorte"
             descricao={`Não há pedidos entre ${rotuloDaJanela(janela)} com os filtros escolhidos.`}
             acao={
-              <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  // Com filtro, limpa como o "Limpar" da barra (o período fica).
+                  // Sem filtro, o vazio é do período: volta ao padrão.
+                  if (temFiltro) { limpar(); return; }
+                  setBusca('');
+                  setParams(new URLSearchParams(), { replace: true });
+                }}
+              >
                 Limpar filtros
               </Button>
             }

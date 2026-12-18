@@ -23,6 +23,12 @@ export interface StatCardComparativo {
   rotulo: string;
   /** Cancelado, reembolso, atraso: aqui subir é a notícia ruim e pinta de perigo. */
   menorEMelhor?: boolean;
+  /**
+   * O período é o dia de hoje, ainda em andamento: zero com −100% lê como
+   * "ainda sem movimento hoje". Fora disso, zerar é notícia (queda, ou alívio
+   * quando menor é melhor) e precisa aparecer.
+   */
+  diaEmCurso?: boolean;
 }
 
 export interface StatCardProps {
@@ -109,10 +115,13 @@ export const StatCard: React.FC<StatCardProps> = ({
    *
    * −100% exato com valor zerado é o dia não começado; a comparação volta a
    * fazer sentido assim que entrar o primeiro pedido.
+   *
+   * Só vale com `diaEmCurso`: em "7 dias", cancelado que zerou é a melhor
+   * notícia da semana e aparecia como "ainda sem movimento hoje" (18/12).
    */
   const valorZerado =
     value === 0 || value === '0' || (typeof value === 'string' && /^R\$\s*0[,.]00$/.test(value));
-  const semBase = valorZerado && pct !== null && pct !== undefined && pct <= -99.9;
+  const semBase = Boolean(comparativo?.diaEmCurso) && valorZerado && pct !== null && pct !== undefined && pct <= -99.9;
 
   const subiu = !semBase && typeof pct === 'number' && pct > 0;
   const caiu = !semBase && typeof pct === 'number' && pct < 0;
