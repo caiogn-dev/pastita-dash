@@ -293,8 +293,10 @@ const MediaPreview: React.FC<{
   // Imagem
   if ((type === 'image' || type === 'sticker') && url) {
     return (
-      <div 
-        className="relative group cursor-pointer mb-2 overflow-hidden rounded-lg"
+      <button
+        type="button"
+        aria-label="Abrir imagem"
+        className="relative group cursor-pointer mb-2 overflow-hidden rounded-lg block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         onClick={onClick}
       >
         <img
@@ -307,15 +309,17 @@ const MediaPreview: React.FC<{
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
           <PhotoIcon className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-      </div>
+      </button>
     );
   }
 
   // Vídeo
   if (type === 'video' && url) {
     return (
-      <div 
-        className="relative group cursor-pointer mb-2 overflow-hidden rounded-lg"
+      <button
+        type="button"
+        aria-label="Abrir vídeo"
+        className="relative group cursor-pointer mb-2 overflow-hidden rounded-lg block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         onClick={onClick}
       >
         <video
@@ -329,7 +333,7 @@ const MediaPreview: React.FC<{
             <FilmIcon className="w-6 h-6 text-fg-token" />
           </div>
         </div>
-      </div>
+      </button>
     );
   }
 
@@ -341,23 +345,25 @@ const MediaPreview: React.FC<{
   // Documento
   if (type === 'document') {
     return (
-      <div 
-        className="flex items-center gap-3 p-3 bg-surface-2 rounded-lg mb-2 cursor-pointer hover:brightness-110 transition max-w-[280px]"
+      <button
+        type="button"
+        aria-label="Abrir documento"
+        className="flex items-center gap-3 p-3 bg-surface-2 rounded-lg mb-2 cursor-pointer hover:brightness-110 transition max-w-[280px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         onClick={onClick}
       >
-        <div className="w-10 h-10 bg-brand-soft rounded-lg flex items-center justify-center flex-shrink-0">
+        <span className="flex w-10 h-10 bg-brand-soft rounded-lg items-center justify-center flex-shrink-0">
           <DocumentIcon className="w-5 h-5 text-brand" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-fg-token truncate">
+        </span>
+        <span className="block flex-1 min-w-0">
+          <span className="block text-sm font-medium text-fg-token truncate">
             {fileName || 'Documento'}
-          </p>
-          <p className="text-xs text-fg-muted-token">
+          </span>
+          <span className="block text-xs text-fg-muted-token">
             Clique para baixar
-          </p>
-        </div>
+          </span>
+        </span>
         <ArrowDownTrayIcon className="w-5 h-5 text-fg-muted-token flex-shrink-0" />
-      </div>
+      </button>
     );
   }
 
