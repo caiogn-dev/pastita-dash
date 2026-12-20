@@ -207,8 +207,13 @@ const Bolinha: React.FC = () => {
 
   // Lista da loja: carrega ao entrar e a cada 60 s (o WebSocket cuida do resto).
   // Resposta de loja anterior não sobrescreve a atual.
-  const slugAtual = useRef(storeSlug);
-  slugAtual.current = storeSlug;
+  // Também vale como guarda de desmontagem: ao sair, a resposta atrasada não
+  // escreve no store compartilhado com o Inbox.
+  const slugAtual = useRef<string | null | undefined>(null);
+  useEffect(() => {
+    slugAtual.current = storeSlug;
+    return () => { slugAtual.current = null; };
+  }, [storeSlug]);
   const carregarLista = useCallback(() => {
     if (!storeSlug) return undefined;
     return conversationsService
