@@ -362,6 +362,10 @@ export interface ChannelRow {
   channel: string; orders: number; revenue: number; avg_ticket: number;
   // Só app de entrega (99Food): revenue = venda de cardápio; o resto vem do extrato de repasse.
   desconto_plataforma?: number; comissao_taxas?: number; recebido?: number; conciliados?: number;
+  /** iFood/99: venda + frete — o número que bate com o relatório do app. */
+  total_no_app?: number;
+  /** 99Food: a 99 recusou a API financeira na última conciliação. */
+  repasse_bloqueado?: boolean;
 }
 export interface DimensionRow { [key: string]: string | number }
 export interface ChannelsReport {
