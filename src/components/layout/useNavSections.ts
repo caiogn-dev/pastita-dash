@@ -29,6 +29,8 @@ export function useNavSections(): NavSection[] {
   const planos = (store?.metadata as Record<string, unknown> | undefined)?.planos_de_saladas as
     { ativo?: boolean } | undefined;
   const planosEnabled = planos?.ativo === true;
+  // O servidor diz o papel nesta loja; o menu esconde só o que ele recusaria.
+  const papel = store?.meu_papel ?? null;
 
   const storeKey = store?.slug || store?.id || null;
   const storeHref = useMemo(
@@ -49,8 +51,9 @@ export function useNavSections(): NavSection[] {
         planosEnabled,
         grupoEnabled,
         marcasEnabled,
+        papel,
       }),
-    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled, planosEnabled, grupoEnabled, marcasEnabled]
+    [storeHref, totalUnreadCount, automationEnabled, caixaEnabled, planosEnabled, grupoEnabled, marcasEnabled, papel]
   );
 }
 

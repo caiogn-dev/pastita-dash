@@ -88,6 +88,9 @@ export interface Store {
   owner: number;
   /** Dono pelo cadastro ou Dono na equipe (o servidor decide). */
   sou_dono?: boolean;
+  /** Papel de quem está logado nesta loja (`get_member_role` do servidor).
+   *  `null` = sem vínculo; ausente = servidor antigo (o menu mostra tudo). */
+  meu_papel?: 'owner' | 'manager' | 'operator' | 'viewer' | null;
   metadata: Record<string, unknown>;
   /** Checkout pergunta "qual a ocasião?" (lido/gravado por campo próprio). */
   perguntar_ocasiao?: boolean;
