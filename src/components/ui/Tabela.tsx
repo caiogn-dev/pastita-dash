@@ -43,6 +43,13 @@ export interface TabelaProps<T> {
    */
   classeDaLinha?: (item: T) => string;
   carregando?: boolean;
+  /**
+   * A linha do CELULAR, quando a tela tem uma leitura própria (nome + valor,
+   * depois nº + estado). Ausente = ficha rótulo/valor montada das colunas —
+   * serve para lista curta; para lista de trabalho ela é o desktop espremido
+   * (8 colunas viram 4 linhas de formulário por item).
+   */
+  cartao?: (item: T) => React.ReactNode;
   vazio?: { titulo: string; descricao?: string; icone?: React.ReactNode; acao?: React.ReactNode };
   /**
    * A última busca falhou. Com a lista vazia, a tabela mostra um erro acionável
@@ -135,6 +142,7 @@ export function Tabela<T>({
   classeDaLinha,
   carregando = false,
   vazio,
+  cartao,
   falhou = false,
   falha,
   onTentarDeNovo,
@@ -228,7 +236,8 @@ export function Tabela<T>({
               {...abrir}
               aria-current={idAberto === id ? 'true' : undefined}
               className={cn(
-                'superficie p-4',
+                'superficie',
+                cartao ? 'px-4 py-3' : 'p-4',
                 onAbrir && (abrir as { className?: string }).className,
                 marcada && 'bg-brand-soft',
                 idAberto === id && 'ring-1 ring-brand',
@@ -241,6 +250,9 @@ export function Tabela<T>({
                     <CaixaDeSelecao marcada={marcada} rotulo={rotuloDaCaixa(item)} onAlternar={(e) => alternar(id, e.shiftKey)} />
                   </span>
                 )}
+                {cartao ? (
+                  <div className="min-w-0 flex-1">{cartao(item)}</div>
+                ) : (
                 <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-2">
                   {noCartao.map((coluna) => (
                     <div key={coluna.chave} className="min-w-0">
@@ -251,6 +263,7 @@ export function Tabela<T>({
                     </div>
                   ))}
                 </dl>
+                )}
               </div>
             </div>
           );

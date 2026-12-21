@@ -1189,6 +1189,8 @@ export const getOrders = async (params?: {
   page_size?: number;
   /** 1 = só o que o quadro mostra: em aberto de qualquer dia + entregues de hoje. */
   quadro?: 1;
+  /** Atalho do Histórico: 1º pedido, com cupom, VIP. */
+  segmento?: SegmentoDePedido;
   /** YYYY-MM-DD, pela data de ENTRADA do pedido, no fuso da loja. */
   date_from?: string;
   date_to?: string;
@@ -1235,7 +1237,29 @@ export interface ResumoDePedidos {
   por_pagamento: QuebraDeResumo[];
   por_canal: QuebraDeResumo[];
   definicoes: Record<string, string>;
+  /**
+   * Os campos abaixo vieram com a paridade com o Prefiro (18/12). Todos
+   * opcionais: painel novo com servidor velho continua de pé.
+   */
+  clientes_unicos?: number;
+  clientes_novos?: number;
+  com_cupom?: number;
+  /** O mesmo recorte no período do mesmo tamanho logo antes. `null` sem período fechado. */
+  periodo_anterior?: { de: string; ate: string } | null;
+  anterior?: Partial<Record<ChaveComparada, number | string | null>> | null;
+  /** % contra o anterior; `null` quando o anterior foi zero (sem base). */
+  variacao?: Partial<Record<ChaveComparada, number | null>> | null;
+  /** Quantos pedidos cada atalho mostraria, no recorte da tela sem atalho. `todos` = sem atalho. */
+  segmentos?: Partial<Record<'todos' | SegmentoDePedido, number>>;
 }
+
+/** Atalhos do Histórico, como no Prefiro. */
+export type SegmentoDePedido = 'primeiro_pedido' | 'com_cupom' | 'vip';
+
+export type ChaveComparada =
+  | 'pedidos' | 'pedidos_faturados' | 'faturamento' | 'ticket_medio'
+  | 'cancelados' | 'reembolsados' | 'cancelados_e_reembolsados'
+  | 'clientes_unicos' | 'clientes_novos' | 'com_cupom';
 
 /**
  * Totais do MESMO recorte que a lista está mostrando.
@@ -1246,6 +1270,7 @@ export interface ResumoDePedidos {
  */
 export const getOrdersResumo = async (params: {
   store?: string;
+  segmento?: SegmentoDePedido;
   status?: string;
   payment_status?: string;
   search?: string;

@@ -585,7 +585,10 @@ textarea::placeholder {
   min-width: 480px; /* legível; o wrapper overflow-x-auto cuida do resto */
 }
 
-.mobile-desktop-page .grid {
+/* A grade que declara `data-celular` tem desenho próprio no 390px (ex.: números
+   do Histórico em 2 colunas) e fica de fora — senão a tela de celular de
+   verdade também vira o desktop espremido (dono, 18/12). */
+.mobile-desktop-page .grid:not([data-celular]) {
   grid-template-columns: 1fr !important;
 }
 

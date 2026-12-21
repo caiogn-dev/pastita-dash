@@ -79,7 +79,7 @@ export { AcaoCard } from './AcaoCard';
 export type { AcaoCardProps } from './AcaoCard';
 export { estadoDePagamento, estadoDeCampanha, estadoDePedido, tomDoPrazo, estadoDeEnvio } from './estados';
 export { estadoDeCliente, estadoDeSegmento, estadoDeSaude } from './estados';
-export { estadoDeCupom } from './estados';
+export { estadoDeCupom } from './estados'; export type { CupomParaEstado } from './estados';
 export { estadoDeAutomacao, estadoDeConversa, modoDeAtendimento, estadoDeNota } from './estados';
 export type { Estado, Prazo, EstadoDeSegmento } from './estados';
 export { FalhaAoCarregar } from './FalhaAoCarregar';
@@ -123,6 +123,7 @@ export type { GavetaProps } from './Gaveta';
 export { Recolhivel } from './Recolhivel';
 export type { RecolhivelProps } from './Recolhivel';
 export { FiltroRapido } from './FiltroRapido'; export type { FiltroRapidoProps, OpcaoDeFiltro } from './FiltroRapido';
+export { FiltrosNoCelular } from './FiltrosNoCelular'; export type { FiltrosNoCelularProps } from './FiltrosNoCelular';
 export { EsqueletoDoQuadro } from './EsqueletoDoQuadro'; export type { EsqueletoDoQuadroProps } from './EsqueletoDoQuadro';
 
 // ─── Moldes e peças do redesign (Onda 0, 14/12) ─────────────────────────────

@@ -186,6 +186,23 @@ describe('CouponsPage — lista + painel', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('cupom de frete grátis (roleta) abre com o tipo certo e salva sem pedir valor', async () => {
+    mockedService.getCoupons.mockResolvedValue({
+      count: 1, next: null, previous: null,
+      results: [{ ...coupon, code: 'FRETEZERO', discount_type: 'free_delivery', discount_value: 0 }],
+    } as never);
+    renderPage('/stores/store-1/coupons?cupom=coupon-1');
+    const painel = await screen.findByRole('complementary', { name: /Editar cupom/i });
+
+    expect(within(painel).getByLabelText('Tipo de desconto')).toHaveValue('free_delivery');
+    expect(within(painel).queryByLabelText('Valor do desconto')).toBeNull();
+    fireEvent.click(within(painel).getByRole('button', { name: 'Salvar cupom' }));
+
+    await waitFor(() => expect(mockedService.updateCoupon).toHaveBeenCalledTimes(1));
+    expect(mockedService.updateCoupon.mock.calls[0][1]).toMatchObject({ discount_type: 'free_delivery' });
+    expect(within(painel).queryByText('Defina o valor do desconto.')).toBeNull();
+  });
+
   it('valor fixo usa o campo de dinheiro e envia número, não texto', async () => {
     renderPage('/stores/store-1/coupons?cupom=novo');
     const painel = await screen.findByRole('complementary', { name: /Novo cupom/i });

@@ -72,6 +72,20 @@ describe('tabela do painel', () => {
     expect(within(cartoes as HTMLElement).getAllByText('Desconto').length).toBe(2);
   });
 
+  it('com `cartao`, o celular usa a linha da tela em vez da ficha rótulo/valor', () => {
+    // A ficha (dl com um rótulo por coluna) é o desktop espremido: 8 colunas
+    // viram 4 linhas de formulário por pedido. A tela que tem uma leitura
+    // própria no celular (nome + valor, depois nº + estado) passa `cartao`.
+    const { container } = montar({
+      cartao: (c) => <p>{`${c.code} · ${c.valor}`}</p>,
+    });
+    const cartoes = container.querySelector('[data-testid="tabela-cartoes"]') as HTMLElement;
+    expect(within(cartoes).getByText('BEMVINDO10 · 10%')).toBeInTheDocument();
+    expect(cartoes.querySelector('dl')).toBeNull();
+    // A tabela do desktop continua com as colunas.
+    expect(screen.getByRole('columnheader', { name: 'Desconto' })).toBeInTheDocument();
+  });
+
   it('a linha abre o item, por clique e por teclado', () => {
     const onAbrir = jest.fn();
     montar({ onAbrir });

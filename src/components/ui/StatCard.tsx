@@ -21,6 +21,14 @@ export type StatCardTone = 'default' | 'brand' | 'warning' | 'success' | 'danger
 export interface StatCardComparativo {
   variacaoPct: number | null;
   rotulo: string;
+  /** Cancelado, reembolso, atraso: aqui subir é a notícia ruim e pinta de perigo. */
+  menorEMelhor?: boolean;
+  /**
+   * O período é o dia de hoje, ainda em andamento: zero com −100% lê como
+   * "ainda sem movimento hoje". Fora disso, zerar é notícia (queda, ou alívio
+   * quando menor é melhor) e precisa aparecer.
+   */
+  diaEmCurso?: boolean;
 }
 
 export interface StatCardProps {
@@ -59,6 +67,12 @@ export interface StatCardProps {
   className?: string;
   /** Sem superfície própria: o número mora numa faixa (KpiGrid) que já é a superfície. */
   plano?: boolean;
+  /**
+   * Celular de verdade (dono, 18/12): menos respiro e a base da comparação
+   * fora do cartão (a tela a mostra uma vez, acima da grade). A definição
+   * continua impressa — é ela que diz "sem frete".
+   */
+  compacto?: boolean;
 }
 
 const VALUE_TONE: Record<StatCardTone, string> = {
@@ -85,6 +99,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   onClick,
   className,
   plano = false,
+  compacto = false,
 }) => {
   const clickable = typeof onClick === 'function';
   // Só anima com os DOIS: número cru e formatador. Um sem o outro não sabe
@@ -107,13 +122,18 @@ export const StatCard: React.FC<StatCardProps> = ({
    *
    * −100% exato com valor zerado é o dia não começado; a comparação volta a
    * fazer sentido assim que entrar o primeiro pedido.
+   *
+   * Só vale com `diaEmCurso`: em "7 dias", cancelado que zerou é a melhor
+   * notícia da semana e aparecia como "ainda sem movimento hoje" (18/12).
    */
   const valorZerado =
     value === 0 || value === '0' || (typeof value === 'string' && /^R\$\s*0[,.]00$/.test(value));
-  const semBase = valorZerado && pct !== null && pct !== undefined && pct <= -99.9;
+  const semBase = Boolean(comparativo?.diaEmCurso) && valorZerado && pct !== null && pct !== undefined && pct <= -99.9;
 
   const subiu = !semBase && typeof pct === 'number' && pct > 0;
   const caiu = !semBase && typeof pct === 'number' && pct < 0;
+  const melhorou = comparativo?.menorEMelhor ? caiu : subiu;
+  const piorou = comparativo?.menorEMelhor ? subiu : caiu;
 
   return (
     <Card
@@ -136,6 +156,8 @@ export const StatCard: React.FC<StatCardProps> = ({
         // Faixa compacta (18/12, "KPI muito grande"): número de 24px e respiro
         // de 12px — como o Prefiro, a faixa informa sem empurrar a tabela.
         plano && 'rounded-none bg-surface px-4 py-2.5',
+        // Celular de verdade (18/12): cartão de meia largura, respiro de 12px.
+        compacto && 'max-sm:px-3',
         clickable && 'cursor-pointer hover:bg-[var(--bg-hover)]',
         className
       )}
@@ -185,14 +207,14 @@ export const StatCard: React.FC<StatCardProps> = ({
               <span
                 className={cn(
                   'font-semibold tabular-nums',
-                  subiu && 'text-[var(--success)]',
-                  caiu && 'text-[var(--danger)]',
+                  melhorou && 'text-[var(--success)]',
+                  piorou && 'text-[var(--danger)]',
                   !subiu && !caiu && 'text-fg-muted-token'
                 )}
               >
                 {subiu ? '▲' : caiu ? '▼' : '='} {formatPercentValue(Math.abs(pct ?? 0))}
               </span>
-              <span className="text-fg-muted-token">{comparativo.rotulo}</span>
+              <span className={cn('text-fg-muted-token', compacto && 'max-sm:hidden')}>{comparativo.rotulo}</span>
             </>
           )}
         </p>

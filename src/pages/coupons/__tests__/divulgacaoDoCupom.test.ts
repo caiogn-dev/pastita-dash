@@ -17,4 +17,10 @@ describe('textoDeDivulgacao', () => {
     expect(t).toMatch(/pedidos a partir de R\$\s?60,00/);
     expect(t).not.toContain('http');
   });
+
+  it('frete grátis diz "frete grátis", não "R$ 0,00 de desconto"', () => {
+    const t = textoDeDivulgacao({ ...base, code: 'FRETEZERO', discount_type: 'free_delivery', discount_value: 0, min_purchase: 50 }, null);
+    expect(t).toContain('ganhe frete grátis em pedidos a partir de');
+    expect(t).not.toMatch(/R\$\s?0,00/);
+  });
 });

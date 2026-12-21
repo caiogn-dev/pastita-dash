@@ -131,13 +131,35 @@ describe('reembolso', () => {
 });
 
 describe('estadoDeCupom', () => {
+  const AGORA = new Date('2026-12-21T12:00:00-03:00');
+  const valendo = {
+    is_active: true, is_valid_now: true,
+    valid_from: '2026-12-01T00:00:00-03:00', valid_until: '2027-01-31T23:59:00-03:00',
+    used_count: 3, usage_limit: null,
+  };
+
   it('desligado é Inativo, mesmo dentro da validade', () => {
-    expect(estadoDeCupom(false, true)).toEqual({ rotulo: 'Inativo', tone: 'neutral' });
+    expect(estadoDeCupom({ ...valendo, is_active: false }, AGORA)).toEqual({ rotulo: 'Inativo', tone: 'neutral' });
   });
   it('ligado e dentro da validade é Ativo', () => {
-    expect(estadoDeCupom(true, true)).toEqual({ rotulo: 'Ativo', tone: 'success' });
+    expect(estadoDeCupom(valendo, AGORA)).toEqual({ rotulo: 'Ativo', tone: 'success' });
   });
-  it('ligado mas fora da validade é Expirado', () => {
-    expect(estadoDeCupom(true, false)).toEqual({ rotulo: 'Expirado', tone: 'danger' });
+  it('ligado mas depois do fim da validade é Expirado', () => {
+    expect(estadoDeCupom({ ...valendo, is_valid_now: false, valid_until: '2026-12-20T23:59:00-03:00' }, AGORA))
+      .toEqual({ rotulo: 'Expirado', tone: 'danger' });
+  });
+  // 21/12: o NATAL25 (vale de 23/12 em diante) aparecia "Expirado" em vermelho —
+  // o lojista lia que o cupom de Natal tinha morrido antes de começar.
+  it('ligado mas antes do começo da validade é Agendado', () => {
+    expect(estadoDeCupom({ ...valendo, is_valid_now: false, valid_from: '2026-12-23T00:00:00-03:00' }, AGORA))
+      .toEqual({ rotulo: 'Agendado', tone: 'info' });
+  });
+  it('dentro da validade mas com o limite de usos batido é Esgotado', () => {
+    expect(estadoDeCupom({ ...valendo, is_valid_now: false, used_count: 50, usage_limit: 50 }, AGORA))
+      .toEqual({ rotulo: 'Esgotado', tone: 'warning' });
+  });
+  it('sem datas, vale o que o servidor disse', () => {
+    expect(estadoDeCupom({ is_active: true, is_valid_now: false }, AGORA)).toEqual({ rotulo: 'Expirado', tone: 'danger' });
+    expect(estadoDeCupom({ is_active: true, is_valid_now: true }, AGORA)).toEqual({ rotulo: 'Ativo', tone: 'success' });
   });
 });

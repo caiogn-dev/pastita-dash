@@ -19,7 +19,8 @@ import {
   Button,
   Card,
   Badge,
-  StatCard,
+  KpiGrid,
+  FiltrosNoCelular,
   RowActions,
   InsightList,
   Tabela,
@@ -61,10 +62,19 @@ const SUGESTOES_DE_CODIGO = ['BEMVINDO10', 'PROMO15', 'VOLTEI10'] as const;
 /** Valor de `?cupom=` que abre o painel em branco, para criar. */
 const NOVO = 'novo';
 
+// Frete grátis zera o frete e não tem valor (a roleta cria esses, 11/12):
+// sem a opção, o cupom abria com o tipo em branco e não salvava.
 const TIPOS_DE_DESCONTO = [
   { valor: 'percentage', rotulo: 'Porcentagem (%)' },
   { valor: 'fixed', rotulo: 'Valor fixo (R$)' },
+  { valor: 'free_delivery', rotulo: 'Frete grátis' },
 ];
+type TipoNoFiltro = Coupon['discount_type'] | '';
+
+function usoDoCupom(c: Coupon): string {
+  if (c.usage_limit) return `${c.used_count} de ${c.usage_limit} usos`;
+  return `${c.used_count} ${c.used_count === 1 ? 'uso' : 'usos'}`;
+}
 
 export const CouponsPage: React.FC = () => {
   const { storeId: routeStoreId } = useParams<{ storeId?: string }>();
@@ -93,7 +103,7 @@ export const CouponsPage: React.FC = () => {
   const ultimaBusca = useRef(0);
   const [filterActive, setFilterActive] = useState<boolean | undefined>(undefined);
   const [filterExpired, setFilterExpired] = useState(false);
-  const [filterType, setFilterType] = useState<'percentage' | 'fixed' | ''>('');
+  const [filterType, setFilterType] = useState<TipoNoFiltro>('');
 
   // O cupom aberto mora na URL: recarregar a página (ou mandar o link) volta
   // para o mesmo painel. `novo` = criação; qualquer outro valor = id.
@@ -316,7 +326,8 @@ export const CouponsPage: React.FC = () => {
   );
 
   const erroDoCodigo = tentouSalvar && !formData.code ? 'Informe o código.' : null;
-  const erroDoValor = tentouSalvar && !formData.discount_value ? 'Defina o valor do desconto.' : null;
+  const semValor = formData.discount_type === 'free_delivery';
+  const erroDoValor = tentouSalvar && !semValor && !formData.discount_value ? 'Defina o valor do desconto.' : null;
 
   const handleSave = async () => {
     if (!storeId) {
@@ -325,7 +336,7 @@ export const CouponsPage: React.FC = () => {
     }
 
     // O cupom não existe sem código e sem valor.
-    if (!formData.code || !formData.discount_value) {
+    if (!formData.code || (!semValor && !formData.discount_value)) {
       setTentouSalvar(true);
       toast.error(!formData.code ? 'O cupom precisa de um código.' : 'Defina o valor do desconto.');
       return;
@@ -406,11 +417,31 @@ export const CouponsPage: React.FC = () => {
   };
 
   const formatDiscount = (coupon: Coupon) => {
+    if (coupon.discount_type === 'free_delivery') return 'Frete grátis';
     if (coupon.discount_type === 'percentage') {
       return `${formatPercentValue(Number(coupon.discount_value), Number.isInteger(Number(coupon.discount_value)) ? 0 : 1)}`;
     }
     return formatCurrency(coupon.discount_value);
   };
+
+  // Um kebab no lugar de ícones nus: "Excluir" em texto deixa de ser
+  // adivinhação de pictograma, e o destrutivo sai de perto do dedo.
+  const acoesDoCupom = (c: Coupon) => (
+    <RowActions
+      rotulo={`Ações do cupom ${c.code}`}
+      acoes={[
+        { rotulo: 'Editar', icone: <PencilIcon className="h-4 w-4" />, onClick: () => irParaCupom(c.id) },
+        { rotulo: 'Copiar divulgação', icone: <MegaphoneIcon className="h-4 w-4" />, onClick: () => divulgar(c) },
+        { rotulo: c.is_active ? 'Desativar' : 'Ativar', onClick: () => handleToggleActive(c) },
+        {
+          rotulo: 'Excluir',
+          icone: <TrashIcon className="h-4 w-4" />,
+          destrutiva: true,
+          onClick: () => handleDelete(c),
+        },
+      ]}
+    />
+  );
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR');
@@ -460,12 +491,15 @@ export const CouponsPage: React.FC = () => {
         {/* Números só quando há cupom: quatro cartões dizendo "0" não dizem
             nada que o vazio da lista já não diga (Comanda, 16/12). */}
         {stats && stats.total > 0 && (
-          <div className="grid grid-cols-4 max-lg:grid-cols-2 gap-3 md:gap-4">
-            <StatCard label="Total" value={stats.total} />
-            <StatCard label="Ativos" value={stats.active} />
-            <StatCard label="Inativos" value={stats.inactive} />
-            <StatCard label="Usos" value={stats.total_usage} />
-          </div>
+          <KpiGrid
+            celular="compacto"
+            itens={[
+              { label: 'Total', value: stats.total, definicao: 'cupons cadastrados na loja' },
+              { label: 'Ativos', value: stats.active, definicao: 'cupons ligados' },
+              { label: 'Inativos', value: stats.inactive, definicao: 'cupons desligados' },
+              { label: 'Usos', value: stats.total_usage, definicao: 'vezes que um cupom entrou num pedido' },
+            ]}
+          />
         )}
       </div>
 
@@ -481,15 +515,15 @@ export const CouponsPage: React.FC = () => {
         <div className={cn('flex min-w-0 flex-col gap-5', painelAberto && 'max-lg:hidden')}>
           {/* Filters */}
           <Card className="p-3 md:p-4">
-            <div className="flex flex-row max-sm:flex-col gap-3 md:gap-4">
-              <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3">
+              <div className="min-w-[12rem] flex-1">
                 <SearchInput
                   placeholder="Buscar por código…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-3">
+              <FiltrosNoCelular id="cupons-filtros" ativos={(filterExpired || filterActive !== undefined ? 1 : 0) + (filterType ? 1 : 0)}>
                 <Select
                   rotuloOculto="Filtrar por status"
                   vazio="Todos os status"
@@ -508,10 +542,10 @@ export const CouponsPage: React.FC = () => {
                   rotuloOculto="Filtrar por tipo de desconto"
                   vazio="Todos os tipos"
                   valor={filterType}
-                  onMudar={(v) => setFilterType(v as 'percentage' | 'fixed' | '')}
+                  onMudar={(v) => setFilterType(v as TipoNoFiltro)}
                   opcoes={TIPOS_DE_DESCONTO}
                 />
-              </div>
+              </FiltrosNoCelular>
             </div>
           </Card>
 
@@ -595,7 +629,7 @@ export const CouponsPage: React.FC = () => {
                 chave: 'status',
                 cabecalho: 'Status',
                 render: (c) => {
-                  const estado = estadoDeCupom(c.is_active, c.is_valid_now);
+                  const estado = estadoDeCupom(c);
                   return <SeloDeEstado tone={estado.tone}>{estado.rotulo}</SeloDeEstado>;
                 },
               },
@@ -603,38 +637,29 @@ export const CouponsPage: React.FC = () => {
                 chave: 'acoes',
                 cabecalho: 'Ações',
                 alinhamento: 'direita',
-                render: (c) => (
-                  // Um kebab no lugar de ícones nus: "Excluir" em texto deixa de
-                  // ser adivinhação de pictograma, e o destrutivo sai de perto do
-                  // dedo — antes ficava colado no lápis, onde a mão cai ao rolar.
-                  <RowActions
-                    rotulo={`Ações do cupom ${c.code}`}
-                    acoes={[
-                      {
-                        rotulo: 'Editar',
-                        icone: <PencilIcon className="h-4 w-4" />,
-                        onClick: () => irParaCupom(c.id),
-                      },
-                      {
-                        rotulo: 'Copiar divulgação',
-                        icone: <MegaphoneIcon className="h-4 w-4" />,
-                        onClick: () => divulgar(c),
-                      },
-                      {
-                        rotulo: c.is_active ? 'Desativar' : 'Ativar',
-                        onClick: () => handleToggleActive(c),
-                      },
-                      {
-                        rotulo: 'Excluir',
-                        icone: <TrashIcon className="h-4 w-4" />,
-                        destrutiva: true,
-                        onClick: () => handleDelete(c),
-                      },
-                    ]}
-                  />
-                ),
+                render: (c) => acoesDoCupom(c),
               },
             ]}
+            cartao={(c) => {
+              // Celular: linha de app. Código e desconto; embaixo quanto já
+              // foi usado, em que pé está e o kebab.
+              const estado = estadoDeCupom(c);
+              return (
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="min-w-0 truncate font-mono font-bold text-fg-token">{c.code}</p>
+                    <span className="font-display font-bold tabular-nums text-fg-token">{formatDiscount(c)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="min-w-0 truncate text-caption text-fg-muted-token">{usoDoCupom(c)}</p>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <SeloDeEstado tone={estado.tone}>{estado.rotulo}</SeloDeEstado>
+                      {acoesDoCupom(c)}
+                    </div>
+                  </div>
+                </div>
+              );
+            }}
           />
         </div>
 
@@ -730,10 +755,10 @@ export const CouponsPage: React.FC = () => {
                       <Select
                         rotulo="Tipo de desconto"
                         valor={formData.discount_type}
-                        onMudar={(v) => setFormData({ ...formData, discount_type: v as 'percentage' | 'fixed' })}
+                        onMudar={(v) => setFormData({ ...formData, discount_type: v as Coupon['discount_type'] })}
                         opcoes={TIPOS_DE_DESCONTO}
                       />
-                      {porcentagem ? (
+                      {semValor ? null : porcentagem ? (
                         <Campo rotulo="Valor do desconto" obrigatorio erro={erroDoValor}>
                           <Input
                             type="number"

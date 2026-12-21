@@ -162,11 +162,32 @@ export function estadoDeAutomacao(ativa?: boolean | null): Estado {
 
 // ─── Cupom ──────────────────────────────────────────────────────────────────
 
-/** Cupom ligado mas fora da validade é "Expirado", não "Ativo": quem olha a
- *  lista quer saber se o cliente consegue usar, e o switch sozinho mente. */
-export function estadoDeCupom(ativo?: boolean | null, validoAgora?: boolean | null): Estado {
-  if (!ativo) return { rotulo: 'Inativo', tone: 'neutral' };
-  return validoAgora ? { rotulo: 'Ativo', tone: 'success' } : { rotulo: 'Expirado', tone: 'danger' };
+export interface CupomParaEstado {
+  is_active?: boolean | null;
+  /** "Válido agora" do servidor: ativo, dentro da data e com vaga. */
+  is_valid_now?: boolean | null;
+  valid_from?: string | null;
+  valid_until?: string | null;
+  used_count?: number | null;
+  usage_limit?: number | null;
+}
+
+/** Quem olha a lista quer saber se o cliente consegue usar, e o switch sozinho
+ *  mente. "Não vale agora" tem três motivos e cada um pede uma coisa: o que
+ *  ainda vai começar (Agendado) não morreu; o que bateu o limite (Esgotado)
+ *  pede limite maior; só o que passou da data é Expirado (21/12: o NATAL25,
+ *  que começava em dois dias, aparecia "Expirado" em vermelho). */
+export function estadoDeCupom(cupom: CupomParaEstado, agora: Date = new Date()): Estado {
+  if (!cupom.is_active) return { rotulo: 'Inativo', tone: 'neutral' };
+  const comeca = cupom.valid_from ? new Date(cupom.valid_from) : null;
+  const acaba = cupom.valid_until ? new Date(cupom.valid_until) : null;
+  if (comeca && comeca > agora) return { rotulo: 'Agendado', tone: 'info' };
+  if (acaba && acaba < agora) return { rotulo: 'Expirado', tone: 'danger' };
+  if (cupom.usage_limit && (cupom.used_count ?? 0) >= cupom.usage_limit) {
+    return { rotulo: 'Esgotado', tone: 'warning' };
+  }
+  if (comeca || acaba) return { rotulo: 'Ativo', tone: 'success' };
+  return cupom.is_valid_now ? { rotulo: 'Ativo', tone: 'success' } : { rotulo: 'Expirado', tone: 'danger' };
 }
 
 // ─── Conversa (WhatsApp, Instagram, Messenger) ───────────────────────────────
