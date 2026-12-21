@@ -1,8 +1,8 @@
 /**
  * O "vazio enganoso" da tela de avaliações.
  *
- * A carga (`avaliacoesService.listar` + `getAnalyticsReport('reviews')`) roda
- * num `Promise.all`. Quando ela caía (rede/500), a página trocava TODA a área de
+ * A carga da lista (`avaliacoesService.listar`) roda a cada troca de loja ou
+ * de filtro. Quando ela caía (rede/500), a página trocava TODA a área de
  * conteúdo por um parágrafo vermelho cru — "Não foi possível carregar as
  * avaliações agora." — SEM botão de tentar de novo: o lojista só recuperava
  * recarregando a SPA inteira. E se a falha fosse ao ATUALIZAR (trocar o filtro
@@ -22,12 +22,16 @@ import { MemoryRouter } from 'react-router-dom';
 import AvaliacoesPage from '../AvaliacoesPage';
 
 const listar = jest.fn();
+const resumo = jest.fn();
 const relatorio = jest.fn();
 const toastError = jest.fn();
 
 jest.mock('../../../services/avaliacoes', () => ({
   __esModule: true,
-  avaliacoesService: { listar: (...a: unknown[]) => listar(...a) },
+  avaliacoesService: {
+    listar: (...a: unknown[]) => listar(...a),
+    resumo: (...a: unknown[]) => resumo(...a),
+  },
 }));
 jest.mock('../../../services/reports', () => ({
   __esModule: true,
@@ -52,6 +56,12 @@ const RESUMO = {
   pilares: [{ chave: 'entrega', rotulo: 'Tempo de entrega', media: 4.2, total: 31 }],
 };
 
+const NUMEROS = {
+  total: 77, media: 4.9, nps: 90, promotores: 72, neutros: 3, detratores: 2, com_comentario: 5,
+  por_nota: { 5: 72, 4: 3, 3: 0, 2: 2, 1: 0 },
+};
+const pagina = (itens: unknown[]) => ({ itens, total: itens.length, temMais: false });
+
 const LISTA = [
   {
     id: 'a1', order: 'o1', order_number: 'CE-123', rating: 2, comment: 'Demorou demais',
@@ -66,7 +76,8 @@ const tela = () => render(ui());
 
 beforeEach(() => {
   lojaAtual = { slug: 'ce-saladas' };
-  listar.mockReset().mockResolvedValue(LISTA);
+  listar.mockReset().mockResolvedValue(pagina(LISTA));
+  resumo.mockReset().mockResolvedValue(NUMEROS);
   relatorio.mockReset().mockResolvedValue(RESUMO);
   toastError.mockReset();
 });
@@ -99,6 +110,7 @@ it('trocar de loja NÃO deixa a loja anterior ser tratada como cache (vazamento 
   // Troca para a loja B, cuja busca cai.
   lojaAtual = { slug: 'outra-loja' };
   listar.mockReset().mockRejectedValue(new Error('rede caiu'));
+  resumo.mockReset().mockRejectedValue(new Error('rede caiu'));
   relatorio.mockReset().mockRejectedValue(new Error('rede caiu'));
   rerender(ui());
 
@@ -110,30 +122,27 @@ it('trocar de loja NÃO deixa a loja anterior ser tratada como cache (vazamento 
 });
 
 it('falha ao trocar o filtro não deixa a lista de outra nota sob o filtro novo', async () => {
-  listar.mockResolvedValueOnce(LISTA);
-  relatorio.mockResolvedValue(RESUMO);
   tela();
   await screen.findByText('Demorou demais');
 
   listar.mockRejectedValueOnce(new Error('500'));
-  await userEvent.click(screen.getByRole('button', { name: '1 estrela' }));
+  await userEvent.selectOptions(screen.getByLabelText('Filtrar por nota'), '1');
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar as avaliações');
   expect(screen.queryByText('Demorou demais')).not.toBeInTheDocument();
 });
 
 it('resposta atrasada do filtro anterior não sobrescreve a do filtro atual', async () => {
-  relatorio.mockResolvedValue(RESUMO);
   let responderAntiga: (v: unknown) => void = () => undefined;
   listar.mockReturnValueOnce(new Promise((r) => { responderAntiga = r; }));
   tela();
 
-  listar.mockResolvedValueOnce([{ ...LISTA[0], id: 'a2', comment: 'Lista nova' }]);
-  await userEvent.click(screen.getByRole('button', { name: '1 estrela' }));
+  listar.mockResolvedValueOnce(pagina([{ ...LISTA[0], id: 'a2', comment: 'Lista nova' }]));
+  await userEvent.selectOptions(await screen.findByLabelText('Filtrar por nota'), '1');
   await screen.findByText('Lista nova');
 
-  responderAntiga(LISTA);
-  await waitFor(() => expect(relatorio).toHaveBeenCalledTimes(2));
+  responderAntiga(pagina(LISTA));
+  await waitFor(() => expect(listar).toHaveBeenCalledTimes(2));
   await new Promise((r) => setTimeout(r, 0));
   expect(screen.getByText('Lista nova')).toBeInTheDocument();
   expect(screen.queryByText('Demorou demais')).not.toBeInTheDocument();

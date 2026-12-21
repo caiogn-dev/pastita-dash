@@ -1,9 +1,10 @@
 /**
- * As avaliações da loja, uma a uma.
+ * As avaliações da loja, uma a uma, e os números da tela.
  *
- * O resumo (média, distribuição, pilares) já vem de `reports/reviews` e
- * alimenta a home. O que faltava era LER cada avaliação: quem falou, sobre
- * qual pedido, e o que escreveu.
+ * O resumo do relatório `reviews` (pilares, ranking por prato) segue
+ * alimentando a home. Os números da tela de Avaliações (nota, NPS,
+ * promotores, neutros, detratores) vêm de `reviews/resumo/`, que não tem a
+ * trava do plano Pro: com o relatório do BI, loja fora do Pro via só erro.
  */
 import api, { normalizePaginatedResponse } from './api';
 
@@ -21,12 +22,64 @@ export interface Avaliacao {
   items?: { product_name?: string; product?: string; rating: number }[];
 }
 
+/** Segmentos do NPS na régua de 5 estrelas (5 promove, 4 neutro, 1–3 detrata) + "com comentário". */
+export type SegmentoDeAvaliacao = 'detratores' | 'neutros' | 'promotores' | 'com_comentario';
+
+export interface FiltroDeAvaliacoes {
+  /** Estrela exata, de 1 a 5. */
+  nota?: number;
+  segmento?: SegmentoDeAvaliacao;
+}
+
+export interface PaginaDeAvaliacoes {
+  itens: Avaliacao[];
+  /** Quantas avaliações o filtro tem no total, não só nesta página. */
+  total: number;
+  temMais: boolean;
+}
+
+export interface NumerosDasAvaliacoes {
+  total: number;
+  /** `null` sem avaliação: "0,0" seria nota péssima inventada. */
+  media: number | null;
+  /** De −100 a 100; `null` sem avaliação. */
+  nps: number | null;
+  promotores: number;
+  neutros: number;
+  detratores: number;
+  com_comentario: number;
+  por_nota: Record<string, number>;
+}
+
+const paramsDoFiltro = (filtro: FiltroDeAvaliacoes, pagina: number) => {
+  const params: Record<string, string | number> = { page: pagina };
+  if (filtro.nota) params.rating = filtro.nota;
+  if (filtro.segmento === 'com_comentario') params.com_comentario = 1;
+  else if (filtro.segmento) params.segmento = filtro.segmento;
+  return params;
+};
+
 export const avaliacoesService = {
-  listar: async (storeSlug: string, nota?: number): Promise<Avaliacao[]> => {
-    const response = await api.get(`/stores/${storeSlug}/reviews/`, {
-      params: nota ? { rating: nota } : undefined,
+  listar: async (
+    storeSlug: string,
+    filtro: FiltroDeAvaliacoes = {},
+    pagina = 1,
+  ): Promise<PaginaDeAvaliacoes> => {
+    const { data } = await api.get(`/stores/${storeSlug}/reviews/`, {
+      params: paramsDoFiltro(filtro, pagina),
     });
-    return normalizePaginatedResponse<Avaliacao>(response.data);
+    const itens = normalizePaginatedResponse<Avaliacao>(data);
+    const paginada = data && typeof data === 'object' && 'count' in data;
+    return {
+      itens,
+      total: paginada ? Number((data as { count: number }).count) : itens.length,
+      temMais: paginada ? Boolean((data as { next?: string | null }).next) : false,
+    };
+  },
+
+  resumo: async (storeSlug: string): Promise<NumerosDasAvaliacoes> => {
+    const { data } = await api.get(`/stores/${storeSlug}/reviews/resumo/`);
+    return data as NumerosDasAvaliacoes;
   },
 };
 
