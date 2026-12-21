@@ -59,7 +59,7 @@ export function PeriodChips<T extends string = string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex h-8 max-w-full shrink-0 items-stretch overflow-x-auto rounded-lg border border-border-strong-token bg-surface',
+        'inline-flex h-8 max-w-full shrink-0 items-stretch overflow-x-auto rounded-md border border-border-strong-token bg-surface',
         'divide-x divide-border-token',
         className,
       )}

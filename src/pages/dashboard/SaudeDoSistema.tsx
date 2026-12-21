@@ -100,7 +100,7 @@ export const SaudeDoSistema: React.FC<SaudeDoSistemaProps> = ({ projectHealth, h
                 <div key={m.rotulo} className="min-w-0">
                   <dt className="text-caption text-fg-muted-token">{m.rotulo}</dt>
                   <dd className={`mt-1 text-xl font-bold tabular-nums ${m.tom ?? 'text-fg-token'}`}>{m.valor}</dd>
-                  <dd className={`mt-0.5 text-badge ${m.subAlerta ? 'text-danger-token' : 'text-fg-muted-token'}`}>{m.sub}</dd>
+                  <dd className={`mt-0.5 text-overline ${m.subAlerta ? 'text-danger-token' : 'text-fg-muted-token'}`}>{m.sub}</dd>
                 </div>
               ))}
             </dl>
@@ -130,7 +130,7 @@ export const SaudeDoSistema: React.FC<SaudeDoSistemaProps> = ({ projectHealth, h
                     className={`mx-auto mb-1 h-3.5 w-3.5 ${alerta ? 'text-warning-token' : 'text-fg-muted-token'}`}
                   />
                   <p className={`text-sm font-bold ${alerta ? 'text-warning-token' : 'text-fg-token'}`}>{valor}</p>
-                  <p className="text-badge text-fg-muted-token">{rotulo}</p>
+                  <p className="text-overline text-fg-muted-token">{rotulo}</p>
                 </div>
               ))}
             </div>
@@ -148,11 +148,11 @@ export const SaudeDoSistema: React.FC<SaudeDoSistemaProps> = ({ projectHealth, h
                     const nome = item.intent_type.replace(/_/g, ' ');
                     return (
                       <li key={item.intent_type} className="flex items-center gap-2">
-                        <span className="flex-1 truncate text-badge text-fg-muted-token capitalize">
+                        <span className="flex-1 truncate text-overline text-fg-muted-token capitalize">
                           {nome}
                         </span>
                         <Progresso pct={Math.max(pct, 8)} rotulo={`${nome}: ${item.count}`} className="w-16" />
-                        <span className="w-5 text-right text-badge font-bold tabular-nums text-fg-token">{item.count}</span>
+                        <span className="w-5 text-right text-overline font-bold tabular-nums text-fg-token">{item.count}</span>
                       </li>
                     );
                   })}
@@ -176,7 +176,7 @@ export const SaudeDoSistema: React.FC<SaudeDoSistemaProps> = ({ projectHealth, h
                       onClick={() => navigate(destinoDoAlerta(issue.area, storeRoute))}
                     >
                       <span className="line-clamp-1 text-xs font-semibold text-fg-token">{issue.title}</span>
-                      <span className="line-clamp-1 text-badge text-fg-muted-token">{issue.detail}</span>
+                      <span className="line-clamp-1 text-overline text-fg-muted-token">{issue.detail}</span>
                     </Button>
                   </li>
                 ))}

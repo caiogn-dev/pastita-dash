@@ -153,7 +153,7 @@ const StoresPage: React.FC = () => {
       {stores.length === 0 ? (
         <Card className="p-12 text-center">
           <Store className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-fg-token dark:text-[var(--dark-text-primary,#FAF9F7)] mb-2">Nenhuma loja cadastrada</h3>
+          <h3 className="text-base font-semibold text-fg-token dark:text-[var(--dark-text-primary,#FAF9F7)] mb-2">Nenhuma loja cadastrada</h3>
           <p className="text-fg-muted-token mb-4">Crie sua primeira loja para começar a vender</p>
           <Button onClick={() => setShowCreateModal(true)}>
             <Plus className="w-4 h-4 mr-2" />

@@ -216,7 +216,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
               {(title || showCloseButton) && (
                 <div className="flex items-center justify-between px-6 py-4 border-b border-border-token">
                   {title ? (
-                    <h2 id={builtInTitleId} className="text-lg font-semibold text-fg-token pr-8">{title}</h2>
+                    <h2 id={builtInTitleId} className="text-base font-semibold text-fg-token pr-8">{title}</h2>
                   ) : (
                     <span />
                   )}
@@ -283,7 +283,7 @@ export const ModalHeader = forwardRef<HTMLDivElement, ModalHeaderProps>(
       {(title || subtitle) && (
         <div className="pr-8">
           {title && (
-            <h2 className="text-lg font-semibold text-fg-token">{title}</h2>
+            <h2 className="text-base font-semibold text-fg-token">{title}</h2>
           )}
           {subtitle && (
             <p className="text-sm text-fg-muted-token mt-1">{subtitle}</p>
@@ -425,7 +425,7 @@ export const ConfirmModal = forwardRef<HTMLDivElement, ConfirmModalProps>(
           <div className={cn('inline-flex p-3 rounded-full mb-4', styles.icon)}>
             {icon || defaultIcon}
           </div>
-          <h3 id={titleId} className="text-lg font-semibold text-fg-token mb-2">{title}</h3>
+          <h3 id={titleId} className="text-base font-semibold text-fg-token mb-2">{title}</h3>
           {body && <p className="text-sm text-fg-muted-token mb-6">{body}</p>}
           <div className="flex gap-3 justify-center">
             <button

@@ -384,7 +384,7 @@ export const VigiasPage: React.FC = () => {
                           />
                         </div>
                         <blockquote className="rounded-md bg-surface-2 px-2.5 py-2 text-xs leading-relaxed text-fg-muted-token">
-                          <span className="mr-1.5 rounded bg-surface px-1.5 py-0.5 text-badge font-medium">
+                          <span className="mr-1.5 rounded bg-surface px-1.5 py-0.5 text-overline font-medium">
                             Exemplo
                           </span>
                           {vigia.exemplo}

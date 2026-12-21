@@ -101,7 +101,7 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
               {entregadores.map((e) => (
                 <li key={e.id} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm font-normal">
                   <span className="min-w-0 flex-1 truncate">{e.nome}</span>
-                  {e.ocupado && <SeloDeEstado tone="success" className="text-badge font-semibold">na rua</SeloDeEstado>}
+                  {e.ocupado && <SeloDeEstado tone="success" className="text-overline font-semibold">na rua</SeloDeEstado>}
                   <Switch ligado={e.no_turno} onMudar={() => props.onTurno(e.id, !e.no_turno)} rotulo={`${e.nome} no turno`} />
                 </li>
               ))}
@@ -227,7 +227,7 @@ const CartaoDaRota: React.FC<Props & { rota: RotaRascunho; numero: number }> = (
         {total !== null && (
           <span className="whitespace-nowrap text-xs text-fg-muted-token">≈ <b className="text-fg-token">{formatCurrency(total)}</b> ao entregador</span>
         )}
-        {emPreparo > 0 && <SeloDeEstado tone="brand" className="text-badge font-semibold">{emPreparo} em preparo</SeloDeEstado>}
+        {emPreparo > 0 && <SeloDeEstado tone="brand" className="text-overline font-semibold">{emPreparo} em preparo</SeloDeEstado>}
         <Button
           variant="secondary"
           size="sm"
@@ -289,8 +289,8 @@ const LinhaDaParada: React.FC<{
         {cobrar.length > 0 && (
           <span title={cobrar.flatMap((p) => p.cobranca.linhas).join('\n')}><SeloDeEstado tone="warning" ponto>Cobrar</SeloDeEstado></span>
         )}
-        {preparo && <span title="Ainda na cozinha"><SeloDeEstado tone="brand" className="text-badge font-semibold">preparo</SeloDeEstado></span>}
-        {parada.atrasa && <span title="Chega depois do horário prometido"><SeloDeEstado tone="danger" className="text-badge font-semibold">atrasa</SeloDeEstado></span>}
+        {preparo && <span title="Ainda na cozinha"><SeloDeEstado tone="brand" className="text-overline font-semibold">preparo</SeloDeEstado></span>}
+        {parada.atrasa && <span title="Chega depois do horário prometido"><SeloDeEstado tone="danger" className="text-overline font-semibold">atrasa</SeloDeEstado></span>}
       </span>
       <RowActions rotulo={`Parada ${lugar.indice + 1}`} acoes={acoes} />
     </li>

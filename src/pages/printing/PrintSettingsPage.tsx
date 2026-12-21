@@ -236,7 +236,7 @@ const PrintSettingsPage: React.FC = () => {
 
       {/* Agentes */}
       <Card className="p-6">
-        <h2 className="text-lg font-semibold text-fg-token mb-4">Computadores com impressora</h2>
+        <h2 className="text-base font-semibold text-fg-token mb-4">Computadores com impressora</h2>
         <Tabela<(typeof agents)[number]>
           itens={agents}
           chave={(a) => String(a.id)}
@@ -319,7 +319,7 @@ const PrintSettingsPage: React.FC = () => {
                 ) : (
                   <span title="As impressoras aparecem quando o computador conectar">
                     {a.printer_name || '—'}
-                    <span className="block text-badge text-fg-muted-token">
+                    <span className="block text-overline text-fg-muted-token">
                       aguardando detecção…
                     </span>
                   </span>
@@ -425,7 +425,7 @@ const PrintSettingsPage: React.FC = () => {
       {/* Fila de jobs */}
       <Card className="p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-fg-token">Últimas impressões</h2>
+          <h2 className="text-base font-semibold text-fg-token">Últimas impressões</h2>
           {naFila > 0 && (
             <div className="flex gap-2">
               {confirmandoFila ? (

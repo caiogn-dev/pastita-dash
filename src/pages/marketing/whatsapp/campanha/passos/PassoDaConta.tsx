@@ -21,7 +21,7 @@ interface Props {
 export const PassoDaConta: React.FC<Props> = ({ accounts, formData, handleAccountSelect }) => (
   <div className="flex flex-col gap-5">
     <header>
-      <h2 className="text-lg font-semibold text-fg-token">Escolha o número que envia</h2>
+      <h2 className="text-base font-semibold text-fg-token">Escolha o número que envia</h2>
       <p className="mt-1 text-body text-fg-muted-token">
         O cliente vê este número e responde para ele.
       </p>

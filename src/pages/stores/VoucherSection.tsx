@@ -333,7 +333,7 @@ export const VoucherSection: React.FC<VoucherSectionProps> = ({ storeId, interru
 
   return (
     <Card className="p-6">
-      <h3 className="mb-4 text-lg font-medium text-fg-token">Vale-refeição e vale-alimentação</h3>
+      <h3 className="mb-4 text-base font-semibold text-fg-token">Vale-refeição e vale-alimentação</h3>
       {corpo}
     </Card>
   );

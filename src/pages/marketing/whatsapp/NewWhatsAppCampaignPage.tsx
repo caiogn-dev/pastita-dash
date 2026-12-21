@@ -911,7 +911,7 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
   const passoDaMensagem = (
     <div className="flex flex-col gap-6">
       <header>
-        <h2 className="text-lg font-semibold text-fg-token">Escreva a mensagem</h2>
+        <h2 className="text-base font-semibold text-fg-token">Escreva a mensagem</h2>
         <p className="mt-1 text-body text-fg-muted-token">
           A prévia ao lado mostra como ela chega para o cliente.
         </p>
@@ -1036,7 +1036,7 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
                       <div className="flex items-start justify-between gap-2">
                         <p className="truncate text-body font-medium text-fg-token">{product.name}</p>
                         {isSelected && (
-                          <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-badge font-semibold text-on-brand">
+                          <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-overline font-semibold text-on-brand">
                             {selectedIndex + 1}
                           </span>
                         )}
@@ -1406,7 +1406,7 @@ export const NewWhatsAppCampaignPage: React.FC = () => {
                       )}
                     </div>
                     {contact.source && (
-                      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-badge text-fg-muted-token">
+                      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-overline text-fg-muted-token">
                         {ROTULO_DA_ORIGEM[contact.source] ?? contact.source}
                       </span>
                     )}

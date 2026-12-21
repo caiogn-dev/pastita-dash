@@ -13,6 +13,9 @@ jest.mock('../../../services/orders', () => ({
   ordersService: { updateOrder: jest.fn(), adjustOrder: jest.fn() },
 }));
 
+jest.mock('../../../services/storesApi', () => ({
+  getCombos: jest.fn().mockResolvedValue({ results: [] }),
+}));
 jest.mock('../../../services/products', () => ({
   __esModule: true,
   productsService: { getProducts: jest.fn().mockResolvedValue({ results: [] }) },

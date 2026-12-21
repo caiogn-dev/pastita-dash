@@ -78,7 +78,7 @@ export function FiltroRapido<T extends string = string>({
       aria-label={rotulo}
       onKeyDown={aoTeclar}
       className={cn(
-        'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg border border-border-strong-token bg-surface',
+        'inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-md border border-border-strong-token bg-surface',
         'divide-x divide-border-token',
         className,
       )}

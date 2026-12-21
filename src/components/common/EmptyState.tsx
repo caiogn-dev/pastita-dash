@@ -31,7 +31,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       <div className="p-4 bg-surface-2 rounded-full mb-4">
         {icon || <InboxIcon className="w-8 h-8 text-fg-muted-token" />}
       </div>
-      <h3 className="text-lg font-medium text-fg-token mb-2">
+      <h3 className="text-base font-semibold text-fg-token mb-2">
         {title}
       </h3>
       {description && (

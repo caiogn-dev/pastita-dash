@@ -199,7 +199,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
       </div>
 
       {/* Ação de contorno: o único preto da tela é o "Novo pedido". */}
-      <div className="mt-1 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+      <div className="mt-1 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
         {acao ? (
           <Button
             size="sm"

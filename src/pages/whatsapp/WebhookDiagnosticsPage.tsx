@@ -213,7 +213,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
       }`}>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-fg-token mb-2">
+            <h2 className="text-base font-semibold text-fg-token mb-2">
               Status do Sistema
             </h2>
             <div className="grid grid-cols-3 max-md:grid-cols-2 gap-4">
@@ -268,7 +268,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
 
       {/* Accounts */}
       <Card className="p-6">
-        <h3 className="text-lg font-semibold text-fg-token mb-4">
+        <h3 className="text-base font-semibold text-fg-token mb-4">
           Contas WhatsApp
         </h3>
         <Tabela<(typeof accounts)[number]>
@@ -309,7 +309,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
       {/* Actions */}
       {(diagnosis.has_pending_events || diagnosis.has_failed_events) && (
         <Card className="p-6 bg-warning-soft">
-          <h3 className="text-lg font-semibold text-fg-token mb-4">
+          <h3 className="text-base font-semibold text-fg-token mb-4">
             Ações de Recuperação
           </h3>
           <div className="flex flex-wrap gap-4">
@@ -337,7 +337,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
       {/* Failed Events */}
       {failed_events.length > 0 && (
         <Card className="p-6">
-          <h3 className="text-lg font-semibold text-fg-token mb-4">
+          <h3 className="text-base font-semibold text-fg-token mb-4">
             Eventos com Falha (últimos 5)
           </h3>
           <div className="space-y-3">
@@ -364,7 +364,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
 
       {/* Recent Events */}
       <Card className="p-6">
-        <h3 className="text-lg font-semibold text-fg-token mb-4">
+        <h3 className="text-base font-semibold text-fg-token mb-4">
           Eventos Recentes (últimos 20)
         </h3>
         <Tabela<(typeof recent_events)[number]>
@@ -414,7 +414,7 @@ export const WebhookDiagnosticsPage: React.FC = () => {
 
       {/* Recent Messages */}
       <Card className="p-6">
-        <h3 className="text-lg font-semibold text-fg-token mb-4">
+        <h3 className="text-base font-semibold text-fg-token mb-4">
           Mensagens Recebidas (últimas 10)
         </h3>
         <Tabela<(typeof recent_inbound_messages)[number]>

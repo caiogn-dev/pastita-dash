@@ -131,7 +131,7 @@ export const NotaFiscalSection: React.FC<NotaFiscalSectionProps> = ({ storeId })
     <Card className="p-6">
       <div className="flex items-center gap-2">
         <DocumentTextIcon className="w-5 h-5 text-fg-muted-token" />
-        <h2 className="text-lg font-semibold text-fg-token">Nota fiscal</h2>
+        <h2 className="text-base font-semibold text-fg-token">Nota fiscal</h2>
       </div>
 
       <label className="flex items-center gap-3 text-sm text-fg-token cursor-pointer mt-5">

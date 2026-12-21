@@ -116,7 +116,7 @@ export const PageShell: React.FC<PageShellProps> = ({
           // `font-display` é a letra da comanda (Sofia Sans Condensed desde
           // 15/12, DESIGN.md). Peso 700, sem tracking negativo.
           'font-display font-bold leading-tight text-fg-token',
-          quadro ? 'text-lg' : 'text-xl',
+          'text-xl',
         )}
       >
         {titulo}

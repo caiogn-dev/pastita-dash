@@ -41,7 +41,7 @@ const MiniStat: React.FC<{
       <span className={`text-xl font-bold tabular-nums ${alert ? 'text-red-500' : 'text-fg-token'}`}>{value}</span>
       {delta !== undefined && <DeltaPill pct={delta} invert={invertDelta} />}
     </div>
-    {sub && <p className="text-badge text-fg-muted-token truncate">{sub}</p>}
+    {sub && <p className="text-overline text-fg-muted-token truncate">{sub}</p>}
   </div>
 );
 

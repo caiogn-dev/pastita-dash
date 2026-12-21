@@ -111,7 +111,7 @@ export default function MessengerAccounts() {
       ) : filtered.length === 0 ? (
         <div className="bg-bg-card border border-border-primary rounded-xl p-16 text-center">
           <ChatBubbleLeftIcon className="w-16 h-16 text-fg-muted mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-fg-muted mb-2">Nenhuma conta configurada</h3>
+          <h3 className="text-base font-semibold text-fg-muted mb-2">Nenhuma conta configurada</h3>
           <p className="text-sm text-fg-muted mb-6">Adicione uma página do Facebook para começar</p>
           <Button onClick={() => openDialog()} leftIcon={<PlusIcon className="w-4 h-4" />}>Adicionar Conta</Button>
         </div>

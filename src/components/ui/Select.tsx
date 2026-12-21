@@ -22,6 +22,8 @@ export interface SelectProps
   vazio?: string;
   /** Mensagem de erro sob o campo; também marca `aria-invalid`. */
   erro?: string;
+  /** `md` (40px, formulário) ou `sm` (32px, barra de filtros) — a altura do campo do mesmo tamanho. */
+  tamanho?: 'sm' | 'md';
   className?: string;
 }
 
@@ -41,6 +43,7 @@ export const Select: React.FC<SelectProps> = ({
   rotuloOculto,
   vazio,
   erro,
+  tamanho = 'md',
   className,
   id,
   ...resto
@@ -72,7 +75,8 @@ export const Select: React.FC<SelectProps> = ({
         value={valor}
         onChange={(e) => onMudar(e.target.value)}
         className={cn(
-          'w-full rounded-lg border px-3 py-2 text-sm text-fg-token transition-colors',
+          'w-full rounded-md border px-3 text-sm text-fg-token transition-colors',
+          tamanho === 'sm' ? 'h-8' : 'h-10',
           // `bg-surface` e não `bg-transparent`: transparente herda o fundo de
           // onde estiver, e a lista nativa fica sem contraste garantido.
           'bg-surface',

@@ -132,7 +132,7 @@ export const SeletorDeAudiencia: React.FC<Props> = ({ accountId, storeSlug, onUs
           >
             {carregando ? '…' : total}
           </div>
-          <div className="text-badge text-fg-muted-token">
+          <div className="text-overline text-fg-muted-token">
             {total === 1 ? 'pessoa' : 'pessoas'}
           </div>
         </div>

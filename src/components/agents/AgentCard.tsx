@@ -88,7 +88,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({
               <CpuChipIcon className={cn("w-5 h-5", providerStyle.text)} />
             </div>
             <div>
-              <h3 className="font-semibold text-fg-token text-lg">
+              <h3 className="font-semibold text-fg-token text-base">
                 {agent.name}
               </h3>
               <div className="flex items-center gap-2 mt-1">

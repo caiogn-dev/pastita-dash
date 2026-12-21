@@ -41,7 +41,7 @@ export const NotaDoPedido: React.FC<{ pedido: PedidoDaEntrega; className?: strin
   const nota = notaDoPedido(pedido);
   // Estado é ponto + palavra (DESIGN.md); cobrança e "pago" são recado, ficam texto.
   if (nota.tom === 'preparo') {
-    return <SeloDeEstado tone="brand" className={cn('text-badge font-semibold', className)}>{nota.texto}</SeloDeEstado>;
+    return <SeloDeEstado tone="brand" className={cn('text-overline font-semibold', className)}>{nota.texto}</SeloDeEstado>;
   }
-  return <span className={cn('truncate text-badge font-semibold', COR_DO_TOM[nota.tom], className)} title={nota.texto}>{nota.texto}</span>;
+  return <span className={cn('truncate text-overline font-semibold', COR_DO_TOM[nota.tom], className)} title={nota.texto}>{nota.texto}</span>;
 };

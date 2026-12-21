@@ -31,7 +31,7 @@ export const CartaoDeAdicional: React.FC<CartaoDeAdicionalProps> = ({
       }`}
     >
       {selo && (
-        <span className="absolute -top-2.5 left-5 rounded-full bg-brand px-2 py-0.5 text-badge font-semibold text-on-brand">
+        <span className="absolute -top-2.5 left-5 rounded-full bg-brand px-2 py-0.5 text-overline font-semibold text-on-brand">
           {selo}
         </span>
       )}

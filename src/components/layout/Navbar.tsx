@@ -455,13 +455,13 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
           {/* DIREITA — as ferramentas da PESSOA: busca, contas, tema, avisos,
               conta. Da mais usada para a menos usada, com o avatar na ponta —
               convenção que não vale a pena quebrar. */}
-          <div className="flex items-center gap-1.5 ml-auto flex-shrink-0">
+          <div className="flex items-center gap-2 ml-auto flex-shrink-0">
             {onAbrirBusca && (
               <button
                 type="button"
                 onClick={onAbrirBusca}
                 aria-label="Buscar tela (Ctrl+K)"
-                className="flex max-sm:hidden items-center gap-2 rounded-lg border border-chrome-border bg-chrome-hover px-2.5 py-1.5 text-xs text-chrome-muted transition-colors hover:border-brand hover:text-chrome-fg"
+                className="flex h-8 max-sm:hidden items-center gap-2 rounded-md border border-chrome-border bg-chrome-hover px-2.5 text-caption text-chrome-muted transition-colors hover:border-brand hover:text-chrome-fg"
               >
                 <MagnifyingGlassIcon className="h-4 w-4" />
                 <span className="max-lg:hidden">Ir para…</span>
@@ -481,7 +481,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
               // controle dizia só "Todas as contas" — e "conta" no painel pode
               // ser conta de usuário, de loja ou de pagamento. O glifo resolve
               // a ambiguidade sem gastar largura com a palavra "WhatsApp".
-              <label className="flex max-xl:hidden items-center gap-1.5 rounded-lg border border-chrome-border bg-chrome-hover px-2 py-1 text-chrome-muted focus-within:border-brand">
+              <label className="flex h-8 max-xl:hidden items-center gap-1.5 rounded-md border border-chrome-border bg-chrome-hover px-2 text-chrome-muted focus-within:border-brand">
                 <WhatsAppGlifo className="h-4 w-4 shrink-0" />
                 <span className="sr-only">Filtrar por conta de WhatsApp</span>
                 <select

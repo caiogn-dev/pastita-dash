@@ -165,7 +165,7 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
       className="superficie flex max-h-[calc(100vh-6rem)] flex-col overflow-hidden lg:sticky lg:top-4"
     >
       <header className="flex items-center gap-2 border-b border-border-token px-5 py-3">
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-fg-token">{titulo}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-fg-token">{titulo}</h2>
         <button
           type="button"
           onClick={onFechar}

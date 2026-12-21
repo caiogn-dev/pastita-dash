@@ -317,6 +317,7 @@ export const EntregasPage: React.FC = () => {
             <SearchInput
               value={busca}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBusca(e.target.value)}
+              size="sm"
               placeholder="Nº, nome ou bairro"
               aria-label="Buscar pedido"
             />

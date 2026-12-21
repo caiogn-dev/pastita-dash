@@ -411,6 +411,7 @@ export const ProductsPage: React.FC = () => {
           {!porTabela && (
             <SearchInput
               aria-label="Buscar produto"
+              size="sm"
               placeholder="Buscar produto"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}

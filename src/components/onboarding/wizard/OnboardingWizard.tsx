@@ -55,7 +55,7 @@ const OnboardingWizard: FC<OnboardingWizardProps> = ({ open, steps, onClose, sta
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-6">
-              <h2 className="mb-4 text-lg font-semibold text-fg-token">{current.title}</h2>
+              <h2 className="mb-4 text-base font-semibold text-fg-token">{current.title}</h2>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={current.key}

@@ -106,7 +106,7 @@ export function StepEntrega({
                   >
                     <span className="font-semibold">{addr.label}</span>: {rotuloDoEndereco(addr)}
                     {addr.is_default && (
-                      <span className="ml-2 text-badge bg-brand-soft text-brand-ink px-1.5 py-0.5 rounded-full">
+                      <span className="ml-2 text-overline bg-brand-soft text-brand-ink px-1.5 py-0.5 rounded-full">
                         padrão
                       </span>
                     )}

@@ -105,7 +105,7 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
         </h2>
         <div className="flex items-center gap-2">
           {data?.source === 'template' && (
-            <span className="text-badge font-medium text-fg-muted-token bg-surface-2 border border-border-token rounded-full px-2 py-0.5">
+            <span className="text-overline font-medium text-fg-muted-token bg-surface-2 border border-border-token rounded-full px-2 py-0.5">
               gerado sem IA
             </span>
           )}

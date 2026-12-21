@@ -27,7 +27,7 @@ export const AgendamentoCampos: React.FC<Props> = ({ valor, onChange, horas }) =
 
   return (
     <Card className="p-6">
-      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+      <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
         <CalendarDaysIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
         Agendamento
       </h2>

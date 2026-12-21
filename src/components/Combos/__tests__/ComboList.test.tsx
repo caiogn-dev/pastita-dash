@@ -49,7 +49,7 @@ describe('ComboList', () => {
     expect(screen.queryByText('Combo Básico')).not.toBeInTheDocument();
     expect(screen.getByText('Família')).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText('Buscar combos'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('tab', { name: /fora/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /fora/i }));
     expect(screen.getByText('Antigo')).toBeInTheDocument();
     expect(screen.queryByText('Família')).not.toBeInTheDocument();
   });

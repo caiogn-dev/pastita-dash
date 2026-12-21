@@ -354,7 +354,7 @@ export const CanaisDaLoja: React.FC = () => {
             <header className="flex items-center gap-3">
               <IfoodIcon size={40} />
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg font-bold text-fg-token">iFood</h2>
+                <h2 className="text-base font-bold text-fg-token">iFood</h2>
                 <p className="truncate text-sm text-fg-muted-token">{ifood.loja || 'Loja no iFood'}</p>
               </div>
               {seloDoIfood(ifood)}

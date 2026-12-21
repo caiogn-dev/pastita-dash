@@ -27,6 +27,8 @@ export interface SegmentadoProps<T extends string = string> {
   soIcone?: boolean;
   /** Ícone em cima e nome embaixo — para nomes que não cabem ao lado do ícone. */
   empilhado?: boolean;
+  /** `md` (40px no total, formulário) ou `sm` (32px, barra ao lado de busca e filtro). */
+  tamanho?: 'sm' | 'md';
   className?: string;
 }
 
@@ -37,6 +39,7 @@ export function Segmentado<T extends string = string>({
   onChange,
   soIcone = false,
   empilhado = false,
+  tamanho = 'md',
   className,
 }: SegmentadoProps<T>) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -65,7 +68,7 @@ export function Segmentado<T extends string = string>({
       role="radiogroup"
       aria-label={rotulo}
       onKeyDown={aoTeclar}
-      className={cn('flex w-full gap-0.5 rounded-lg bg-surface-2 p-0.5', className)}
+      className={cn('flex w-full gap-0.5 rounded-md bg-surface-2 p-0.5', className)}
     >
       {opcoes.map((o, idx) => {
         const escolhida = o.valor === valor;
@@ -81,8 +84,8 @@ export function Segmentado<T extends string = string>({
             tabIndex={escolhida || (nenhuma && idx === 0) ? 0 : -1}
             onClick={() => onChange(o.valor)}
             className={cn(
-              'flex min-w-0 flex-1 items-center justify-center rounded-md font-semibold transition-all',
-              empilhado ? 'flex-col gap-1 px-1 py-2 text-badge' : 'h-9 gap-1.5 px-2 text-caption',
+              'flex min-w-0 flex-1 items-center justify-center rounded-sm font-semibold transition-all',
+              empilhado ? 'flex-col gap-1 px-1 py-2 text-overline' : cn(tamanho === 'sm' ? 'h-7' : 'h-9', 'gap-1.5 px-2 text-caption'),
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
               escolhida
                 ? 'bg-surface text-fg-token shadow-repouso'
