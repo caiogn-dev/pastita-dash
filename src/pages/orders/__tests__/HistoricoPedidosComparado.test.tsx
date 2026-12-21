@@ -30,13 +30,14 @@ jest.mock('../../../components/orders/OrderDetailModal', () => ({
 }));
 
 let resumoState: Record<string, unknown>;
+let listaDados: { results: unknown[]; count: number };
 const chavesDaLista: unknown[][] = [];
 jest.mock('@tanstack/react-query', () => ({
   keepPreviousData: undefined,
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
     if (queryKey[0] === 'historico-pedidos') {
       chavesDaLista.push(queryKey);
-      return { data: { results: [], count: 0 }, isLoading: false, isError: false, refetch: jest.fn() };
+      return { data: listaDados, isLoading: false, isError: false, refetch: jest.fn() };
     }
     if (queryKey[0] === 'historico-resumo') return { ...resumoState, refetch: jest.fn() };
     return { data: undefined, isLoading: false, isError: false, refetch: jest.fn() };
@@ -75,6 +76,7 @@ const COMPARADO = {
 
 beforeEach(() => {
   chavesDaLista.length = 0;
+  listaDados = { results: [], count: 0 };
   resumoState = { data: COMPARADO, isLoading: false, isError: false };
 });
 
@@ -207,4 +209,53 @@ test('no celular o período rola sozinho, não a página inteira', () => {
   // <main> inteiro escorregava para o lado.
   renderPagina();
   expect(screen.getByRole('radiogroup', { name: 'Período' }).parentElement).toHaveClass('overflow-x-auto');
+});
+
+// ── Celular: UI de celular, não o desktop espremido (dono, 18/12) ──
+
+test('no celular o período é um select nativo, ligado à mesma URL', () => {
+  renderPagina('/orders/historico?periodo=7d');
+  const select = screen.getByRole('combobox', { name: 'Período' });
+  expect(select).toHaveValue('7d');
+  fireEvent.change(select, { target: { value: '30d' } });
+  expect(screen.getByRole('radio', { name: /30 dias/ })).toHaveAttribute('aria-checked', 'true');
+  // No desktop fica o seletor de botões; no celular, o select.
+  expect(select.closest('.md\\:hidden')).not.toBeNull();
+  expect(screen.getByRole('radiogroup', { name: 'Período' }).closest('.max-md\\:hidden')).not.toBeNull();
+});
+
+test('no celular os filtros de status, pagamento e canal ficam atrás de um botão', () => {
+  renderPagina('/orders/historico?status=cancelled');
+  const botao = screen.getByRole('button', { name: /Filtros/ });
+  expect(botao).toHaveAttribute('aria-expanded', 'false');
+  expect(botao).toHaveTextContent('1'); // um filtro ativo
+  const caixa = screen.getByRole('combobox', { name: 'Status' }).closest('#historico-filtros') as HTMLElement;
+  expect(caixa).toHaveClass('max-md:hidden');
+  fireEvent.click(botao);
+  expect(botao).toHaveAttribute('aria-expanded', 'true');
+  expect(caixa).not.toHaveClass('max-md:hidden');
+});
+
+test('no celular o pedido é uma linha de app: nome e valor, depois número e estado', () => {
+  listaDados = {
+    count: 1,
+    results: [{
+      id: 7, order_number: 'CE-2612173678', created_at: '2026-12-17T14:26:00Z',
+      customer_name: 'Diego Barbosa', customer_phone: '5563900000174',
+      items: [{}, {}], combo_items: [], source: 'whatsapp',
+      payment_method: 'pix', payment_status: 'pending', status: 'pending', total: '63.90', metadata: {},
+    }],
+  };
+  const { container } = renderPagina();
+  const cartoes = container.querySelector('[data-testid="tabela-cartoes"]') as HTMLElement;
+  expect(cartoes.querySelector('dl')).toBeNull();
+  expect(within(cartoes).getByText('Diego Barbosa')).toBeInTheDocument();
+  expect(within(cartoes).getByText(/63,90/)).toBeInTheDocument();
+  expect(within(cartoes).getByText('#CE-2612173678')).toBeInTheDocument();
+  expect(within(cartoes).getByText(/não pago/)).toBeInTheDocument();
+});
+
+test('no celular a base de comparação aparece uma vez, acima dos números', () => {
+  renderPagina();
+  expect(screen.getByText('vs. 04/12–10/12', { selector: 'p.sm\\:hidden' })).toBeInTheDocument();
 });

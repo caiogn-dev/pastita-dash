@@ -26,6 +26,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  AdjustmentsHorizontalIcon,
   ArrowDownTrayIcon,
   ReceiptPercentIcon,
 } from '@heroicons/react/24/outline';
@@ -35,7 +36,8 @@ import { dadosDoApp } from './pedidoDeApp';
 import { MarcaDoApp } from '../../components/orders/MarcaDoApp';
 
 import { AbasDeVisao, Card, Button, PageShell, KpiGrid, EmptyState, FiltroRapido, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
-import { comparativoDe } from './comparativoDoHistorico';
+import { comparativoDe, rotuloDoAnterior } from './comparativoDoHistorico';
+import { cn } from '../../utils/cn';
 import { PageLoading } from '../../components/common';
 import { OrderDetailModal } from '../../components/orders/OrderDetailModal';
 import { useStore, useDebounce } from '../../hooks';
@@ -71,6 +73,33 @@ const tonalidadeDaLinha = (status: string) =>
   status === 'cancelled' || status === 'refunded' || status === 'failed'
     ? 'opacity-60'
     : '';
+
+/* Pedaços da linha do pedido: a mesma leitura na coluna (desktop) e no
+   cartão (celular). */
+type PedidoDaLista = Awaited<ReturnType<typeof getOrders>>['results'][number];
+
+const canalDoPedido = (p: PedidoDaLista): React.ReactNode => {
+  const doApp = dadosDoApp(p as Parameters<typeof dadosDoApp>[0]);
+  if (doApp) return <MarcaDoApp app={doApp.app} numero={doApp.numero} />;
+  return CANAL_LABEL[p.source ?? ''] ?? p.source ?? '—';
+};
+
+const pagamentoDoPedido = (p: PedidoDaLista): string =>
+  `${rotuloDePagamento(p.payment_method)}${p.payment_status === 'paid' ? '' : ' (não pago)'}`;
+
+// Estado = ponto + palavra, no tom do quadro (Comanda).
+const seloDoPedido = (p: PedidoDaLista): React.ReactNode => (
+  <SeloDeEstado tone={estadoDePedido(p.status).tone}>{STATUS_LABEL[p.status] ?? p.status}</SeloDeEstado>
+);
+
+// Riscado quando cancelado: o valor existiu e não virou dinheiro — esconder
+// faria a linha parecer uma venda a menos, e mostrar normal infla a soma que
+// o olho faz.
+const totalDoPedido = (p: PedidoDaLista): React.ReactNode => (
+  <span className={cn('shrink-0 font-bold tabular-nums', p.status === 'cancelled' && 'text-fg-muted-token line-through')}>
+    {formatCurrency(p.total)}
+  </span>
+);
 
 /** Atalhos da lista, como no Prefiro. A contagem vem do resumo. */
 type Atalho = 'todos' | SegmentoDePedido;
@@ -128,6 +157,9 @@ export const HistoricoPedidosPage: React.FC = () => {
   // "Limpar" tira o que recorta a lista e mantém o período: quem limpa a
   // busca quer ver o período inteiro de novo, não voltar para "30 dias".
   const hoje = periodo === 'hoje';
+  // Celular: status, pagamento e canal ficam atrás do botão "Filtros".
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const filtrosAtivos = [status, pagamento, canal].filter(Boolean).length;
   const temFiltro = Boolean(status || pagamento || canal || busca.trim() || segmento !== 'todos');
   const limpar = () => {
     setBusca('');
@@ -254,19 +286,28 @@ export const HistoricoPedidosPage: React.FC = () => {
             disabled={pedidos.length === 0}
             onClick={() => baixarCsv(pedidosParaCsv(pedidos), `pedidos-${janela.date_from ?? 'tudo'}.csv`)}
           >
-            Baixar CSV
+            <span className="max-sm:sr-only">Baixar CSV</span>
           </Button>
         </div>
       }
       filtros={
         <div className="space-y-3">
-          {/* Sete opções passam de 390px: no celular rola o seletor, não a página. */}
-          <div className="max-w-full overflow-x-auto">
+          {/* Desktop: os sete períodos à vista. Celular: o select nativo (a roda
+              do aparelho) — sete botões em 390px eram uma régua cortada. */}
+          <div className="max-w-full overflow-x-auto max-md:hidden">
             <FiltroRapido<ChaveDePeriodo>
               rotulo="Período"
               opcoes={PERIODOS_DE_HISTORICO.map((p) => ({ valor: p.value, rotulo: p.label }))}
               valor={periodo}
               onChange={(v) => mudar('periodo', v)}
+            />
+          </div>
+          <div className="md:hidden">
+            <Select
+              rotuloOculto="Período"
+              valor={periodo}
+              onMudar={(v) => mudar('periodo', v)}
+              opcoes={PERIODOS_DE_HISTORICO.map((p) => ({ valor: p.value, rotulo: p.label }))}
             />
           </div>
 
@@ -297,7 +338,7 @@ export const HistoricoPedidosPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput
-              className="w-80 max-sm:w-full"
+              className="w-80 max-md:w-auto max-md:min-w-0 max-md:flex-1"
               aria-label="Buscar pedido"
               placeholder="Número do pedido, nome ou telefone…"
               value={busca}
@@ -307,6 +348,27 @@ export const HistoricoPedidosPage: React.FC = () => {
               }}
             />
 
+            <Button
+              variant="secondary"
+              className="md:hidden"
+              leftIcon={<AdjustmentsHorizontalIcon className="h-4 w-4" />}
+              aria-expanded={filtrosAbertos}
+              aria-controls="historico-filtros"
+              onClick={() => setFiltrosAbertos((v) => !v)}
+            >
+              Filtros
+              {filtrosAtivos > 0 && (
+                <span className="ml-1 font-display font-bold tabular-nums">{filtrosAtivos}</span>
+              )}
+            </Button>
+
+            <div
+              id="historico-filtros"
+              className={cn(
+                'flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-col max-md:items-stretch',
+                !filtrosAbertos && 'max-md:hidden',
+              )}
+            >
             <Select
               rotuloOculto="Status"
               vazio="Todos os status"
@@ -336,6 +398,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 rotulo: CANAL_LABEL[valor],
               }))}
             />
+            </div>
 
             {temFiltro && (
               <Button variant="ghost" onClick={limpar}>
@@ -366,7 +429,12 @@ export const HistoricoPedidosPage: React.FC = () => {
           </div>
         </Card>
       ) : resumo ? (
+        <>
+        {resumo.periodo_anterior && resumo.variacao && (
+          <p className="sm:hidden -mb-2 text-caption text-fg-muted-token">{rotuloDoAnterior(resumo.periodo_anterior)}</p>
+        )}
         <KpiGrid
+          celular="compacto"
           itens={[
             {
               label: 'Pedidos',
@@ -423,6 +491,7 @@ export const HistoricoPedidosPage: React.FC = () => {
             ]),
           ]}
         />
+        </>
       ) : null}
 
       {resumo && resumo.por_pagamento.length > 0 && (
@@ -558,6 +627,27 @@ export const HistoricoPedidosPage: React.FC = () => {
             rotuloDaLinha={(p) => `Abrir pedido ${p.order_number}`}
             onAbrir={abrirPedido}
             classeDaLinha={(p) => tonalidadeDaLinha(p.status)}
+            cartao={(p) => (
+              // Celular: linha de app. Quem é e quanto; depois qual pedido e
+              // em que pé está; por fim de onde veio e como paga.
+              <div className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="min-w-0 truncate font-semibold text-fg-token">{p.customer_name || '—'}</p>
+                  {totalDoPedido(p)}
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="min-w-0 truncate text-caption text-fg-muted-token">
+                    <span className="font-display font-bold tabular-nums text-fg-token">#{p.order_number}</span>
+                    {' · '}
+                    {format(new Date(p.created_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                  </p>
+                  {seloDoPedido(p)}
+                </div>
+                <p className="truncate text-caption text-fg-muted-token">
+                  {canalDoPedido(p)} · {pagamentoDoPedido(p)}
+                </p>
+              </div>
+            )}
             paginacao={{
               pagina,
               porPagina: PAGE_SIZE,
@@ -600,49 +690,24 @@ export const HistoricoPedidosPage: React.FC = () => {
                 chave: 'canal',
                 cabecalho: 'Canal',
                 classe: 'max-xl:hidden',
-                render: (p) => {
-                  const doApp = dadosDoApp(p as Parameters<typeof dadosDoApp>[0]);
-                  if (doApp) return <MarcaDoApp app={doApp.app} numero={doApp.numero} />;
-                  return CANAL_LABEL[p.source ?? ''] ?? p.source ?? '—';
-                },
+                render: canalDoPedido,
               },
               {
                 chave: 'pagamento',
                 cabecalho: 'Pagamento',
                 classe: 'max-md:hidden',
-                render: (p) =>
-                  `${rotuloDePagamento(p.payment_method)}${
-                    p.payment_status === 'paid' ? '' : ' (não pago)'
-                  }`,
+                render: pagamentoDoPedido,
               },
               {
                 chave: 'status',
                 cabecalho: 'Status',
-                render: (p) => (
-                  // Estado = ponto + palavra, no tom do quadro (Comanda).
-                  <SeloDeEstado tone={estadoDePedido(p.status).tone}>
-                    {STATUS_LABEL[p.status] ?? p.status}
-                  </SeloDeEstado>
-                ),
+                render: seloDoPedido,
               },
               {
                 chave: 'total',
                 cabecalho: 'Total',
                 alinhamento: 'direita',
-                render: (p) => (
-                  // Riscado quando cancelado: o valor existiu e não virou
-                  // dinheiro — esconder faria a linha parecer uma venda a
-                  // menos, e mostrar normal infla a soma que o olho faz.
-                  <span
-                    className={
-                      p.status === 'cancelled'
-                        ? 'font-bold text-fg-muted-token line-through'
-                        : 'font-bold'
-                    }
-                  >
-                    {formatCurrency(p.total)}
-                  </span>
-                ),
+                render: totalDoPedido,
               },
             ]}
           />

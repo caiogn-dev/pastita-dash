@@ -38,12 +38,18 @@ export interface KpiGridProps {
   itens: KpiItem[];
   /** Rótulo de seção acima do grid (ex.: "Indicadores do período"). */
   titulo?: string;
+  /**
+   * `compacto`: no celular duas colunas e cartão enxuto (StatCard `compacto`).
+   * Sem isso, cada número ocupa uma linha de tela inteira — oito números são
+   * três telas antes da lista (dono, 18/12: "desktop espremido").
+   */
+  celular?: 'empilhado' | 'compacto';
   className?: string;
 }
 
 /** Colunas pela quantidade: com o fio feito de `gap-px`, célula sobrando vira bloco cinza. */
 const COLUNAS: Record<number, string> = {
-  1: '',
+  1: 'sm:grid-cols-1',
   2: 'sm:grid-cols-2',
   3: 'sm:grid-cols-3',
   4: 'sm:grid-cols-2 xl:grid-cols-4',
@@ -53,7 +59,7 @@ const COLUNAS: Record<number, string> = {
   8: 'sm:grid-cols-2 xl:grid-cols-4',
 };
 
-export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) => {
+export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, celular = 'empilhado', className }) => {
   if (!itens.length) return null;
 
   return (
@@ -62,7 +68,18 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) =>
       {/* Uma faixa só, com fio entre os números (14/12). Quatro cartões soltos
           eram o "mosaico de caixas" que fazia toda tela parecer igual. O fio é
           o fundo da grade aparecendo pelo `gap-px`. */}
-      <div className={cn('grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-[var(--border)] shadow-repouso', COLUNAS[itens.length] ?? COLUNAS[6])}>
+      <div
+        data-celular={celular === 'compacto' ? 'compacto' : undefined}
+        className={cn(
+          'grid gap-px overflow-hidden rounded-xl bg-[var(--border)] shadow-repouso',
+          celular === 'compacto'
+            // Número ímpar no celular: o último ocupa a linha (senão sobra o
+            // bloco cinza do fio).
+            ? 'grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2'
+            : 'grid-cols-1',
+          COLUNAS[itens.length] ?? COLUNAS[6],
+        )}
+      >
         {itens.map((kpi) => (
           <StatCard
             plano
@@ -75,6 +92,7 @@ export const KpiGrid: React.FC<KpiGridProps> = ({ itens, titulo, className }) =>
             comparativo={kpi.comparativo}
             serie={kpi.serie}
             onClick={kpi.onClick}
+            compacto={celular === 'compacto'}
           />
         ))}
       </div>

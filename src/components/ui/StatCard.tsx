@@ -67,6 +67,12 @@ export interface StatCardProps {
   className?: string;
   /** Sem superfície própria: o número mora numa faixa (KpiGrid) que já é a superfície. */
   plano?: boolean;
+  /**
+   * Celular de verdade (dono, 18/12): menos respiro, número menor e a base da
+   * comparação fora do cartão (a tela a mostra uma vez, acima da grade). A
+   * definição continua impressa — é ela que diz "sem frete".
+   */
+  compacto?: boolean;
 }
 
 const VALUE_TONE: Record<StatCardTone, string> = {
@@ -93,6 +99,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   onClick,
   className,
   plano = false,
+  compacto = false,
 }) => {
   const clickable = typeof onClick === 'function';
   // Só anima com os DOIS: número cru e formatador. Um sem o outro não sabe
@@ -142,8 +149,14 @@ export const StatCard: React.FC<StatCardProps> = ({
         },
       } : {})}
       variant={plano ? 'filled' : undefined}
+      // Plano: o Card põe p-4 no corpo e o StatCard outro p-4 por fora (32px
+      // no desktop). No compacto o respiro mora numa camada só, para o
+      // celular poder encolher de verdade.
+      noPadding={compacto && plano ? true : undefined}
       className={cn(
-        'p-4 transition-colors',
+        compacto && plano ? 'p-8 max-sm:p-3' : 'p-4',
+        compacto && !plano && 'max-sm:p-3',
+        'transition-colors',
         plano && 'rounded-none bg-surface',
         clickable && 'cursor-pointer hover:bg-[var(--bg-hover)]',
         className
@@ -164,6 +177,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               // "pula" a cada atualização em tempo real — o painel parece
               // instável mesmo quando o dado está certo.
               'mt-1 font-display text-3xl font-bold leading-none tabular-nums',
+              compacto && 'max-sm:text-2xl',
               VALUE_TONE[tone]
             )}
           >
@@ -195,7 +209,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               >
                 {subiu ? '▲' : caiu ? '▼' : '='} {formatPercentValue(Math.abs(pct ?? 0))}
               </span>
-              <span className="text-fg-muted-token">{comparativo.rotulo}</span>
+              <span className={cn('text-fg-muted-token', compacto && 'max-sm:hidden')}>{comparativo.rotulo}</span>
             </>
           )}
         </p>

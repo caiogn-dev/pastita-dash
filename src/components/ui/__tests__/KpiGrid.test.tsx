@@ -41,6 +41,24 @@ describe('KpiGrid', () => {
     expect(screen.getByText('vs mês anterior')).toBeInTheDocument();
   });
 
+  it('no celular compacto: duas colunas, definição ainda impressa, base de comparação fora do cartão', () => {
+    // Um número por linha de tela inteira era o desktop espremido (dono, 18/12).
+    // A definição continua: é ela que diz "sem frete" e evita a leitura errada.
+    const { container } = render(<KpiGrid itens={KPIS} celular="compacto" />);
+    const grade = container.querySelector('.grid') as HTMLElement;
+    expect(grade).toHaveClass('grid-cols-2');
+    expect(grade).not.toHaveClass('grid-cols-1');
+    // Sem isso o shell do celular força uma coluna (index.css, .mobile-desktop-page).
+    expect(grade).toHaveAttribute('data-celular', 'compacto');
+    // Respiro do celular numa camada só: o cartão plano tinha p-4 por fora E
+    // p-4 no corpo — o max-sm:p-3 de fora sozinho deixava 28px de margem.
+    const cartao = grade.firstElementChild as HTMLElement;
+    expect(cartao).toHaveClass('max-sm:p-3');
+    expect(cartao.querySelector('.p-4')).toBeNull();
+    expect(screen.getByText('Faturamento ÷ pedidos confirmados.')).toBeInTheDocument();
+    expect(screen.getByText('vs mês anterior')).toHaveClass('max-sm:hidden');
+  });
+
   it('lista vazia não renderiza grid', () => {
     const { container } = render(<KpiGrid itens={[]} />);
     expect(container).toBeEmptyDOMElement();
