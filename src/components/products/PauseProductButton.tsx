@@ -128,7 +128,7 @@ const PauseProductButton: React.FC<PauseProductButtonProps> = ({ productId, isPa
         aria-label={nome ? `Pausar ${nome} por um tempo` : undefined}
         title="Pausar por um tempo"
         className={cn(
-          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-muted-token transition-colors',
+          'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-muted-token transition-colors',
           'hover:bg-surface-muted-token hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50',
           open && 'bg-surface-muted-token text-fg-token',
         )}
