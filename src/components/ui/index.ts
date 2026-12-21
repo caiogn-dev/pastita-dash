@@ -123,6 +123,7 @@ export type { GavetaProps } from './Gaveta';
 export { Recolhivel } from './Recolhivel';
 export type { RecolhivelProps } from './Recolhivel';
 export { FiltroRapido } from './FiltroRapido'; export type { FiltroRapidoProps, OpcaoDeFiltro } from './FiltroRapido';
+export { FiltrosNoCelular } from './FiltrosNoCelular'; export type { FiltrosNoCelularProps } from './FiltrosNoCelular';
 export { EsqueletoDoQuadro } from './EsqueletoDoQuadro'; export type { EsqueletoDoQuadroProps } from './EsqueletoDoQuadro';
 
 // ─── Moldes e peças do redesign (Onda 0, 14/12) ─────────────────────────────

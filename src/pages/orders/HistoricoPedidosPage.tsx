@@ -26,7 +26,6 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  AdjustmentsHorizontalIcon,
   ArrowDownTrayIcon,
   ReceiptPercentIcon,
 } from '@heroicons/react/24/outline';
@@ -35,7 +34,7 @@ import { ptBR } from 'date-fns/locale';
 import { dadosDoApp } from './pedidoDeApp';
 import { MarcaDoApp } from '../../components/orders/MarcaDoApp';
 
-import { AbasDeVisao, Card, Button, PageShell, KpiGrid, EmptyState, FiltroRapido, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
+import { AbasDeVisao, Card, Button, PageShell, KpiGrid, EmptyState, FiltroRapido, FiltrosNoCelular, Tabela, SearchInput, Select, SeloDeEstado, estadoDePedido } from '../../components/ui';
 import { comparativoDe, rotuloDoAnterior } from './comparativoDoHistorico';
 import { cn } from '../../utils/cn';
 import { PageLoading } from '../../components/common';
@@ -158,7 +157,6 @@ export const HistoricoPedidosPage: React.FC = () => {
   // busca quer ver o período inteiro de novo, não voltar para "30 dias".
   const hoje = periodo === 'hoje';
   // Celular: status, pagamento e canal ficam atrás do botão "Filtros".
-  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const filtrosAtivos = [status, pagamento, canal].filter(Boolean).length;
   const temFiltro = Boolean(status || pagamento || canal || busca.trim() || segmento !== 'todos');
   const limpar = () => {
@@ -348,27 +346,7 @@ export const HistoricoPedidosPage: React.FC = () => {
               }}
             />
 
-            <Button
-              variant="secondary"
-              className="md:hidden"
-              leftIcon={<AdjustmentsHorizontalIcon className="h-4 w-4" />}
-              aria-expanded={filtrosAbertos}
-              aria-controls="historico-filtros"
-              onClick={() => setFiltrosAbertos((v) => !v)}
-            >
-              Filtros
-              {filtrosAtivos > 0 && (
-                <span className="ml-1 font-display font-bold tabular-nums">{filtrosAtivos}</span>
-              )}
-            </Button>
-
-            <div
-              id="historico-filtros"
-              className={cn(
-                'flex flex-wrap items-center gap-2 max-md:w-full max-md:flex-col max-md:items-stretch',
-                !filtrosAbertos && 'max-md:hidden',
-              )}
-            >
+            <FiltrosNoCelular id="historico-filtros" ativos={filtrosAtivos}>
             <Select
               rotuloOculto="Status"
               vazio="Todos os status"
@@ -398,7 +376,7 @@ export const HistoricoPedidosPage: React.FC = () => {
                 rotulo: CANAL_LABEL[valor],
               }))}
             />
-            </div>
+            </FiltrosNoCelular>
 
             {temFiltro && (
               <Button variant="ghost" onClick={limpar}>
