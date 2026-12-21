@@ -70,7 +70,7 @@ const AvisoDoAparelho: React.FC = () => {
       <p className="flex-1 text-xs text-fg-muted-token">
         Este aparelho ainda não recebe avisos. Ligue aqui para receber neste navegador.
       </p>
-      <Button size="sm" isLoading={isLoading} onClick={() => void subscribe()}>
+      <Button size="sm" variant="outline" isLoading={isLoading} onClick={() => void subscribe()}>
         Ativar neste aparelho
       </Button>
     </div>
@@ -207,7 +207,7 @@ export const SettingsPage: React.FC = () => {
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col gap-5">
       {/* User Info */}
-      <Card title="Informações do Usuário">
+      <Card title="Sua conta">
         <div className="grid grid-cols-2 max-md:grid-cols-1 gap-4">
           <div>
             <label className="block text-sm font-medium text-fg-muted-token">Usuário</label>
@@ -231,17 +231,17 @@ export const SettingsPage: React.FC = () => {
       </Card>
 
       {/* Change Password */}
-      <Card title="Alterar Senha">
+      <Card title="Senha">
         <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
           <Input
-            label="Senha Atual"
+            label="Senha atual"
             type="password"
             required
             value={passwordForm.oldPassword}
             onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
           />
           <Input
-            label="Nova Senha"
+            label="Nova senha"
             type="password"
             required
             value={passwordForm.newPassword}
@@ -249,14 +249,14 @@ export const SettingsPage: React.FC = () => {
             helperText="Mínimo de 8 caracteres"
           />
           <Input
-            label="Confirmar Nova Senha"
+            label="Confirme a nova senha"
             type="password"
             required
             value={passwordForm.confirmPassword}
             onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
           />
-          <Button type="submit" isLoading={isChangingPassword}>
-            Alterar Senha
+          <Button type="submit" variant="outline" isLoading={isChangingPassword}>
+            Alterar senha
           </Button>
         </form>
       </Card>
@@ -265,8 +265,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* Notification Preferences */}
       <Card
-        title="Preferências de Notificação"
-        subtitle="Defina onde deseja receber alertas do sistema"
+        title="Onde avisar"
         actions={
           <Button
             onClick={handleSavePreferences}
@@ -281,11 +280,11 @@ export const SettingsPage: React.FC = () => {
           <div className="py-10">
             <Loading size="lg" />
             <p className="mt-3 text-center text-sm text-fg-muted-token">
-              Carregando preferências...
+              Carregando…
             </p>
           </div>
         ) : !preferences ? (
-          <div className="text-sm text-red-500">
+          <div className="text-sm text-danger-token">
             Não foi possível carregar as preferências de notificação.
           </div>
         ) : (
