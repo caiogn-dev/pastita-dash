@@ -135,7 +135,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           >
             <div className="flex flex-col gap-0.5">
               {title && (
-                <h3 className="text-lg font-semibold text-fg-token">{title}</h3>
+                <h3 className="text-base font-semibold text-fg-token">{title}</h3>
               )}
               {subtitle && (
                 <p className="text-sm text-fg-muted-token">{subtitle}</p>

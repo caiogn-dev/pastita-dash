@@ -486,6 +486,7 @@ export const DeliveryZonesPage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <div className="min-w-0 flex-1">
                           <SearchInput
+                            size="sm"
                             placeholder="Buscar por nome…"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}

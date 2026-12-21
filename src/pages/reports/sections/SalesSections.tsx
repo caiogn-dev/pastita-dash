@@ -75,7 +75,7 @@ export const HeatmapSection: React.FC<{ range: DateRange; enabled: boolean }> = 
               </React.Fragment>
             ))}
           </div>
-          <div className="flex items-center gap-2 mt-3 text-badge text-fg-muted-token">
+          <div className="flex items-center gap-2 mt-3 text-overline text-fg-muted-token">
             <span>menos</span>
             {[15, 35, 60, 85, 100].map((p) => (
               <span

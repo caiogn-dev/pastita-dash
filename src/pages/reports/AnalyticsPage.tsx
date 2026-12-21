@@ -55,7 +55,7 @@ const isPlanLocked = (error: unknown): boolean => {
 const UpgradeCard: React.FC = () => (
   <Card className="p-10 text-center">
     <LockClosedIcon className="w-10 h-10 mx-auto text-brand-ink" />
-    <h2 className="mt-3 text-lg font-semibold text-fg-token">Relatórios avançados são do plano Pro</h2>
+    <h2 className="mt-3 text-base font-semibold text-fg-token">Relatórios avançados são do plano Pro</h2>
     <p className="mt-1 text-sm text-fg-muted-token max-w-md mx-auto">
       Horários de pico, mapa de calor, segmentos e engenharia de cardápio.
     </p>
@@ -280,18 +280,13 @@ const AnalyticsPage: React.FC = () => {
       {/* Revenue chart */}
       <Card className="p-4">
         <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
-          <h2 className="text-lg font-semibold text-fg-token">Faturamento</h2>
-          <div className="flex gap-2">
-            {(['day', 'week', 'month'] as GroupBy[]).map((g) => (
-              <button
-                key={g}
-                onClick={() => setGroupBy(g)}
-                className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'}`}
-              >
-                {g === 'day' ? 'Dia' : g === 'week' ? 'Semana' : 'Mês'}
-              </button>
-            ))}
-          </div>
+          <h2 className="text-base font-semibold text-fg-token">Faturamento</h2>
+          <FiltroRapido<GroupBy>
+            rotulo="Agrupar por"
+            valor={groupBy}
+            onChange={setGroupBy}
+            opcoes={[{ valor: 'day', rotulo: 'Dia' }, { valor: 'week', rotulo: 'Semana' }, { valor: 'month', rotulo: 'Mês' }]}
+          />
         </div>
         {revenueLoading ? (
           <div className="flex justify-center py-16">
@@ -322,7 +317,7 @@ const AnalyticsPage: React.FC = () => {
         {/* Top Products */}
         <Card className="p-4">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-fg-token">Produtos que mais faturam</h2>
+            <h2 className="text-base font-semibold text-fg-token">Produtos que mais faturam</h2>
             <Badge tone="neutral">Top 5</Badge>
           </div>
           {productsLoading ? <Loading size="md" /> : (
@@ -339,7 +334,7 @@ const AnalyticsPage: React.FC = () => {
 
         {/* Customer Stats */}
         <Card className="p-4">
-          <h2 className="text-lg font-semibold text-fg-token mb-4">Clientes</h2>
+          <h2 className="text-base font-semibold text-fg-token mb-4">Clientes</h2>
           {customersLoading ? <Loading size="md" /> : (
             <div className="flex flex-col gap-4">
               <KpiGrid
@@ -401,18 +396,13 @@ const AnalyticsPage: React.FC = () => {
         {/* Faturamento por período (fundido da antiga aba Faturamento) */}
         <Card className="p-4">
           <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
-            <h2 className="text-lg font-semibold text-fg-token">Faturamento por período</h2>
-            <div className="flex gap-2">
-              {(['day', 'week', 'month'] as GroupBy[]).map((g) => (
-                <button
-                  key={g}
-                  onClick={() => setGroupBy(g)}
-                  className={`px-3 py-1 text-sm rounded border transition-colors ${groupBy === g ? 'bg-brand text-white border-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'}`}
-                >
-                  {g === 'day' ? 'Dia' : g === 'week' ? 'Semana' : 'Mês'}
-                </button>
-              ))}
-            </div>
+            <h2 className="text-base font-semibold text-fg-token">Faturamento por período</h2>
+            <FiltroRapido<GroupBy>
+              rotulo="Agrupar por"
+              valor={groupBy}
+              onChange={setGroupBy}
+              opcoes={[{ valor: 'day', rotulo: 'Dia' }, { valor: 'week', rotulo: 'Semana' }, { valor: 'month', rotulo: 'Mês' }]}
+            />
           </div>
           {revenueLoading ? (
             <div className="flex justify-center py-16">
@@ -434,7 +424,7 @@ const AnalyticsPage: React.FC = () => {
         </Card>
 
         <Card className="p-4">
-          <h2 className="text-lg font-semibold text-fg-token mb-4">Pedidos por dia</h2>
+          <h2 className="text-base font-semibold text-fg-token mb-4">Pedidos por dia</h2>
           {ordersLoading ? (
             <div className="flex justify-center py-16">
               <Loading size="md" />
@@ -454,7 +444,7 @@ const AnalyticsPage: React.FC = () => {
         </Card>
 
         <Card className="p-4">
-          <h2 className="text-lg font-semibold text-fg-token mb-4">Distribuição por status</h2>
+          <h2 className="text-base font-semibold text-fg-token mb-4">Distribuição por status</h2>
           {ordersLoading ? (
             <Loading size="md" />
           ) : (
@@ -475,7 +465,7 @@ const AnalyticsPage: React.FC = () => {
         <KpiCard title="Sem Estoque" value={stockReport?.summary.out_of_stock_count || 0} subtitle="Reposição urgente" tone="warning" loading={stockLoading} />
       </div>
       <Card className="p-4">
-        <h2 className="text-lg font-semibold text-fg-token mb-4">Produtos com Estoque Baixo</h2>
+        <h2 className="text-base font-semibold text-fg-token mb-4">Produtos com Estoque Baixo</h2>
         {stockLoading ? (
           <Loading size="md" />
         ) : stockReport?.low_stock_products.length === 0 ? (
@@ -518,7 +508,7 @@ const AnalyticsPage: React.FC = () => {
           volta dele, não tirá-lo. */}
       {matriz.length > 0 && (
         <Card className="p-4">
-          <h2 className="text-lg font-semibold text-fg-token mb-1">O que fazer com o cardápio</h2>
+          <h2 className="text-base font-semibold text-fg-token mb-1">O que fazer com o cardápio</h2>
           <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
             {(Object.keys(QUADRANTES) as Quadrante[]).map((chave: Quadrante) => {
               const q = QUADRANTES[chave];
@@ -569,7 +559,7 @@ const AnalyticsPage: React.FC = () => {
 
       <Card className="p-4">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-fg-token">Performance de Produtos</h2>
+          <h2 className="text-base font-semibold text-fg-token">Performance de Produtos</h2>
           <Badge tone="neutral">{productsReport?.top_products.length || 0} produtos</Badge>
         </div>
         {productsLoading ? (

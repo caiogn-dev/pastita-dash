@@ -58,7 +58,7 @@ export const ReportsFilterBar: React.FC<ReportsFilterBarProps> = ({ value, onCha
           value={value.start_date ?? ''}
           max={value.end_date || undefined}
           onChange={(e) => setCustomField('start_date', e.target.value)}
-          className={`h-8 rounded-lg border px-2.5 text-caption bg-surface text-fg-token focus:outline-none focus:ring-2 focus:ring-brand ${
+          className={`h-8 rounded-md border px-2.5 text-caption bg-surface text-fg-token focus:outline-none focus:ring-2 focus:ring-brand ${
             isCustom ? 'border-brand' : 'border-border-token'
           }`}
         />
@@ -69,7 +69,7 @@ export const ReportsFilterBar: React.FC<ReportsFilterBarProps> = ({ value, onCha
           value={value.end_date ?? ''}
           min={value.start_date || undefined}
           onChange={(e) => setCustomField('end_date', e.target.value)}
-          className={`h-8 rounded-lg border px-2.5 text-caption bg-surface text-fg-token focus:outline-none focus:ring-2 focus:ring-brand ${
+          className={`h-8 rounded-md border px-2.5 text-caption bg-surface text-fg-token focus:outline-none focus:ring-2 focus:ring-brand ${
             isCustom ? 'border-brand' : 'border-border-token'
           }`}
         />

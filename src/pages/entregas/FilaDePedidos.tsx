@@ -107,8 +107,8 @@ export const FilaDePedidos: React.FC<Props> = ({
                 </span>
                 <SeloDaMarca marca={p.marca} />
                 <IconeDoCanal canal={p.marca.canal} />
-                <span className="truncate text-badge tabular-nums text-fg-muted-token">#{numeroDaSacola(p)}</span>
-                <span className="ml-auto whitespace-nowrap text-badge text-fg-muted-token">{km(p.km)}</span>
+                <span className="truncate text-overline tabular-nums text-fg-muted-token">#{numeroDaSacola(p)}</span>
+                <span className="ml-auto whitespace-nowrap text-overline text-fg-muted-token">{km(p.km)}</span>
               </div>
               <div className="flex min-w-0 items-baseline gap-1.5 text-sm">
                 <b className="whitespace-nowrap font-semibold text-fg-token">{p.cliente || 'Cliente'}</b>
@@ -116,7 +116,7 @@ export const FilaDePedidos: React.FC<Props> = ({
               </div>
               <div className="flex min-w-0 items-center gap-1.5">
                 <NotaDoPedido pedido={p} />
-                {p.voltou && <span className="ml-auto whitespace-nowrap text-badge font-semibold text-warning-token">voltou</span>}
+                {p.voltou && <span className="ml-auto whitespace-nowrap text-overline font-semibold text-warning-token">voltou</span>}
               </div>
             </li>
           );

@@ -85,7 +85,7 @@ export const AvaliacoesDoInicio: React.FC<{ loja: string }> = ({ loja }) => {
                   </p>
                   {/* O volume junto: cada pilar tem o seu, porque responder é
                       opcional e quem retira não avalia entrega. */}
-                  <p className="mt-0.5 text-badge text-fg-muted-token">
+                  <p className="mt-0.5 text-overline text-fg-muted-token">
                     {p.total} {p.total === 1 ? 'nota' : 'notas'}
                   </p>
                 </div>

@@ -240,7 +240,7 @@ export const SignupWizard: React.FC = () => {
 
         {step === 1 && (
           <form onSubmit={submitStep1} className="space-y-4" noValidate>
-            <h2 className="text-lg font-semibold text-fg-token">Sua conta e sua loja</h2>
+            <h2 className="text-base font-semibold text-fg-token">Sua conta e sua loja</h2>
             <Input
               ref={nameRef}
               label="Seu nome *"
@@ -336,7 +336,7 @@ export const SignupWizard: React.FC = () => {
 
         {step === 2 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-fg-token">A cara da sua loja</h2>
+            <h2 className="text-base font-semibold text-fg-token">A cara da sua loja</h2>
             <p className="text-sm text-fg-muted-token">Você pode mudar tudo isso depois no painel.</p>
             <div className="grid grid-cols-2 gap-3">
               <div>

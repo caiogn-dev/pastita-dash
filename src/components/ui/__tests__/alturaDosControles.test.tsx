@@ -11,6 +11,8 @@ import { render, screen } from '@testing-library/react';
 
 import { Button } from '../Button';
 import { Input } from '../input';
+import { Select } from '../Select';
+import { Textarea } from '../Textarea';
 
 const ALTURAS = { sm: 'h-8', md: 'h-10', lg: 'h-12' } as const;
 
@@ -33,5 +35,34 @@ describe('altura dos controles', () => {
     render(<Button>ok</Button>);
 
     expect(screen.getByRole('button').className).toContain('font-semibold');
+  });
+
+  // 21/12: botão e campo com canto 10px, lista com 12px, filtro com 12px — o
+  // DESIGN manda 8 para todo controle ("controle 8 · rounded-md"). Lado a lado
+  // numa barra, três cantos diferentes leem como três fornecedores.
+  it('botão, campo, lista e texto longo têm o canto do controle (8px)', () => {
+    render(
+      <>
+        <Button>ok</Button>
+        <Input aria-label="campo" />
+        <Select rotuloOculto="lista" valor="" onMudar={() => {}} opcoes={[{ valor: 'a', rotulo: 'A' }]} />
+        <Textarea aria-label="texto" />
+      </>,
+    );
+    expect(screen.getByRole('button').className).toMatch(/\brounded-md\b/);
+    expect(screen.getByLabelText('campo').className).toMatch(/\brounded-[lr]-md\b/);
+    expect(screen.getByLabelText('lista').className).toMatch(/\brounded-md\b/);
+    expect(screen.getByLabelText('texto').className).toMatch(/\brounded-md\b/);
+  });
+
+  it('lista tem a altura do campo do mesmo tamanho', () => {
+    render(
+      <>
+        <Select rotuloOculto="normal" valor="" onMudar={() => {}} opcoes={[]} />
+        <Select rotuloOculto="baixa" tamanho="sm" valor="" onMudar={() => {}} opcoes={[]} />
+      </>,
+    );
+    expect(screen.getByLabelText('normal').className).toContain('h-10');
+    expect(screen.getByLabelText('baixa').className).toContain('h-8');
   });
 });

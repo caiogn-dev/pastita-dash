@@ -200,6 +200,7 @@ export function TabelaIndexada<T, A extends string = string>({
             <div className="w-full sm:w-72">
               <SearchInput
                 ref={buscaRef}
+                size="sm"
                 value={busca ?? ''}
                 onChange={(e) => onBuscar?.(e.target.value)}
                 placeholder={`${placeholderDaBusca} ( / )`}
@@ -213,6 +214,7 @@ export function TabelaIndexada<T, A extends string = string>({
             {acoesDaBarra}
             <Segmentado
               rotulo="Densidade da tabela"
+              tamanho="sm"
               soIcone
               opcoes={OPCOES_DE_DENSIDADE}
               valor={densidadeAtual}

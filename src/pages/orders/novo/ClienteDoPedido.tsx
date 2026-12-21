@@ -52,7 +52,7 @@ export function ClienteDoPedido({ wiz, onEscolhido }: { wiz: NewOrderWizard; onE
             <p className="flex items-center gap-2 truncate text-base font-semibold text-fg-token">
               <span className="truncate">{c.name || 'Cliente novo'}</span>
               {novo && (
-                <span className="shrink-0 rounded-full bg-info-soft px-2 py-0.5 text-badge font-semibold text-info-token">Novo</span>
+                <span className="shrink-0 rounded-full bg-info-soft px-2 py-0.5 text-overline font-semibold text-info-token">Novo</span>
               )}
             </p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-fg-muted-token">

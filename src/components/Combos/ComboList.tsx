@@ -11,7 +11,7 @@ import {
   EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
-import { FalhaAoCarregar, SearchInput, Switch } from '../ui';
+import { FalhaAoCarregar, FiltroRapido, SearchInput, Switch } from '../ui';
 import type { StoreCombo } from '../../services/storesApi';
 import { formatCurrency } from '../../utils/formatters';
 
@@ -159,26 +159,16 @@ export const ComboList: React.FC<ComboListProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-[220px] flex-1">
-          <SearchInput value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar combos" />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-[220px] flex-1 sm:max-w-xs">
+          <SearchInput size="sm" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar combos" />
         </div>
-        <div className="flex gap-2" role="tablist" aria-label="Filtro">
-          {FILTROS.map(f => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={filtro === f.id}
-              onClick={() => setFiltro(f.id)}
-              className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                filtro === f.id ? 'border-brand bg-brand text-on-brand' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
-              }`}
-            >
-              {f.rotulo} <span className="opacity-70">{contagem[f.id]}</span>
-            </button>
-          ))}
-        </div>
+        <FiltroRapido<Filtro>
+          rotulo="Filtro"
+          valor={filtro}
+          onChange={setFiltro}
+          opcoes={FILTROS.map(f => ({ valor: f.id, rotulo: f.rotulo, contagem: contagem[f.id] }))}
+        />
       </div>
 
       {falhou && combos.length === 0 ? (

@@ -144,7 +144,7 @@ export const BannersSection: React.FC<BannersSectionProps> = ({ storeId, embutid
     <Card className="p-6">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-medium text-fg-token">Banners do cardápio</h3>
+          <h3 className="text-base font-semibold text-fg-token">Banners do cardápio</h3>
           <p className="text-sm text-fg-muted-token">
             Até {MAXIMO_DE_BANNERS} cards quadrados girando no topo (3 na tela no computador, 1 no celular). Com uma imagem só, ela se repete.
           </p>

@@ -695,7 +695,7 @@ const MessageBubbleImpl: React.FC<MessageBubbleProps> = ({
 
         {/* Footer com timestamp e status */}
         <div className="flex items-center justify-end gap-1 px-3 pb-2">
-          <span className="text-badge text-fg-muted-token">
+          <span className="text-overline text-fg-muted-token">
             {(() => {
               try {
                 return createdAt ? format(new Date(createdAt), 'HH:mm', { locale: ptBR }) : '--:--';

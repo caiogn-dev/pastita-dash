@@ -256,7 +256,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ rotulo, acoes, className
             setAberto(true);
           }
         }}
-        className="rounded p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="rounded-md p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <EllipsisVerticalIcon className="h-5 w-5" />
       </button>

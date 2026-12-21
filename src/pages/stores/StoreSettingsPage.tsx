@@ -410,7 +410,7 @@ export const StoreSettingsPage: React.FC = () => {
             {aba === 'loja' && (
               <>
                 <Card className="p-6">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+                  <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
                     <BuildingStorefrontIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
                     Informações da loja
                   </h2>
@@ -431,7 +431,7 @@ export const StoreSettingsPage: React.FC = () => {
                 </Card>
 
                 <Card className="p-6">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+                  <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
                     <MapPinIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
                     Localização
                   </h2>
@@ -508,14 +508,14 @@ export const StoreSettingsPage: React.FC = () => {
         {/* Entrega/retirada e o prazo foram para Configurações → Entrega
             (26/10): "entrega" era meia tela aqui e meia lá. */}
         <Card className="p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
             <ClockIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
             Horários de funcionamento
           </h2>
           <HorariosDaSemana dias={DAYS} horas={operatingHours} padrao={DEFAULT_HOURS} onChange={setOperatingHours} />
         </Card>
         <Card className="p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
             <PauseCircleIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
             Pausas programadas
           </h2>
@@ -524,7 +524,7 @@ export const StoreSettingsPage: React.FC = () => {
         {/* Copiado para o pedido quando entra em preparo: vira o "pronto às"
             do quadro, que marca ATRASADO quando passa. 0 desliga. */}
         <Card className="p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
             <ClockIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
             Tempo de preparo
           </h2>
@@ -541,7 +541,7 @@ export const StoreSettingsPage: React.FC = () => {
         </Card>
         <AgendamentoCampos valor={agendamento} onChange={setAgendamento} horas={operatingHours} />
         <Card className="p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
             <SparklesIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
             Ocasião
           </h2>
@@ -552,7 +552,7 @@ export const StoreSettingsPage: React.FC = () => {
 
             {aba === 'rastreamento' && (
               <Card className="p-6">
-                <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg-token">
+                <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-fg-token">
                   <ChartBarIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
                   Anúncios no Facebook e Instagram
                 </h2>
@@ -592,7 +592,7 @@ export const StoreSettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <h2 className="mb-4 mt-6 flex items-center gap-2 border-t border-border-token pt-5 text-lg font-semibold text-fg-token">
+                <h2 className="mb-4 mt-6 flex items-center gap-2 border-t border-border-token pt-5 text-base font-semibold text-fg-token">
                   <ChartBarIcon className="h-5 w-5 text-fg-muted-token" aria-hidden />
                   Gravação das visitas (Clarity)
                 </h2>

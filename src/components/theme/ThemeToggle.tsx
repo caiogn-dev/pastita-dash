@@ -12,7 +12,7 @@ export function ThemeToggle() {
       // Tokens do CROMO, não paleta crua: este botão vive dentro da barra, que
       // muda de cor com o tema. Com `text-gray-500` fixo ele ficava invisível
       // sobre a barra escura, e com branco fixo some sobre a clara.
-      className="rounded-md p-2 text-chrome-muted transition-colors hover:bg-chrome-hover hover:text-chrome-fg"
+      className="grid h-8 w-8 place-items-center rounded-md text-chrome-muted transition-colors hover:bg-chrome-hover hover:text-chrome-fg"
     >
       {isDark
         ? <SunIcon className="w-5 h-5" />

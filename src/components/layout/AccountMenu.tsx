@@ -68,7 +68,7 @@ export const AccountMenu: React.FC = () => {
         ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         aria-label="Menu da conta"
-        className="flex items-center gap-1.5 rounded-md p-0.5 transition-colors hover:bg-chrome-hover"
+        className="flex h-8 items-center gap-1.5 rounded-md px-1 transition-colors hover:bg-chrome-hover"
       >
         <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-brand">
           <span className="text-badge font-semibold text-on-brand">{initial}</span>
@@ -84,7 +84,7 @@ export const AccountMenu: React.FC = () => {
           style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 9999 }}
           className="w-56 bg-surface border border-border-token rounded-xl shadow-2xl py-1"
         >
-          <p className="px-3 pt-2 pb-1 text-badge font-semibold text-fg-token truncate">
+          <p className="px-3 pt-2 pb-1 text-overline font-semibold text-fg-token truncate">
             {store?.name || 'Cardapidex'}
           </p>
           {ACCOUNT_LINKS.map((l) => {

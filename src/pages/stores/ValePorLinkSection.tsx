@@ -167,7 +167,7 @@ export const ValePorLinkSection: React.FC<ValePorLinkSectionProps> = ({
 
   return (
     <Card className="p-6">
-      <h3 className="mb-4 text-lg font-medium text-fg-token">Vale cobrado por QR Code</h3>
+      <h3 className="mb-4 text-base font-semibold text-fg-token">Vale cobrado por QR Code</h3>
       {corpo}
     </Card>
   );

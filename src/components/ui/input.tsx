@@ -82,7 +82,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex">
           {leftAddon && (
-            <span className="inline-flex items-center px-3 rounded-l border border-r-0 border-border-input bg-surface-2 text-fg-muted-token text-sm">
+            <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-border-input bg-surface-2 text-fg-muted-token text-sm">
               {leftAddon}
             </span>
           )}
@@ -142,8 +142,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 sizes[size],
 
                 // Cantos retos (com addons)
-                leftAddon ? 'rounded-l-none' : 'rounded-l',
-                rightAddon ? 'rounded-r-none' : 'rounded-r',
+                leftAddon ? 'rounded-l-none' : 'rounded-l-md',
+                rightAddon ? 'rounded-r-none' : 'rounded-r-md',
 
                 // Padding p/ ícones
                 left && 'pl-10',
@@ -170,7 +170,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </div>
 
           {rightAddon && (
-            <span className="inline-flex items-center px-3 rounded-r border border-l-0 border-border-token bg-surface-2 text-fg-muted-token text-sm">
+            <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-border-token bg-surface-2 text-fg-muted-token text-sm">
               {rightAddon}
             </span>
           )}

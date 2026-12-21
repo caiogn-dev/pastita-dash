@@ -397,7 +397,7 @@ const Bolinha: React.FC = () => {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={`truncate text-sm text-fg-token ${c.unread_count ? 'font-bold' : 'font-medium'}`}>{nomeDe(c)}</span>
-                        <span className="shrink-0 text-badge text-fg-muted-token">{formatConversationTime(c.last_message_at)}</span>
+                        <span className="shrink-0 text-overline text-fg-muted-token">{formatConversationTime(c.last_message_at)}</span>
                       </span>
                       <span className="flex items-center justify-between gap-2">
                         <span className="truncate text-xs text-fg-muted-token">{c.last_message_preview}</span>

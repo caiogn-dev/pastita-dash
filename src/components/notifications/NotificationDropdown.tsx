@@ -146,7 +146,7 @@ export const NotificationDropdown: React.FC = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Notificações"
-        className="relative rounded-md p-2 text-chrome-muted transition-colors hover:bg-chrome-hover hover:text-chrome-fg"
+        className="relative grid h-8 w-8 place-items-center rounded-md text-chrome-muted transition-colors hover:bg-chrome-hover hover:text-chrome-fg"
       >
         <BellIcon className="w-5 h-5" />
         {unreadCount > 0 && (

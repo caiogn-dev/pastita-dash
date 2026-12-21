@@ -194,7 +194,7 @@ const PainelDaMarca: React.FC<{
                   <>
                     <span className="truncate text-sm text-fg-muted-token">ainda sem pedido</span>
                     {/* Só sem nome o código aparece: é o único jeito de saber qual é. */}
-                    <span className="truncate font-mono text-badge text-fg-muted-token">{codigo}</span>
+                    <span className="truncate font-mono text-overline text-fg-muted-token">{codigo}</span>
                   </>
                 )}
               </span>

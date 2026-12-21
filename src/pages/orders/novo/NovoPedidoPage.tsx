@@ -263,7 +263,7 @@ export const NovoPedidoPage: React.FC = () => {
                   <span className="flex items-end justify-between gap-2">
                     <span className="text-sm font-semibold tabular-nums text-fg-token">{formatCurrency(precoVigenteDoProduto(p))}</span>
                     {selo && (
-                      <span className={cn('rounded-full px-2 py-0.5 text-badge font-semibold', TOM_DO_SELO[selo.tom])}>
+                      <span className={cn('rounded-full px-2 py-0.5 text-overline font-semibold', TOM_DO_SELO[selo.tom])}>
                         {selo.texto}
                       </span>
                     )}
@@ -361,7 +361,7 @@ export const NovoPedidoPage: React.FC = () => {
 
           <section aria-label={PASSOS[indice].rotulo} className="flex-1 p-4 sm:p-5">
             <header className="mb-4 flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-semibold text-fg-token">{PASSOS[indice].pergunta}</h2>
+              <h2 className="text-base font-semibold text-fg-token">{PASSOS[indice].pergunta}</h2>
               <span className="shrink-0 text-xs tabular-nums text-fg-muted-token">{indice + 1}/{PASSOS.length}</span>
             </header>
             {passo === 'cliente' && (

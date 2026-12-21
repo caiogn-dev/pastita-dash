@@ -164,7 +164,7 @@ export const BalaoDeWhatsApp: React.FC<BalaoDeWhatsAppProps> = ({
                 {rodape && (
                   <p className="mt-1 break-words text-caption text-fg-muted-token">{rodape}</p>
                 )}
-                <p className="mt-0.5 text-right text-badge tabular-nums text-fg-muted-token">
+                <p className="mt-0.5 text-right text-overline tabular-nums text-fg-muted-token">
                   {horario ?? horaAgora()}
                 </p>
               </div>

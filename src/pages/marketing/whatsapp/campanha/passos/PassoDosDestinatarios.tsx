@@ -64,7 +64,7 @@ export const PassoDosDestinatarios: React.FC<Props> = ({
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h2 className="text-lg font-semibold text-fg-token">Escolha quem recebe</h2>
+        <h2 className="text-base font-semibold text-fg-token">Escolha quem recebe</h2>
       </header>
 
       <SeletorDeAudiencia

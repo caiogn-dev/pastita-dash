@@ -56,7 +56,7 @@ export const StoreScoreSection: React.FC<{ range: DateRange; enabled: boolean }>
           <div className="absolute inset-0 grid place-items-center rotate-0">
             <div className="text-center">
               <p className="text-3xl font-bold tabular-nums text-fg-token leading-none">{d?.score ?? 0}</p>
-              <p className="text-badge text-fg-muted-token">de 100</p>
+              <p className="text-overline text-fg-muted-token">de 100</p>
             </div>
           </div>
         </div>

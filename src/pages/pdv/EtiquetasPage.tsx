@@ -932,7 +932,7 @@ const EtiquetasPage: React.FC = () => {
                     </Button>
                     <input
                       type="number" inputMode="numeric" min={0} max={999}
-                      className="controle h-9 w-16 px-1 text-center tabular-nums"
+                      className="controle h-8 w-16 px-1 text-center tabular-nums"
                       value={n}
                       onChange={(e) => setProductQty(c.product.id, Number(e.target.value) || 0)}
                       aria-label={`Quantidade de etiquetas de ${c.product.name}`}
