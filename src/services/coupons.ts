@@ -7,7 +7,8 @@ export interface Coupon {
   store_name?: string | null;
   code: string;
   description: string;
-  discount_type: 'percentage' | 'fixed';
+  /** `free_delivery` zera o frete e não desconta do subtotal (roleta, 11/12). */
+  discount_type: 'percentage' | 'fixed' | 'free_delivery';
   discount_value: number;
   min_purchase: number;
   max_discount: number | null;
@@ -34,7 +35,7 @@ export interface CreateCoupon {
   store?: string | null;
   code: string;
   description?: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_delivery';
   discount_value: number;
   min_purchase?: number;
   max_discount?: number | null;
@@ -56,7 +57,7 @@ export interface UpdateCoupon {
   store?: string | null;
   code?: string;
   description?: string;
-  discount_type?: 'percentage' | 'fixed';
+  discount_type?: 'percentage' | 'fixed' | 'free_delivery';
   discount_value?: number;
   min_purchase?: number;
   max_discount?: number | null;
@@ -87,7 +88,7 @@ export interface CouponFilters {
   is_active?: boolean;
   /** true: só cupons com validade vencida. */
   expired?: boolean;
-  discount_type?: 'percentage' | 'fixed';
+  discount_type?: 'percentage' | 'fixed' | 'free_delivery';
   search?: string;
   page?: number;
   page_size?: number;

@@ -79,7 +79,7 @@ export { AcaoCard } from './AcaoCard';
 export type { AcaoCardProps } from './AcaoCard';
 export { estadoDePagamento, estadoDeCampanha, estadoDePedido, tomDoPrazo, estadoDeEnvio } from './estados';
 export { estadoDeCliente, estadoDeSegmento, estadoDeSaude } from './estados';
-export { estadoDeCupom } from './estados';
+export { estadoDeCupom } from './estados'; export type { CupomParaEstado } from './estados';
 export { estadoDeAutomacao, estadoDeConversa, modoDeAtendimento, estadoDeNota } from './estados';
 export type { Estado, Prazo, EstadoDeSegmento } from './estados';
 export { FalhaAoCarregar } from './FalhaAoCarregar';

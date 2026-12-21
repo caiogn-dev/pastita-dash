@@ -6,16 +6,18 @@ import { formatCurrency } from '../../utils/formatters';
 
 interface CupomDivulgavel {
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_delivery';
   discount_value: number;
   min_purchase?: number;
   valid_until?: string;
 }
 
 export const textoDeDivulgacao = (cupom: CupomDivulgavel, linkDoCardapio: string | null): string => {
-  const desconto = cupom.discount_type === 'percentage'
-    ? `${Number(cupom.discount_value)}% de desconto`
-    : `${formatCurrency(Number(cupom.discount_value))} de desconto`;
+  const desconto = cupom.discount_type === 'free_delivery'
+    ? 'frete grátis'
+    : cupom.discount_type === 'percentage'
+      ? `${Number(cupom.discount_value)}% de desconto`
+      : `${formatCurrency(Number(cupom.discount_value))} de desconto`;
   const minimo = Number(cupom.min_purchase) > 0
     ? ` em pedidos a partir de ${formatCurrency(Number(cupom.min_purchase))}`
     : '';
