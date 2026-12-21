@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { conversationsService, type ContextoDoBot } from '../../services/conversations';
+import { usePolling } from '../../hooks/usePolling';
 import { useChatStore } from '../../stores/chatStore';
 import type { Conversation } from '../../types';
 
@@ -50,11 +51,8 @@ export function useContextoDoBot(conversationId: string | null, ativo: boolean, 
   useEffect(() => {
     if (!ativo || !conversationId) return;
     void buscar();
-    const t = setInterval(() => {
-      if (typeof document === 'undefined' || !document.hidden) void buscar();
-    }, REFRESCO_MS);
-    return () => clearInterval(t);
   }, [ativo, conversationId, buscar]);
+  usePolling(buscar, REFRESCO_MS, ativo && !!conversationId);
 
   // Mensagem nova pelo WebSocket: o bot pode ter anotado algo.
   const primeiroGatilho = useRef(true);

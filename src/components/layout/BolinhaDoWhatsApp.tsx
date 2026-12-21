@@ -28,6 +28,7 @@ import { getErrorMessage } from '../../services';
 import { useWhatsAppWsContext } from '../../context/WhatsAppWsContext';
 import { useChatStore } from '../../stores/chatStore';
 import { useStore } from '../../hooks/useStore';
+import { usePolling } from '../../hooks/usePolling';
 import { useIsMobileViewport } from '../../mobile/useIsMobileViewport';
 import { MessageBubble } from '../chat/MessageBubble';
 import { messageToBubbleProps } from '../chat/messageToBubbleProps';
@@ -205,17 +206,26 @@ const Bolinha: React.FC = () => {
   const conversa = conversas.find((c) => c.id === conversaId) ?? null;
 
   // Lista da loja: carrega ao entrar e a cada 60 s (o WebSocket cuida do resto).
+  // Resposta de loja anterior não sobrescreve a atual.
+  // Também vale como guarda de desmontagem: ao sair, a resposta atrasada não
+  // escreve no store compartilhado com o Inbox.
+  const slugAtual = useRef<string | null | undefined>(null);
+  useEffect(() => {
+    slugAtual.current = storeSlug;
+    return () => { slugAtual.current = null; };
+  }, [storeSlug]);
+  const carregarLista = useCallback(() => {
+    if (!storeSlug) return undefined;
+    return conversationsService
+      .getConversations({ store: storeSlug, page: 1, page_size: QUANTAS })
+      .then((r) => { if (slugAtual.current === storeSlug) useChatStore.getState().setConversations(r?.results ?? []); })
+      .catch(() => { /* bolinha sem lista: segue o painel */ });
+  }, [storeSlug]);
   useEffect(() => {
     if (!storeSlug) return;
-    let vivo = true;
-    const carregar = () => conversationsService
-      .getConversations({ store: storeSlug, page: 1, page_size: QUANTAS })
-      .then((r) => { if (vivo) useChatStore.getState().setConversations(r?.results ?? []); })
-      .catch(() => { /* bolinha sem lista: segue o painel */ });
-    void carregar();
-    const t = setInterval(() => { if (!document.hidden) void carregar(); }, 60_000);
-    return () => { vivo = false; clearInterval(t); };
-  }, [storeSlug]);
+    void carregarLista();
+  }, [storeSlug, carregarLista]);
+  usePolling(carregarLista, 60_000, !!storeSlug);
 
   // Conversa aberta: assina o canal e segura a seleção (WS não conta como não lida).
   useEffect(() => {
