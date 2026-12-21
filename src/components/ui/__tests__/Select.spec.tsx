@@ -127,4 +127,14 @@ describe('spec: campo de escolha', () => {
       expect(classes).not.toMatch(/indigo|primary-500/);
     });
   });
+
+  describe('tamanho da barra de filtros', () => {
+    it('`sm` tira a folga vertical: o index.css dá 8px em cima e embaixo a todo select, e 16px + a linha não cabem em 32px (o texto saía cortado)', () => {
+      render(<Select rotuloOculto="Nota" tamanho="sm" valor="" vazio="Todas as notas" onMudar={jest.fn()} opcoes={OPCOES} />);
+
+      const classes = screen.getByLabelText('Nota').className;
+      expect(classes).toMatch(/\bh-8\b/);
+      expect(classes).toMatch(/\bpy-0\b/);
+    });
+  });
 });

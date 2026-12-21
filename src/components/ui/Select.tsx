@@ -76,7 +76,9 @@ export const Select: React.FC<SelectProps> = ({
         onChange={(e) => onMudar(e.target.value)}
         className={cn(
           'w-full rounded-md border px-3 text-sm text-fg-token transition-colors',
-          tamanho === 'sm' ? 'h-8' : 'h-10',
+          // py-0 no sm: o index.css dá 8px de folga vertical a todo select, e
+          // 16px + a linha de 21px não cabem em 32px (texto cortado, 21/12).
+          tamanho === 'sm' ? 'h-8 py-0' : 'h-10',
           // `bg-surface` e não `bg-transparent`: transparente herda o fundo de
           // onde estiver, e a lista nativa fica sem contraste garantido.
           'bg-surface',
