@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { ordersService } from '../../services/orders';
-import { productsService } from '../../services/products';
-import type { Product } from '../../services/products';
+import { useProdutosDaLoja } from './newOrder/useProdutosDaLoja';
 import { SeletorDeFaixa } from './agendamento/SeletorDeFaixa';
 import type { Order, OrderItemOp } from '../../types';
 import { Campo, Gaveta, Input, Segmentado } from '../ui';
@@ -60,7 +59,9 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
     })),
   );
   const [addedOps, setAddedOps] = useState<OrderItemOp[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  // Cardápio inteiro, todas as páginas: com uma página de 40 em ordem
+  // alfabética, tudo depois do "Palmito" sumia do seletor (dono, 21/12).
+  const { produtos: products, carregando } = useProdutosDaLoja(order.store ?? '');
   const [newItemQty, setNewItemQty] = useState(1);
   const [discount, setDiscount] = useState(String(order.discount ?? 0));
   const [discountReason, setDiscountReason] = useState(order.manual_discount_reason ?? '');
@@ -75,14 +76,6 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
   const [erroDeEndereco, setErroDeEndereco] = useState('');
   const [erroDoAgendamento, setErroDoAgendamento] = useState('');
 
-  useEffect(() => {
-    const storeId = order.store;
-    if (!storeId) return;
-    productsService
-      .getProducts({ store: storeId, is_active: true, page_size: 40, ordering: 'name' })
-      .then((res) => setProducts(res.results))
-      .catch(() => { /* non-blocking */ });
-  }, [order]);
 
   const addProduct = (productId: string) => {
     if (!productId) return;
@@ -285,7 +278,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
                   disabled={products.length === 0}
                   onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}
                 >
-                  <option value="">{products.length === 0 ? 'Carregando...' : '— selecionar produto —'}</option>
+                  <option value="">{carregando ? 'Carregando...' : '— selecionar produto —'}</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}

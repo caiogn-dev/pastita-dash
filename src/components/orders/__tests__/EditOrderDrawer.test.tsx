@@ -9,6 +9,9 @@ jest.mock('../../../services/orders', () => ({
     adjustOrder: jest.fn().mockResolvedValue({}),
   },
 }));
+jest.mock('../../../services/storesApi', () => ({
+  getCombos: jest.fn().mockResolvedValue({ results: [] }),
+}));
 jest.mock('../../../services/products', () => ({
   productsService: {
     getProducts: jest.fn().mockResolvedValue({
