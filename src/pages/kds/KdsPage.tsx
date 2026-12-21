@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeftIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useRootStore, resolveStoreKey } from '../../stores/rootStore';
 import { useRealTimeOrders } from '../../hooks/useRealTimeOrders';
+import { useAgora } from '../../hooks/useAgora';
 import { updateOrderStatus, getOrders } from '../../services/storesApi';
 import type { StoreOrder } from '../../services/storesApi';
 import { KDS_COLUMNS, groupKdsOrders, proximoPassoDoKds } from './kdsColumns';
@@ -34,7 +35,7 @@ const elapsedMinutes = (iso: string, now: number) =>
 const KdsPage: React.FC = () => {
   const { storeId } = useParams<{ storeId: string }>();
   const nomeDaLoja = useRootStore((st) => st.stores.find((l) => l.id === storeId || l.slug === storeId)?.name);
-  const [now, setNow] = useState(() => Date.now());
+  const now = useAgora(30_000);
   const [advancing, setAdvancing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -75,10 +76,6 @@ const KdsPage: React.FC = () => {
   }, [storeId, reloadKey]);
 
   // Relógio dos cards (minuto a minuto)
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(interval);
-  }, []);
 
   const grouped = useMemo(() => groupKdsOrders(storeOrders), [storeOrders]);
 

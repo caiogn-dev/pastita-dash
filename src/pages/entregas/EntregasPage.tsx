@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { ConfirmModal, FalhaAoCarregar, FiltroRapido, PageShell, SearchInput, Skeleton } from '../../components/ui';
 import { marcarBotaoNoRodape } from '../../components/ui/gavetaAberta';
 import { useStore } from '../../hooks';
+import { useAgora } from '../../hooks/useAgora';
 import { getErrorMessage } from '../../services/api';
 import {
   entregasService, type DiaDasEntregas, type EntregasDoDia, type ParadaDaRota, type RotaDaCasa,
@@ -50,7 +51,8 @@ export const EntregasPage: React.FC = () => {
   const [ocupadas, setOcupadas] = useState<Set<string>>(new Set());
   const [refazendo, setRefazendo] = useState(false);
   const [aCancelar, setACancelar] = useState<RotaDaCasa | null>(null);
-  const [agora, setAgora] = useState(() => new Date());
+  const agoraMs = useAgora(5_000);
+  const agora = useMemo(() => new Date(agoraMs), [agoraMs]);
   // Ref e não estado: mexer no rascunho não deve refazer a conciliação.
   const tocado = useRef(false);
   const atual = useRef<RotaRascunho[]>([]);
@@ -70,11 +72,6 @@ export const EntregasPage: React.FC = () => {
   // "Enviar as N rotas" mora no pé da coluna da direita: a bolinha do
   // WhatsApp sobe enquanto a tela está aberta (18/12).
   useEffect(() => marcarBotaoNoRodape(), []);
-
-  useEffect(() => {
-    const t = window.setInterval(() => setAgora(new Date()), 5_000);
-    return () => window.clearInterval(t);
-  }, []);
 
   // Dia trocado: o rascunho de hoje não vale para amanhã.
   useEffect(() => {
