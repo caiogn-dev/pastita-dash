@@ -71,7 +71,7 @@ export function StepConfirmar({
       {/* Summary rows */}
       {onEditItems && (
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-widest text-fg-muted-token">
+          <span className="text-caption font-medium text-fg-muted-token">
             Resumo
           </span>
           <button
@@ -196,7 +196,7 @@ export function StepConfirmar({
 
       {/* Payment method */}
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-widest text-fg-muted-token mb-2">
+        <label className="block text-caption font-medium text-fg-muted-token mb-2">
           Forma de pagamento
         </label>
         <div className="grid grid-cols-2 gap-2">

@@ -88,7 +88,7 @@ const MenuDownloads: React.FC<Props> = ({
   );
 
   const grupo = (titulo: string) => (
-    <div className="px-3 pt-2.5 pb-1 text-[0.68rem] font-semibold uppercase tracking-wide text-fg-muted">
+    <div className="px-3 pt-2.5 pb-1 text-caption font-medium text-fg-muted">
       {titulo}
     </div>
   );

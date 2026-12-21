@@ -382,7 +382,7 @@ export const MetasPage: React.FC = () => {
         {aberto && (
           <div className="flex min-w-0 flex-col gap-6">
             <section aria-label="Objetivo" className="flex flex-col gap-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted-token">
+              <p className="text-caption font-medium text-fg-muted-token">
                 Objetivo de {nomeDoMes(metas.mes)} · {aberto.nome}
               </p>
               <ObjetivoEditavel

@@ -658,7 +658,13 @@ export const OrderDetailContent: React.FC<OrderDetailContentProps> = ({
         className={cn('order-3 flex w-full items-center gap-1', variant === 'page' && 'sm:order-none sm:w-auto')}
       >
         {navegacao}
-        <BotaoDeImprimir onImprimir={imprimir} ocupado={imprimindoRapido} menuAbaixo soIcone />
+        <BotaoDeImprimir
+          onImprimir={imprimir}
+          ocupado={imprimindoRapido}
+          menuAbaixo
+          alinharMenu={variant === 'modal' ? 'esquerda' : 'direita'}
+          soIcone
+        />
         {zap && (
           <a
             href={`https://wa.me/${zap}`}

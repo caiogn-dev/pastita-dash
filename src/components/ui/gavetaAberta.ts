@@ -35,3 +35,36 @@ export function useGavetaAberta(): boolean {
     () => false,
   );
 }
+
+// ── Botão no rodapé ─────────────────────────────────────────────────────────
+// Tela sem gaveta cujo botão principal mora no canto de baixo à direita
+// (Entregas: "Enviar as N rotas", 18/12). A bolinha não some — o lojista
+// responde cliente enquanto monta rota —, só sobe acima do botão.
+
+let rodapes = 0;
+const ouvintesDoRodape = new Set<() => void>();
+const avisarRodape = () => ouvintesDoRodape.forEach((ouvinte) => ouvinte());
+
+/** Marca a tela com botão no rodapé; devolve o "saiu" (cleanup de efeito). */
+export function marcarBotaoNoRodape(): () => void {
+  rodapes += 1;
+  avisarRodape();
+  let saiu = false;
+  return () => {
+    if (saiu) return;
+    saiu = true;
+    rodapes = Math.max(0, rodapes - 1);
+    avisarRodape();
+  };
+}
+
+export function useBotaoNoRodape(): boolean {
+  return useSyncExternalStore(
+    (ouvinte) => {
+      ouvintesDoRodape.add(ouvinte);
+      return () => { ouvintesDoRodape.delete(ouvinte); };
+    },
+    () => rodapes > 0,
+    () => false,
+  );
+}

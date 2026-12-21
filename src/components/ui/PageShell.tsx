@@ -9,12 +9,17 @@
  * A ORDEM DOS BLOCOS É O CONTRATO, e ela responde às perguntas do operador
  * na sequência em que ele as faz:
  *
- *   trilha    → "onde eu estou?"
- *   título    → "o que é esta tela?"
- *   descrição → "para que ela serve?"
- *   ações     → "o que posso fazer aqui?"
+ *   trilha    → "onde eu estou?" — e o último elo É o título ("o que é esta
+ *               tela?"): "Relatórios › Operação", numa linha só (dono, 18/12:
+ *               "tirar o título e deixar apenas o navegador… sem título
+ *               embaixo, tire o espaçamento"). Antes o título repetia o último
+ *               elo num h1 grande logo abaixo.
+ *   ações     → "o que posso fazer aqui?" — na MESMA linha, à direita
  *   filtros   → "sobre quais dados?"
  *   conteúdo  → os dados
+ *
+ * A `descricao` não ocupa a tela (regra "botão fala, sem manual"): vira a
+ * dica do título, para quem passar o mouse.
  *
  * Ações ficam ao lado do título (não embaixo dos filtros) porque são sobre a
  * PÁGINA; filtros ficam na faixa própria porque são sobre os DADOS. Misturar
@@ -97,6 +102,29 @@ export const PageShell: React.FC<PageShellProps> = ({
   const temTrilha = Boolean(trilha && trilha.length > 0);
   const quadro = variante === 'quadro';
 
+  // O título ocupa o lugar do último elo quando o elo é a própria página
+  // (sem href). Elo-página com o mesmo nome do título também sai: o menu de
+  // Pedidos devolve "Pedidos › Pedidos" (seção e item).
+  const mesmo = (a: string) => a.trim().toLowerCase() === titulo.trim().toLowerCase();
+  const elos = (trilha ?? []).filter((e, i, todos) => e.href || (i < todos.length - 1 && !mesmo(e.rotulo)));
+
+  const tituloDaPagina = (
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <h1
+        title={descricao}
+        className={cn(
+          // `font-display` é a letra da comanda (Sofia Sans Condensed desde
+          // 15/12, DESIGN.md). Peso 700, sem tracking negativo.
+          'font-display font-bold leading-tight text-fg-token',
+          quadro ? 'text-lg' : 'text-xl',
+        )}
+      >
+        {titulo}
+      </h1>
+      {selo}
+    </div>
+  );
+
   return (
     // Sem padding externo: quem espaça é o <main> da casca. Duplicar aqui
     // dobraria a margem nas páginas que já usam o shell.
@@ -106,23 +134,24 @@ export const PageShell: React.FC<PageShellProps> = ({
         // O quadro precisa saber até onde pode crescer: sem `h-full` e
         // `min-h-0`, as colunas do kanban ficam com a altura do conteúdo e
         // aparece rolagem dupla, com o rodapé da coluna fora da tela.
-        quadro ? 'h-full min-h-0 gap-2' : 'gap-5',
+        quadro ? 'h-full min-h-0 gap-2' : 'gap-3',
         className,
       )}
     >
       {tituloOculto ? (
         <h1 className="sr-only">{titulo}</h1>
       ) : (
-      <header className={cn('flex flex-col', quadro ? 'gap-1' : 'gap-3')}>
-        {temTrilha && (
-          <nav aria-label="Trilha de navegação">
-            <ol className="flex flex-wrap items-center gap-1.5 text-caption text-fg-muted-token">
-              {trilha!.map((item, i) => {
-                const ultimo = i === trilha!.length - 1;
-                return (
-                  <li key={`${item.rotulo}-${i}`} className="flex items-center gap-1.5">
+        // UMA linha: trilha (com o título no fim) à esquerda, ações à direita.
+        // `min-h-10` = altura do botão: a linha não pula quando a tela não
+        // tem ação.
+        <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {temTrilha && elos.length > 0 ? (
+            <nav aria-label="Trilha de navegação" className="min-w-0">
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lead text-fg-muted-token">
+                {elos.map((item, i) => (
+                  <li key={`${item.rotulo}-${i}`} className="flex items-center gap-2">
                     {i > 0 && <span aria-hidden>›</span>}
-                    {item.href && !ultimo ? (
+                    {item.href ? (
                       <Link
                         to={item.href}
                         className="rounded hover:text-fg-token hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
@@ -130,51 +159,28 @@ export const PageShell: React.FC<PageShellProps> = ({
                         {item.rotulo}
                       </Link>
                     ) : (
-                      // aria-current avisa o leitor de tela que este é o destino
-                      // atual — sem isso a trilha lê como uma lista de opções.
-                      <span aria-current="page" className="font-medium text-fg-token">
-                        {item.rotulo}
-                      </span>
+                      <span>{item.rotulo}</span>
                     )}
                   </li>
-                );
-              })}
-            </ol>
-          </nav>
-        )}
-
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1
-                className={cn(
-                  // `font-display` é a letra da comanda (Sofia Sans Condensed
-                  // desde 15/12, DESIGN.md). Peso 700, sem tracking negativo:
-                  // letra estreita embola se apertar mais.
-                  'font-display font-bold text-fg-token',
-                  quadro ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl',
-                )}
-              >
-                {titulo}
-              </h1>
-              {selo}
-            </div>
-            {/* No quadro a descrição não entra: quem trabalha ali já sabe o que
-                a tela faz, e a frase empurra as colunas para baixo. */}
-            {descricao && !quadro && (
-              <p className="mt-1.5 max-w-2xl text-body text-fg-muted-token">{descricao}</p>
-            )}
-          </div>
+                ))}
+                <li aria-current="page" className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden>›</span>
+                  {tituloDaPagina}
+                </li>
+              </ol>
+            </nav>
+          ) : (
+            tituloDaPagina
+          )}
           {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
-        </div>
-      </header>
+        </header>
       )}
 
       {filtros && (
         <div className="flex flex-wrap items-center justify-between gap-3">{filtros}</div>
       )}
 
-      <div className={cn('flex flex-col', quadro ? 'min-h-0 flex-1 gap-2' : 'gap-5')}>
+      <div className={cn('flex flex-col', quadro ? 'min-h-0 flex-1 gap-2' : 'gap-4')}>
         {children}
       </div>
     </div>

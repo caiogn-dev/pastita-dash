@@ -42,10 +42,11 @@ describe('selo de estado no chassi', () => {
     expect(titulo.parentElement?.querySelectorAll('span')).toHaveLength(0);
   });
 
-  it('a descrição continua abaixo, não some por causa do selo', () => {
+  it('o selo não leva a descrição de volta para a tela (18/12: só a trilha)', () => {
     montar({ selo: <span>Ativo</span>, descricao: 'Como o robô fala com o cliente.' });
 
-    expect(screen.getByText('Como o robô fala com o cliente.')).toBeInTheDocument();
+    expect(screen.queryByText('Como o robô fala com o cliente.')).not.toBeInTheDocument();
+    expect(screen.getByText('Ativo')).toBeInTheDocument();
   });
 
   it('no quadro o selo também vale — é o estado da operação', () => {

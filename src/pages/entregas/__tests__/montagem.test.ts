@@ -6,7 +6,7 @@
  */
 import type { PedidoDaEntrega, Recomendacao, RotaDaCasa } from '../../../services/entregas';
 import {
-  aplicarPrevia, conciliar, marcasDaFila, moverParada, notaDoPedido, novaRota, ondeEsta,
+  COR_DO_TOM, aplicarPrevia, conciliar, marcasDaFila, moverParada, notaDoPedido, novaRota, ondeEsta,
   paraEnviar, pendentesComPrimeiro, pendentesTrocadas, porNaRota, proximoRascunho, rascunhoDaRecomendacao, semRota, sinalDaRota,
   filtrarFila, tirarParada, totalAoEntregador, trocarEntregador, progressoDaRota,
 } from '../montagem';
@@ -168,7 +168,10 @@ describe('enviar', () => {
 
 describe('fila', () => {
   test('a nota diz o que importa na porta: preparo, cobrar ou pago', () => {
-    expect(notaDoPedido(pedido('a', { em_preparo: true }))).toEqual({ texto: 'em preparo', tom: 'info' });
+    // Em tinta, como o "Preparando" do quadro (estados.ts: preparing → brand);
+    // azul é "confirmado, na fila" lá — aqui dizia outra coisa (18/12).
+    expect(notaDoPedido(pedido('a', { em_preparo: true }))).toEqual({ texto: 'em preparo', tom: 'preparo' });
+    expect(COR_DO_TOM.preparo).toBe('text-fg-token');
     expect(notaDoPedido(pedido('a', { cobranca: { cobrar: true, linhas: ['COBRAR R$ 52,00 — Dinheiro', 'Troco para R$ 100,00 — levar R$ 48,00'] } })))
       .toEqual({ texto: 'Cobrar R$ 52,00 — Dinheiro · Troco para R$ 100,00 — levar R$ 48,00', tom: 'aviso' });
     expect(notaDoPedido(pedido('a'))).toEqual({ texto: 'Pago · PIX', tom: 'neutro' });

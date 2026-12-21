@@ -5,7 +5,7 @@
  * rótulo só sabia "Cobrar" (dinheiro/maquininha) ou "Pago". Na porta, isso é
  * entregar pedido sem receber.
  */
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import { Expedicao } from '../Expedicao';
 import type { StoreOrder } from '../../../../services/storesApi';
@@ -50,5 +50,37 @@ describe('Expedição — o que cobrar na porta', () => {
     const total = within(screen.getByRole('listitem')).getByText(/612,50/);
     expect(total.className).toContain('shrink-0');
     expect(within(screen.getByRole('listitem')).getByText('14:26–15:26').className).toContain('truncate');
+  });
+});
+
+describe('Expedição — abrir o pedido pelo teclado', () => {
+  const abrir = (extra: Record<string, unknown> = {}) => {
+    const onDetail = jest.fn();
+    const onAdvance = jest.fn();
+    render(
+      <Expedicao pedidos={[pedido({ id: 'k', status: 'confirmed', ...extra })]} advancingId={null}
+        onAdvance={onAdvance} onPay={jest.fn()} onCancel={jest.fn()} onDetail={onDetail} />,
+    );
+    return { onDetail, onAdvance, linha: screen.getByRole('listitem') };
+  };
+
+  it('a linha recebe foco e Enter abre o pedido', () => {
+    const { onDetail, linha } = abrir();
+    expect(linha).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(linha, { key: 'Enter' });
+    expect(onDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('Espaço também abre', () => {
+    const { onDetail, linha } = abrir();
+    fireEvent.keyDown(linha, { key: ' ' });
+    expect(onDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter no botão de avançar não abre o pedido junto', () => {
+    const { onDetail, linha } = abrir();
+    const botao = within(linha).getByRole('button');
+    fireEvent.keyDown(botao, { key: 'Enter' });
+    expect(onDetail).not.toHaveBeenCalled();
   });
 });

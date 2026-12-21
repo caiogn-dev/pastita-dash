@@ -68,7 +68,7 @@ export const Cartao: React.FC<{
 /** Título de grupo: "Atendimento", "Delivery", "Pagamento". Some sem cartão. */
 export const Grupo: React.FC<{ titulo: string; children: React.ReactNode }> = ({ titulo, children }) => (
   <div className="flex flex-col gap-3 [&:not(:has(section))]:hidden">
-    <h2 className="text-xs font-bold uppercase tracking-wider text-fg-muted-token">{titulo}</h2>
+    <h2 className="text-base font-semibold text-fg-token">{titulo}</h2>
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>
   </div>
 );

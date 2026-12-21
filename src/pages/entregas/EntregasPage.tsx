@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
 import { ConfirmModal, FalhaAoCarregar, FiltroRapido, PageShell, SearchInput, Skeleton } from '../../components/ui';
+import { marcarBotaoNoRodape } from '../../components/ui/gavetaAberta';
 import { useStore } from '../../hooks';
 import { getErrorMessage } from '../../services/api';
 import {
@@ -65,6 +66,10 @@ export const EntregasPage: React.FC = () => {
     refetchInterval: vista === 'rua' ? 10_000 : 20_000,
   });
   const dados = consulta.data;
+
+  // "Enviar as N rotas" mora no pé da coluna da direita: a bolinha do
+  // WhatsApp sobe enquanto a tela está aberta (18/12).
+  useEffect(() => marcarBotaoNoRodape(), []);
 
   useEffect(() => {
     const t = window.setInterval(() => setAgora(new Date()), 5_000);

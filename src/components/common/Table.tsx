@@ -52,7 +52,7 @@ export function Table<T>({
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`px-6 py-3 text-left text-xs font-medium text-fg-muted-token uppercase tracking-wider ${column.className || ''}`}
+                className={`px-6 py-3 text-left text-caption font-medium text-fg-muted-token ${column.className || ''}`}
               >
                 {column.header}
               </th>

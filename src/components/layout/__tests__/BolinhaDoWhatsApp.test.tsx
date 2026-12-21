@@ -48,7 +48,7 @@ jest.mock('../../chat/MessageBubble', () => ({
 
 import { BolinhaDoWhatsApp } from '../BolinhaDoWhatsApp';
 import { useChatStore } from '../../../stores/chatStore';
-import { marcarGavetaAberta } from '../../ui/gavetaAberta';
+import { marcarBotaoNoRodape, marcarGavetaAberta } from '../../ui/gavetaAberta';
 
 const conversas = [
   { id: 'c1', account: 'acc-1', phone_number: '5563999990001', contact_name: 'Maria', unread_count: 2, last_message_preview: 'quero uma salada', last_message_at: '2026-11-23T20:00:00Z' },
@@ -266,6 +266,24 @@ it('conversa já aberta continua quando uma gaveta abre', async () => {
   act(() => { fechar = marcarGavetaAberta(); });
   expect(screen.getByText('Maria')).toBeInTheDocument();
   act(() => fechar());
+});
+
+// 18/12: em Entregas o "Enviar as N rotas" mora no pé da coluna da direita,
+// bem embaixo da bolinha. Lá ela não pode sumir (o lojista responde cliente
+// enquanto monta rota): SOBE acima do botão e continua à mão.
+it('tela com botão no rodapé: a bolinha sobe e continua na tela', async () => {
+  montar();
+  const botao = await screen.findByRole('button', { name: /whatsapp/i });
+  const caixa = () => botao.closest('div[style]') as HTMLElement;
+  const antes = parseInt(caixa().style.bottom);
+
+  let soltar = () => {};
+  act(() => { soltar = marcarBotaoNoRodape(); });
+  expect(screen.getByRole('button', { name: /whatsapp/i })).toBeInTheDocument();
+  expect(parseInt(caixa().style.bottom)).toBe(antes + 88);
+
+  act(() => soltar());
+  expect(parseInt(caixa().style.bottom)).toBe(antes);
 });
 
 it('não aparece dentro do próprio Inbox', async () => {

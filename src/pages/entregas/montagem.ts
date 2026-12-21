@@ -213,12 +213,13 @@ export function aplicarPrevia(rota: RotaRascunho, previa: PreviaDaRota): RotaRas
 
 // ── Fila ──────────────────────────────────────────────────────────────────
 
-export type Tom = 'neutro' | 'info' | 'aviso' | 'ok' | 'erro';
+export type Tom = 'neutro' | 'info' | 'preparo' | 'aviso' | 'ok' | 'erro';
 
 export function notaDoPedido(p: PedidoDaEntrega): { texto: string; tom: Tom } {
   // Primeiro: sem pino o pedido não aparece no mapa nem entra na sugestão.
   if (p.sem_localizacao) return { texto: 'sem localização no mapa', tom: 'aviso' };
-  if (p.em_preparo) return { texto: 'em preparo', tom: 'info' };
+  // Em tinta, como o "Preparando" do quadro (estados.ts: preparing → brand).
+  if (p.em_preparo) return { texto: 'em preparo', tom: 'preparo' };
   if (p.cobranca.cobrar) {
     const linhas = p.cobranca.linhas.map((l, i) => (i === 0 ? l.replace(/^COBRAR/, 'Cobrar') : l));
     return { texto: linhas.join(' · '), tom: 'aviso' };
@@ -319,6 +320,7 @@ export function duracao(segundos: number | null): string {
 export const COR_DO_TOM: Record<Tom, string> = {
   neutro: 'text-fg-muted-token',
   info: 'text-info-token',
+  preparo: 'text-fg-token',
   aviso: 'text-warning-token',
   ok: 'text-success-token',
   erro: 'text-danger-token',

@@ -204,7 +204,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
           <div>
             <label
               htmlFor="edit-name"
-              className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2"
+              className="block text-caption font-medium text-fg-muted-token mb-2"
             >
               Nome do cliente
             </label>
@@ -219,7 +219,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
           <div>
             <label
               htmlFor="edit-phone"
-              className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2"
+              className="block text-caption font-medium text-fg-muted-token mb-2"
             >
               Telefone
             </label>
@@ -234,7 +234,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
           <div>
             <label
               htmlFor="edit-notes"
-              className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2"
+              className="block text-caption font-medium text-fg-muted-token mb-2"
             >
               Observações
             </label>
@@ -249,7 +249,7 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
 
           {/* Itens */}
           <div className="rounded-xl border border-border-token p-3 space-y-2">
-            <p className="text-xs font-bold text-fg-muted-token uppercase tracking-widest">Itens</p>
+            <p className="text-caption font-medium text-fg-muted-token">Itens</p>
             {items.filter((i) => !i.removed).map((it) => (
               <div key={it.id} className="flex items-center justify-between gap-2">
                 <span className="text-sm text-fg-token flex-1 truncate">{it.product_name}</span>
@@ -343,17 +343,17 @@ export function EditOrderDrawer({ order, onClose, onSaved }: Props) {
               />
             </Campo>
             <div>
-              <label htmlFor="edit-discount" className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2">Desconto (R$)</label>
+              <label htmlFor="edit-discount" className="block text-caption font-medium text-fg-muted-token mb-2">Desconto (R$)</label>
               <input id="edit-discount" type="number" min="0" step="0.01" className={inputCls} value={discount} onChange={(e) => setDiscount(e.target.value)} />
               <input aria-label="Motivo do abatimento" className={`${inputCls} mt-2`} placeholder="Motivo (opcional)" value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} />
             </div>
             <div>
-              <label htmlFor="edit-surcharge" className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2">Acréscimo (R$)</label>
+              <label htmlFor="edit-surcharge" className="block text-caption font-medium text-fg-muted-token mb-2">Acréscimo (R$)</label>
               <input id="edit-surcharge" type="number" min="0" step="0.01" className={inputCls} value={surcharge} onChange={(e) => setSurcharge(e.target.value)} />
               <input aria-label="Motivo do adicional" className={`${inputCls} mt-2`} placeholder="Motivo (opcional)" value={surchargeReason} onChange={(e) => setSurchargeReason(e.target.value)} />
             </div>
             <div>
-              <label htmlFor="edit-delivery" className="block text-xs font-bold text-fg-muted-token uppercase tracking-widest mb-2">Taxa de entrega (R$)</label>
+              <label htmlFor="edit-delivery" className="block text-caption font-medium text-fg-muted-token mb-2">Taxa de entrega (R$)</label>
               <input id="edit-delivery" type="number" min="0" step="0.01" className={inputCls} value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
             </div>
           </div>

@@ -102,6 +102,18 @@ describe('OrderDetailModal — abertura via ?pedido=', () => {
     expect(screen.getByTestId('acoes-do-cabecalho').className).not.toContain('sm:order-none');
   });
 
+  // Dono, 18/12: "o dropdown do tipo de comanda está sendo sobreposto". No
+  // cartão (512px) a impressora fica à ESQUERDA da 2ª linha; o menu de 240px
+  // alinhado pela direita saía pela borda e o cartão cortava.
+  it('menu das vias de impressão abre alinhado pela esquerda no cartão', async () => {
+    renderAt('/stores/loja-1/orders?pedido=o1');
+    await screen.findByText('Maria Souza');
+    fireEvent.click(screen.getByRole('button', { name: 'Outras vias de impressão' }));
+    const menu = screen.getByRole('menu');
+    expect(menu.className).toContain('left-0');
+    expect(menu.className).not.toContain('right-0');
+  });
+
   it('fecha ao clicar no botão de fechar (remove o ?pedido)', async () => {
     renderAt('/stores/loja-1/orders?pedido=o1');
     await screen.findByText('Maria Souza');

@@ -60,7 +60,8 @@ const produto = (extra: Record<string, unknown> = {}) => ({
 const renderPage = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter>
+    // A pausa por tempo é conferida na vista de tabela.
+    <MemoryRouter initialEntries={['/?visao=tabela']}>
       <QueryClientProvider client={client}><ProductsPage /></QueryClientProvider>
     </MemoryRouter>,
   );

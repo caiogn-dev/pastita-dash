@@ -61,10 +61,10 @@ describe('chassi em modo quadro', () => {
     expect(screen.queryByText('O andamento dos pedidos de hoje.')).toBeNull();
   });
 
-  it('no modo documento a descrição continua aparecendo', () => {
-    montar({ descricao: 'O andamento dos pedidos de hoje.' });
-
-    expect(screen.getByText('O andamento dos pedidos de hoje.')).toBeInTheDocument();
+  // 18/12: a descrição saiu da tela também no documento (vira dica do título).
+  it('no modo documento a descrição também não ocupa a tela', () => {
+    montar({ variante: 'documento', descricao: 'O andamento dos pedidos de hoje.' });
+    expect(screen.queryByText('O andamento dos pedidos de hoje.')).toBeNull();
   });
 
   it('o conteúdo recebe a altura que sobra', () => {

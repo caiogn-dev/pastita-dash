@@ -14,9 +14,14 @@
  * `dvh` e não `vh`: no celular a barra do navegador entra e sai, e `100vh`
  * ignora isso — o composer do chat ficava escondido atrás dela.
  *
+ * `overflow-clip` e não `overflow-hidden` (18/12): `hidden` esconde a barra,
+ * mas a caixa segue rolável por `scrollIntoView` e por foco. Um absoluto
+ * esticando a casca bastava para "Ir para Nutrição" rolar a casca inteira —
+ * a coluna lateral subia e ficava um vão vazio embaixo. `clip` não rola nunca.
+ *
  * O parâmetro continua existindo porque as rotas de tela cheia também pedem
  * `min-h-0` nas camadas internas; hoje o valor é o mesmo para as duas, e o
  * teste garante que continue sendo.
  */
 export const classeDeAltura = (_alturaFixa: boolean): string =>
-  'h-[100dvh] overflow-hidden';
+  'h-[100dvh] overflow-clip';

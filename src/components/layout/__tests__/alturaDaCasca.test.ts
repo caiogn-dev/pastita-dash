@@ -28,10 +28,17 @@ describe('altura da casca', () => {
     expect(classeDeAltura(true)).toContain('h-[100dvh]');
   });
 
-  it('nada rola por fora da casca', () => {
+  it('nada rola por fora da casca — nem por script', () => {
     // É o que impede o conteúdo de empurrar a coluna de navegação para fora.
-    expect(classeDeAltura(false)).toContain('overflow-hidden');
-    expect(classeDeAltura(true)).toContain('overflow-hidden');
+    //
+    // `overflow-hidden` não bastava: esconde a barra, mas a caixa continua
+    // rolável por `scrollIntoView` e por foco. Medido em 18/12 na página do
+    // produto (1680x830): o input invisível da foto ancorava na casca a
+    // 2615px; clicar "Nutrição" rolou a CASCA 356px — coluna lateral cortada
+    // e um vão vazio embaixo (print do dono). `overflow: clip` não rola nunca.
+    expect(classeDeAltura(false)).toContain('overflow-clip');
+    expect(classeDeAltura(true)).toContain('overflow-clip');
+    expect(classeDeAltura(false)).not.toContain('overflow-hidden');
   });
 
   it('`min-h-screen` não volta — é ele que tira o teto de altura', () => {

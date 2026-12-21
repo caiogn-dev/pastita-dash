@@ -13,6 +13,11 @@
  * Antes existiam dois idiomas para a mesma interação: pílulas no inbox do
  * WhatsApp (CSS local) e botões retangulares nos relatórios. Mesma ação com
  * duas aparências ensina o operador duas vezes.
+ *
+ * 18/12: deixou de ser pílula (a escolhida era um segundo PRETO na tela) e
+ * ganhou a régua do `FiltroRapido` — papel com borda, fio entre as opções,
+ * escolhida com traço de tinta embaixo. Mesma cara em Pedidos, Entregas e
+ * Relatórios. Os papéis (tablist/tab) não mudaram.
  */
 import React from 'react';
 import { cn } from '../../utils/cn';
@@ -53,7 +58,11 @@ export function PeriodChips<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('flex flex-wrap items-center gap-1.5', className)}
+      className={cn(
+        'inline-flex h-8 max-w-full shrink-0 items-stretch overflow-x-auto rounded-lg border border-border-strong-token bg-surface',
+        'divide-x divide-border-token',
+        className,
+      )}
     >
       {options.map((opt) => {
         const ativo = opt.value === value;
@@ -65,15 +74,11 @@ export function PeriodChips<T extends string = string>({
             aria-selected={ativo}
             onClick={() => onChange(opt.value)}
             className={cn(
-              // min-h-9: alvo de toque utilizável com o celular na mão.
-              'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5',
-              'text-sm font-semibold transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+              'flex items-center gap-1.5 whitespace-nowrap px-3 text-caption font-semibold transition-colors',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
               ativo
-                // text-on-brand e não text-white: branco sobre o ouro da marca
-                // dá 2,40:1 no claro e 1,79:1 no escuro (WCAG pede 4,5:1).
-                ? 'border-brand bg-brand text-on-brand'
-                : 'border-transparent bg-surface-2 text-fg-muted-token hover:text-fg-token'
+                ? 'bg-brand-soft text-fg-token shadow-[inset_0_-2px_0_var(--brand)]'
+                : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token',
             )}
           >
             {opt.label}

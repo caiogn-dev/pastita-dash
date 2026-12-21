@@ -10,6 +10,7 @@
  * iFood — aí o selo some em silêncio (não é erro do operador). Atualiza a cada
  * minuto, e só com a aba visível: cada leitura são 3 chamadas ao iFood.
  */
+import { usePolling } from '../../hooks/usePolling';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -77,9 +78,9 @@ export const IfoodNoTopo: React.FC<{ storeSlug?: string | null }> = ({ storeSlug
     setEstado(null);
     if (!storeSlug) return undefined;
     carregar();
-    const t = setInterval(() => { if (document.visibilityState === 'visible') carregar(); }, ATUALIZA_MS);
-    return () => clearInterval(t);
+    return undefined;
   }, [storeSlug, carregar]);
+  usePolling(carregar, ATUALIZA_MS, !!storeSlug);
 
   useEffect(() => {
     if (!aberto) return undefined;
@@ -158,7 +159,7 @@ export const IfoodNoTopo: React.FC<{ storeSlug?: string | null }> = ({ storeSlug
             </button>
           ) : (
             <>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-fg-muted-token">Pausar</p>
+              <p className="mt-4 text-caption font-medium text-fg-muted-token">Pausar</p>
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {PAUSAS.map(({ rotulo, minutos }) => (
                   <button key={minutos} type="button" disabled={ocupado} onClick={() => pausar(minutos, rotulo)} className={botaoPausa}>

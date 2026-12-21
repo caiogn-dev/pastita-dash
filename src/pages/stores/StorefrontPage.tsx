@@ -439,7 +439,7 @@ export const StorefrontPage: React.FC = () => {
             return (
               <Fragment key={p.id}>
                 {p.grupo && (
-                  <span className="hidden px-2.5 pb-1 pt-3 text-overline font-semibold uppercase tracking-wide text-fg-muted-token first:pt-1 xl:block">
+                  <span className="hidden px-2.5 pb-1 pt-3 text-overline font-medium text-fg-muted-token first:pt-1 xl:block">
                     {p.grupo}
                   </span>
                 )}

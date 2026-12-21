@@ -89,7 +89,7 @@ export const ProdutosDaNota: React.FC<Props> = ({ loja, linhas, onMudar, problem
 
       <div className="superficie overflow-x-auto">
         <div className="min-w-[560px] divide-y divide-border-token">
-        <div className="grid grid-cols-[1fr_5rem_8rem_7rem_2.5rem] gap-2 px-3 py-2 text-caption uppercase text-fg-muted-token">
+        <div className="grid grid-cols-[1fr_5rem_8rem_7rem_2.5rem] gap-2 px-3 py-2 text-caption text-fg-muted-token">
           <span>Nome</span>
           <span>Qtd.</span>
           <span>Valor unit.</span>

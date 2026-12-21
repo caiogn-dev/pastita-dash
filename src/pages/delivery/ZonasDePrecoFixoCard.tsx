@@ -123,7 +123,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
             <div key={i} className="rounded-xl border border-border-token p-4">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="min-w-[200px] flex-1">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-nome-${i}`}>
+                  <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-nome-${i}`}>
                     Nome da zona
                   </label>
                   <input
@@ -136,7 +136,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
                 </div>
 
                 <div className="w-[190px]">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-modo-${i}`}>
+                  <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-modo-${i}`}>
                     Como cobrar
                   </label>
                   <select
@@ -151,7 +151,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
                 </div>
 
                 <div className="w-[140px]">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-valor-${i}`}>
+                  <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-valor-${i}`}>
                     {(z.modo ?? 'fixo') === 'fixo' ? 'Taxa (R$)' : 'Acréscimo (R$)'}
                   </label>
                   <input
@@ -177,7 +177,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
               </div>
 
               <div className="mt-3">
-                <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-palavras-${i}`}>
+                <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-palavras-${i}`}>
                   Outros jeitos de escrever (separados por vírgula)
                 </label>
                 <input
@@ -203,7 +203,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
 
                   {categorias.length > 0 && (
                     <div>
-                      <p className="mb-1 text-xs font-bold uppercase tracking-widest text-fg-muted-token">
+                      <p className="mb-1 text-caption font-medium text-fg-muted-token">
                         Categorias entregues {(z.categorias ?? []).length === 0 && '· todas'}
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
 
                   <div className="flex flex-wrap items-end gap-3">
                     <div className="w-[140px]">
-                      <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-ate-km-${i}`}>
+                      <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-ate-km-${i}`}>
                         Até (km da loja)
                       </label>
                       <input
@@ -236,7 +236,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
                       />
                     </div>
                     <div className="w-[140px]">
-                      <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-fg-muted-token" htmlFor={`zona-minimo-${i}`}>
+                      <label className="mb-1 block text-caption font-medium text-fg-muted-token" htmlFor={`zona-minimo-${i}`}>
                         Pedido mínimo (R$)
                       </label>
                       <input
@@ -268,7 +268,7 @@ export const ZonasDePrecoFixoCard: React.FC<ZonasDePrecoFixoCardProps> = ({
 
                   {z.diaSeguinte && (
                     <div>
-                      <p className="mb-1 text-xs font-bold uppercase tracking-widest text-fg-muted-token">
+                      <p className="mb-1 text-caption font-medium text-fg-muted-token">
                         Não sai
                       </p>
                       <div className="flex flex-wrap gap-2">

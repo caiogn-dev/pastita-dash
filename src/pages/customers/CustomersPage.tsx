@@ -31,7 +31,7 @@ import {
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import {
-  AbasDeVisao, Aviso, Button, RowActions, PageShell, Tabela, SearchInput, SeloDeEstado, Skeleton,
+  AbasDeVisao, Aviso, Button, KpiGrid, RowActions, PageShell, Tabela, SearchInput, SeloDeEstado, Skeleton,
   estadoDeCliente, estadoDePedido,
   type AbaDeVisao,
 } from '../../components/ui';
@@ -321,15 +321,18 @@ export const CustomersPage: React.FC = () => {
     : null;
 
   const receita = statsQuery.data
-    ? <span><strong className="font-semibold text-fg-token tabular-nums">{formatCurrency(Number(statsQuery.data.total_revenue ?? 0))}</strong> em pedidos pagos</span>
+    ? formatCurrency(Number(statsQuery.data.total_revenue ?? 0))
     : statsQuery.isError
       ? (
-        <span className="inline-flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-x-2 font-sans text-body font-normal leading-normal text-fg-muted-token">
           <span role="alert">Não foi possível carregar a receita</span>
           <Button size="xs" variant="link" onClick={() => statsQuery.refetch()}>Tentar novamente</Button>
         </span>
       )
-      : <Skeleton className="inline-block h-4 w-32 align-middle" />;
+      : <Skeleton className="h-7 w-36" />;
+  const contando = <Skeleton className="h-7 w-16" />;
+  const numeroDaBase = (n: number | undefined) =>
+    n !== undefined ? n.toLocaleString('pt-BR') : estado === 'falhou' ? '—' : contando;
 
   const vazio = termo
     ? {
@@ -371,23 +374,21 @@ export const CustomersPage: React.FC = () => {
         </div>
       }
     >
-      {/* Resumo: uma linha. Todos e Nunca compraram saem da MESMA conta das
+      {/* Os números da base numa faixa, como no Prefiro: rótulo, número e o
+          que ele conta. Clientes e quem nunca comprou saem da MESMA conta das
           abas — o mesmo nome não tem dois números. */}
-      <div data-testid="resumo-da-base" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted-token">
-        {contagemConhecida ? (
-          <>
-            <span><strong className="font-semibold text-fg-token tabular-nums">{contagemConhecida.todos}</strong> {contagemConhecida.todos === 1 ? 'cliente' : 'clientes'}</span>
-            <span aria-hidden>·</span>
-            <span><strong className="font-semibold text-fg-token tabular-nums">{contagemConhecida.todos - contagemConhecida.nunca_compraram}</strong> já compraram</span>
-            <span aria-hidden>·</span>
-          </>
-        ) : estado !== 'falhou' && (
-          <>
-            <Skeleton className="inline-block h-4 w-40 align-middle" />
-            <span aria-hidden>·</span>
-          </>
-        )}
-        {receita}
+      <div data-testid="resumo-da-base">
+        <KpiGrid
+          itens={[
+            { label: 'Clientes', value: numeroDaBase(contagemConhecida?.todos), definicao: 'cadastrados na loja' },
+            {
+              label: 'Já compraram',
+              value: numeroDaBase(contagemConhecida ? contagemConhecida.todos - contagemConhecida.nunca_compraram : undefined),
+              definicao: 'com pelo menos um pedido',
+            },
+            { label: 'Em pedidos pagos', value: receita, definicao: 'tudo o que a base já pagou' },
+          ]}
+        />
       </div>
 
       {base.cortada && (

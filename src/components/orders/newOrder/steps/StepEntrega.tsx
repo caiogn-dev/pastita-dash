@@ -89,7 +89,7 @@ export function StepEntrega({
           {/* Endereços salvos */}
           {addresses.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-widest text-fg-muted-token mb-2">
+              <label className="block text-caption font-medium text-fg-muted-token mb-2">
                 Endereços do cliente
               </label>
               <div className="space-y-1.5">
@@ -129,7 +129,7 @@ export function StepEntrega({
 
           {/* Endereço livre */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-widest text-fg-muted-token mb-2">
+            <label className="block text-caption font-medium text-fg-muted-token mb-2">
               Endereço ou localização do cliente
             </label>
             <div className="flex gap-2">

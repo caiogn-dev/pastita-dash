@@ -30,13 +30,17 @@ describe('PageShell', () => {
     expect(h1s[0]).toHaveTextContent('Relatórios');
   });
 
-  it('a descrição fica associada ao título', () => {
+  // Dono, 18/12: "tirar o título e deixar apenas o navegador… sem título
+  // embaixo, tire o espaçamento". A frase não ocupa a tela; vira a dica do
+  // título (passar o mouse), para quem quiser.
+  it('a descrição não ocupa a tela: vira a dica do título', () => {
     renderizar(
       <PageShell titulo="Cupons" descricao="Gerencie campanhas e regras de uso.">
         x
       </PageShell>
     );
-    expect(screen.getByText('Gerencie campanhas e regras de uso.')).toBeInTheDocument();
+    expect(screen.queryByText('Gerencie campanhas e regras de uso.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Cupons' })).toHaveAttribute('title', 'Gerencie campanhas e regras de uso.');
   });
 
   it('a trilha é navegação de verdade, com o item atual não-clicável', () => {
@@ -58,18 +62,42 @@ describe('PageShell', () => {
     expect(screen.queryByRole('link', { name: 'Cupons' })).not.toBeInTheDocument();
   });
 
-  it('o último elo repete o título de propósito', () => {
-    // Não é redundância acidental. A trilha responde "onde estou" varrendo da
-    // esquerda para a direita; se o último elo sumisse, o caminho terminaria
-    // no PAI e pareceria que você está um nível acima. Quem consome com leitor
-    // de tela distingue pelo papel: um é elo com aria-current, o outro é h1.
+  // Antes o último elo REPETIA o título num h1 grande logo abaixo. O dono
+  // (18/12) quer só a trilha: "Relatórios › Operação". O título É o último
+  // elo — aparece uma vez, dentro da trilha, e continua sendo o único h1.
+  it('o título é o último elo da trilha e aparece uma vez só', () => {
     renderizar(
       <PageShell trilha={[{ rotulo: 'PDV' }, { rotulo: 'Pagamentos' }]} titulo="Pagamentos">
         x
       </PageShell>
     );
-    expect(screen.getAllByText('Pagamentos')).toHaveLength(2);
-    expect(screen.getByRole('heading', { level: 1, name: 'Pagamentos' })).toBeInTheDocument();
+    expect(screen.getAllByText('Pagamentos')).toHaveLength(1);
+    const h1 = screen.getByRole('heading', { level: 1, name: 'Pagamentos' });
+    expect(screen.getByRole('navigation', { name: /trilha/i })).toContainElement(h1);
+    expect(screen.getByText('PDV')).toBeInTheDocument();
+  });
+
+  it('sub-rota: o item do menu vira link e o título entra depois dele', () => {
+    // /cardapio/produtos/123 casa com "Cardápio › Produtos" (com href): o
+    // produto aberto é o último elo, e "Produtos" leva de volta à lista.
+    renderizar(
+      <PageShell trilha={[{ rotulo: 'Cardápio' }, { rotulo: 'Produtos', href: '/produtos' }]} titulo="Salada Caesar">
+        x
+      </PageShell>
+    );
+    expect(screen.getByRole('link', { name: 'Produtos' })).toHaveAttribute('href', '/produtos');
+    expect(screen.getByRole('heading', { level: 1, name: 'Salada Caesar' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /trilha/i })).toHaveTextContent('Cardápio›Produtos›Salada Caesar');
+  });
+
+  it('ações moram na mesma linha da trilha', () => {
+    renderizar(
+      <PageShell trilha={[{ rotulo: 'Relatórios' }, { rotulo: 'Operação' }]} titulo="Operação" acoes={<button type="button">Baixar</button>}>
+        x
+      </PageShell>
+    );
+    const linha = screen.getByRole('navigation', { name: /trilha/i }).parentElement;
+    expect(linha).toContainElement(screen.getByRole('button', { name: 'Baixar' }));
   });
 
   it('sem trilha não renderiza navegação vazia', () => {

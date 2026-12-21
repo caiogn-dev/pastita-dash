@@ -50,10 +50,9 @@ describe('KpiGrid', () => {
     expect(grade).not.toHaveClass('grid-cols-1');
     // Sem isso o shell do celular força uma coluna (index.css, .mobile-desktop-page).
     expect(grade).toHaveAttribute('data-celular', 'compacto');
-    // Respiro do celular numa camada só: o cartão plano tinha p-4 por fora E
-    // p-4 no corpo — o max-sm:p-3 de fora sozinho deixava 28px de margem.
+    // Respiro do celular numa camada só (o corpo do Card não soma outro p-4).
     const cartao = grade.firstElementChild as HTMLElement;
-    expect(cartao).toHaveClass('max-sm:p-3');
+    expect(cartao).toHaveClass('max-sm:px-3');
     expect(cartao.querySelector('.p-4')).toBeNull();
     expect(screen.getByText('Faturamento ÷ pedidos confirmados.')).toBeInTheDocument();
     expect(screen.getByText('vs mês anterior')).toHaveClass('max-sm:hidden');
@@ -62,5 +61,19 @@ describe('KpiGrid', () => {
   it('lista vazia não renderiza grid', () => {
     const { container } = render(<KpiGrid itens={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('cada número tem UM respiro só (o corpo do Card não soma outro p-4)', () => {
+    // 18/12: a casca do StatCard tinha p-4 e o corpo do Card mais p-4 —
+    // 32px por lado, faixa de 140px de altura para três números.
+    render(<KpiGrid itens={KPIS} />);
+    const rotulo = screen.getByText(KPIS[0].label);
+    let el: HTMLElement | null = rotulo;
+    const comPadding: string[] = [];
+    while (el && !el.matches('section')) {
+      if (/(^|\s)p-\d/.test(el.className)) comPadding.push(el.className);
+      el = el.parentElement;
+    }
+    expect(comPadding).toHaveLength(1);
   });
 });
