@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAtalho } from '../../hooks/useAtalho';
 import { useParams } from 'react-router-dom';
 import {
 } from '@heroicons/react/24/outline';
@@ -388,14 +389,8 @@ const PdvBalcaoPage: React.FC = () => {
     return base.slice(0, 8);
   }, [catalog, linkSearch]);
 
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'F2') { e.preventDefault(); buscaRef.current?.querySelector('input')?.focus(); }
-      if (e.key === 'F9') { e.preventDefault(); document.querySelector<HTMLButtonElement>('[data-testid="pdv-finalizar"]')?.click(); }
-    };
-    window.addEventListener('keydown', tecla);
-    return () => window.removeEventListener('keydown', tecla);
-  }, []);
+  useAtalho('F2', () => buscaRef.current?.querySelector('input')?.focus(), { descricao: 'Buscar produto', aoDigitar: true });
+  useAtalho('F9', () => document.querySelector<HTMLButtonElement>('[data-testid="pdv-finalizar"]')?.click(), { descricao: 'Finalizar a venda', aoDigitar: true });
 
   if (loading) return <Loading />;
 

@@ -174,9 +174,9 @@ describe('NovoPedidoPage', () => {
     wiz.cart = [{ product: { id: 'p1', name: 'Coxinha', price: '5.00' }, quantity: 2 }];
     montar();
     expect(screen.getByTestId('total-do-pedido')).toHaveTextContent('10,00');
-    for (let i = 0; i < 3; i += 1) fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+    for (let i = 0; i < 3; i += 1) fireEvent.keyDown(document, { key: 'Enter', ctrlKey: true });
     expect(wiz.handleSubmit).not.toHaveBeenCalled();
-    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+    fireEvent.keyDown(document, { key: 'Enter', ctrlKey: true });
     expect(wiz.handleSubmit).toHaveBeenCalled();
   });
 

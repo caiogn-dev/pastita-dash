@@ -233,7 +233,7 @@ describe('PdvBalcaoPage', () => {
     mockedMarkPaid.mockResolvedValue({});
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Adicionar Marmita P' }));
-    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F9', bubbles: true })); });
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F9', bubbles: true })); });
     await waitFor(() => expect(mockedCreate).toHaveBeenCalled());
   });
 
