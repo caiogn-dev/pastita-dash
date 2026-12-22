@@ -79,6 +79,18 @@ describe('marca final — wordmark, Dex e fonte', () => {
     expect(tam).toBeLessThan(15000);
   });
 
+  it('a aba do navegador mostra o rosto do Dex, não o "x" (dono 22/12: "o x não ficou legal")', () => {
+    const html = ler('index.html');
+    // nome novo de arquivo: o navegador guarda o ícone velho em cache
+    expect(html).toContain('/brand/aba-dex-32.png');
+    expect(html).toContain('/brand/aba-dex-16.png');
+    expect(html).toMatch(/href="\/favicon\.ico\?v=dex"/);
+    expect(html).not.toContain('/brand/favicon-32.png');
+    for (const f of ['brand/aba-dex-32.png', 'brand/aba-dex-16.png', 'favicon.ico']) {
+      expect(statSync(join(raiz, 'public', f)).size).toBeGreaterThan(200);
+    }
+  });
+
   it('o login tem o Dex acenando e o wordmark, sem o brilho dourado', () => {
     const s = ler('src/pages/auth/LoginPage.tsx');
     expect(s).toContain('dex/oi.webp');

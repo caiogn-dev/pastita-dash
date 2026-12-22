@@ -187,4 +187,16 @@ describe('Sidebar', () => {
     // Início é o link direto que sobrou (Pedidos e Clientes viraram seção).
     expect(screen.getByRole('link', { name: /Início/ })).toBeInTheDocument();
   });
+
+  it('aberta, o Dex ocupa o espaço à direita do "cardapidex" (dono 22/12, com print)', () => {
+    renderizar();
+    const marca = screen.getByRole('link', { name: /Cardapidex — ir para o início/ });
+    const imgs = [...marca.querySelectorAll('img')].map((i) => i.getAttribute('src') ?? '');
+    expect(imgs.some((s) => s.endsWith('brand/wordmark-escuro.svg'))).toBe(true);
+    const dex = marca.querySelector('img[src$="dex/cabeca.webp"]');
+    expect(dex).not.toBeNull();
+    expect(dex?.getAttribute('alt')).toBe('');
+    // encostado à direita, não colado no nome
+    expect(dex?.className).toMatch(/\bml-auto\b/);
+  });
 });

@@ -338,7 +338,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
         >
           {/* 22/12 marca final: estreita mostra o rosto do Dex (o ícone "dex"
               sozinho ficava feio, disse o dono); aberta, o wordmark
-              "cardapidex" (escuro no tema claro, claro no tema escuro). */}
+              "cardapidex" (escuro no tema claro, claro no tema escuro) e o
+              Dex no espaço que sobrava à direita (dono, com print). */}
           {miolo ? (
             <img
               src={caminhoPublico('dex/cabeca.webp')}
@@ -354,6 +355,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
               <img src={caminhoPublico('brand/wordmark-claro.svg')} alt="" width={111} height={24} className="hidden h-6 w-auto dark:block" />
               <span className="sr-only">Cardapidex</span>
             </span>
+          )}
+          {!miolo && (
+            <img
+              src={caminhoPublico('dex/cabeca.webp')}
+              alt=""
+              width={128}
+              height={123}
+              className={cn(ENTRADA, 'ml-auto h-9 w-9 shrink-0 object-contain')}
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
           )}
         </Link>
 

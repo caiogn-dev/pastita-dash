@@ -10,6 +10,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AiDailySummaryCard } from '../AiDailySummaryCard';
 
 jest.mock('../../../services/ai', () => ({ __esModule: true, aiService: { getDailySummary: jest.fn() } }));
+// As perguntas do Dex importam o hook de clientes (só usado em "Quem sumiu?").
+jest.mock('../../../hooks/queries/useCustomers', () => ({ __esModule: true, useCustomers: jest.fn() }));
 jest.mock('../../../hooks/queries/useAiDailySummary', () => ({
   __esModule: true,
   aiDailySummaryQueryKey: (s: string) => ['ai', s],

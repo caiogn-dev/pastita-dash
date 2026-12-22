@@ -23,6 +23,9 @@ import { useAiDailySummary, aiDailySummaryQueryKey } from '../../hooks/queries/u
 import { aiService } from '../../services/ai';
 import { formatCurrency } from '../../utils/formatters';
 import { caminhoPublico } from '../../utils/caminhoPublico';
+import { PerguntasDoDex } from './dex/PerguntasDoDex';
+import { RecordeDoDex } from './dex/RecordeDoDex';
+import { recordeDeOntem } from './dex/perguntasDoDex';
 
 const RostoDoDex: React.FC<{ className?: string }> = ({ className }) => (
   <img
@@ -40,10 +43,11 @@ interface MiniStatProps {
   label: string;
   value: React.ReactNode;
   danger?: boolean;
+  className?: string;
 }
 
-const MiniStat: React.FC<MiniStatProps> = ({ label, value, danger }) => (
-  <div className="min-w-0">
+const MiniStat: React.FC<MiniStatProps> = ({ label, value, danger, className }) => (
+  <div className={`min-w-0 ${className ?? ''}`}>
     <p className="overline">{label}</p>
     <p className={`mt-0.5 text-sm font-bold tabular-nums truncate ${danger ? 'text-red-500 dark:text-red-400' : 'text-fg-token'}`}>
       {value}
@@ -158,6 +162,13 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
         />
       ) : (
         <div className="p-5 space-y-4">
+          {(() => {
+            const recorde = recordeDeOntem(data.forecast);
+            if (!recorde || !data.forecast) return null;
+            const dias = data.forecast.window_days || data.forecast.daily.length;
+            const janela = dias % 7 === 0 ? `em ${dias / 7} semanas` : `em ${dias} dias`;
+            return <RecordeDoDex recorde={recorde} janela={janela} />;
+          })()}
           {/* Blocos, não parágrafo.
               O texto corrido de 4 a 6 frases nivelava informações de natureza
               diferente — como foi ontem, para onde está indo, o que fazer hoje
@@ -211,7 +222,8 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
               <MiniStat label="Cancelados" value={data.stats.cancelled} danger />
             )}
             {data.referencia && data.referencia.receita > 0 && (
-              <MiniStat label={`Média das ${data.referencia.janela}`} value={formatCurrency(data.referencia.receita)} />
+              // Duas colunas: numa só, "Média das últimas 4 segundas" quebrava em 3 linhas.
+              <MiniStat className="col-span-2" label={`Média das ${data.referencia.janela}`} value={formatCurrency(data.referencia.receita)} />
             )}
           </div>
 
@@ -222,6 +234,10 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
               {' · '}{data.stats.top_products[0].qty}x{' · '}{formatCurrency(data.stats.top_products[0].total)}
             </p>
           )}
+
+          <div className="border-t border-border-token pt-4">
+            <PerguntasDoDex resumo={data} rotaDaLoja={store} />
+          </div>
         </div>
       )}
     </Card>
