@@ -138,7 +138,16 @@ export type DiaDasEntregas = 'hoje' | 'amanha';
 
 const base = (slug: string) => `/stores/${slug}/entregas`;
 
+/** Regra do repasse ao entregador da casa (`null` = loja sem entregador próprio). */
+export interface RepasseDaCasa {
+  base: string;
+  por_km: string;
+  km_incluidos: string;
+}
+
 export const entregasService = {
+  repasse: async (slug: string): Promise<RepasseDaCasa | null> =>
+    (await api.get(`${base(slug)}/repasse/`)).data?.repasse ?? null,
   doDia: async (slug: string, dia: DiaDasEntregas): Promise<EntregasDoDia> =>
     (await api.get(`${base(slug)}/`, { params: dia === 'amanha' ? { dia } : {} })).data,
   /** Refaz a sugestão agora, mesmo que a fila não tenha mudado. */

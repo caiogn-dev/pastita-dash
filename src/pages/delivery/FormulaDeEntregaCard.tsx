@@ -23,6 +23,7 @@ import {
   type FormulaDeEntrega,
 } from './precoDaEntrega';
 import { formatCurrency, formatNumber } from '../../utils/formatters';
+import { prejuizoDoRepasse, repasseParaDistancia, type RegraDoRepasse } from './repasseDaEntrega';
 
 /** Chaves reais em `store.metadata` — o backend lê exatamente estas. */
 const CHAVES = {
@@ -153,10 +154,12 @@ interface Props {
   onRascunho?: (formula: FormulaDeEntrega) => void;
   /** Quantas faixas antigas ainda existem — só para avisar sobre a precedência. */
   faixasAtivas?: number;
+  /** Quanto o entregador da casa recebe; `null` = loja sem entregador próprio. */
+  repasse?: RegraDoRepasse | null;
 }
 
 const inputNumero =
-  'w-24 rounded border border-border-token bg-transparent px-3 py-2 text-base font-semibold tabular-nums text-fg-token';
+  'w-16 rounded border border-border-token bg-transparent px-3 py-2 text-base font-semibold tabular-nums text-fg-token sm:w-24';
 
 const OPCOES_DEPOIS: { valor: Depois; rotulo: string }[] = [
   { valor: 'naoEntrega', rotulo: 'Não entrego' },
@@ -164,7 +167,7 @@ const OPCOES_DEPOIS: { valor: Depois; rotulo: string }[] = [
 ];
 
 export const FormulaDeEntregaCard: React.FC<Props> = ({
-  metadataAtual, onSalvar, faixasAtivas = 0, onRascunho,
+  metadataAtual, onSalvar, faixasAtivas = 0, onRascunho, repasse = null,
 }) => {
   const [formula, setFormula] = useState<FormulaDeEntrega>(() => lerFormula(metadataAtual));
   const [depois, setDepois] = useState<Depois>(() =>
@@ -194,6 +197,12 @@ export const FormulaDeEntregaCard: React.FC<Props> = ({
     return problemasDaFormula(efetiva);
   }, [efetiva, depois, formula.raioPlanoKm]);
   const previa = useMemo(() => previaDePrecos(efetiva, distanciasDaPrevia(efetiva)), [efetiva]);
+  // 22/12: Cê cobrava base R$ 7 e pagava R$ 8 ao entregador, sem a tela dizer.
+  const prejuizo = useMemo(
+    () => (repasse && problemas.length === 0 ? prejuizoDoRepasse(efetiva, repasse) : null),
+    [efetiva, repasse, problemas.length],
+  );
+  const km = (v: number) => formatNumber(v, { maximumFractionDigits: 2 });
 
   const salvar = async () => {
     if (problemas.length > 0) {
@@ -313,15 +322,53 @@ export const FormulaDeEntregaCard: React.FC<Props> = ({
             Quanto o cliente paga
           </p>
           <ul className="mt-3 space-y-2" data-testid="previa-de-precos">
-            {previa.map(({ km, resultado }) => (
-              <li key={km} className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-fg-muted-token">{formatNumber(km, { maximumFractionDigits: 2 })} km</span>
-                <span className="font-semibold tabular-nums text-fg-token">
-                  {resultado.tipo === 'cobrado' ? formatCurrency(resultado.valor) : 'Não entrega'}
-                </span>
+            {repasse && (
+              <li data-celular className="grid grid-cols-[1fr_auto_auto] gap-x-4 text-caption text-fg-muted-token">
+                <span />
+                <span className="text-right">Cliente</span>
+                <span className="w-20 text-right">Entregador</span>
               </li>
-            ))}
+            )}
+            {previa.map(({ km: distancia, resultado }) => {
+              const cobrado = resultado.tipo === 'cobrado' ? resultado.valor : null;
+              const entregador = repasse && cobrado !== null ? repasseParaDistancia(repasse, distancia) : null;
+              return (
+                <li
+                  key={distancia}
+                  data-celular={repasse ? true : undefined}
+                  className={repasse
+                    ? 'grid grid-cols-[1fr_auto_auto] items-baseline gap-x-4 text-sm'
+                    : 'flex items-baseline justify-between gap-3 text-sm'}
+                >
+                  <span className="text-fg-muted-token">{km(distancia)} km</span>
+                  <span className="text-right font-semibold tabular-nums text-fg-token">
+                    {cobrado !== null ? formatCurrency(cobrado) : 'Não entrega'}
+                  </span>
+                  {repasse && (
+                    <span
+                      className={`w-20 text-right tabular-nums ${
+                        entregador !== null && cobrado !== null && entregador > cobrado
+                          ? 'font-semibold text-[var(--danger)]'
+                          : 'text-fg-muted-token'
+                      }`}
+                    >
+                      {entregador !== null ? formatCurrency(entregador) : '—'}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
+          {prejuizo && (
+            <p role="alert" className="mt-3 text-sm font-semibold text-[var(--danger)]">
+              Entregador recebe até {formatCurrency(prejuizo.perdaMaxima)} a mais do que o cliente paga{' '}
+              {prejuizo.sempre
+                ? 'em toda entrega'
+                : prejuizo.deKm === 0
+                  ? `nas entregas até ${km(prejuizo.ateKm)} km`
+                  : `nas entregas de ${km(prejuizo.deKm)} a ${km(prejuizo.ateKm)} km`}
+            </p>
+          )}
           {problemas.length === 0 && (
             <p data-testid="frase-do-preco" className="mt-3 border-t border-border-token pt-3 text-sm font-medium text-fg-token">
               {fraseDoPreco(efetiva)}

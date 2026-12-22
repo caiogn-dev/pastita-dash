@@ -226,3 +226,41 @@ describe('gravarFormula — o backend lê delivery_max_km ANTES de delivery_max_
     expect(saida.max_delivery_distance_km).toBe(5);
   });
 });
+
+describe('repasse ao entregador (22/12: Cê cobrava R$ 7 e pagava R$ 8)', () => {
+  const CE = { delivery_base_fee: 7, delivery_flat_km: 3, delivery_fee_per_km: 1, delivery_max_distance: 15 };
+  const REPASSE = { base: 8, porKm: 1, kmIncluidos: 3 };
+
+  it('cliente pagando menos que o entregador: avisa o prejuízo e mostra os dois valores', () => {
+    montar({ metadataAtual: CE, repasse: REPASSE });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Entregador recebe até R$ 1,00 a mais do que o cliente paga em toda entrega',
+    );
+    const previa = screen.getByTestId('previa-de-precos');
+    expect(within(previa).getByText('Entregador')).toBeInTheDocument();
+    expect(within(previa).getAllByText('R$ 8,00').length).toBeGreaterThan(0);
+  });
+
+  it('a tabela de cliente e entregador escapa da coluna única do celular', () => {
+    montar({ metadataAtual: CE, repasse: REPASSE });
+    const linhas = within(screen.getByTestId('previa-de-precos')).getAllByRole('listitem');
+    expect(linhas.every((li) => li.hasAttribute('data-celular'))).toBe(true);
+  });
+
+  it('prejuízo só perto: diz até onde', () => {
+    montar({ metadataAtual: { ...CE, delivery_flat_km: 2 }, repasse: REPASSE });
+    expect(screen.getByRole('alert')).toHaveTextContent('a mais do que o cliente paga nas entregas até 2,9 km');
+  });
+
+  it('com a base igual não avisa', () => {
+    montar({ metadataAtual: { ...CE, delivery_base_fee: 8 }, repasse: REPASSE });
+    expect(screen.queryByText(/a mais do que o cliente paga/)).toBeNull();
+    expect(within(screen.getByTestId('previa-de-precos')).getByText('Entregador')).toBeInTheDocument();
+  });
+
+  it('loja sem entregador próprio: prévia só com o preço do cliente', () => {
+    montar({ metadataAtual: CE, repasse: null });
+    expect(within(screen.getByTestId('previa-de-precos')).queryByText('Entregador')).toBeNull();
+    expect(screen.queryByText(/a mais do que o cliente paga/)).toBeNull();
+  });
+});

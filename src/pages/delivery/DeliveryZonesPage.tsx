@@ -27,6 +27,8 @@ import {
 import { useStore } from '../../hooks';
 import { ZonasDePrecoFixoCard, type CategoriaDaLoja } from './ZonasDePrecoFixoCard';
 import { FormulaDeEntregaCard, lerFormula } from './FormulaDeEntregaCard';
+import { lerRepasse, type RegraDoRepasse } from './repasseDaEntrega';
+import { entregasService } from '../../services/entregas';
 import type { FormulaDeEntrega } from './precoDaEntrega';
 import { FreteGratisCard } from './FreteGratisCard';
 import { DescontoRetiradaCard } from './DescontoRetiradaCard';
@@ -78,6 +80,17 @@ export const DeliveryZonesPage: React.FC = () => {
   // apagaria coordenadas, fidelidade e configuração de entrega.
   const [storeMetadata, setStoreMetadata] = useState<Record<string, unknown> | undefined>();
   const [locationError, setLocationError] = useState<string | null>(null);
+  // Quanto o entregador da casa recebe, para o preço da entrega comparar
+  // (22/12: Cê cobrava R$ 7 e pagava R$ 8). Sem entregador próprio = null.
+  const [repasse, setRepasse] = useState<RegraDoRepasse | null>(null);
+  useEffect(() => {
+    if (!storeSlug) return undefined;
+    let vivo = true;
+    entregasService.repasse(storeSlug)
+      .then((r) => { if (vivo) setRepasse(lerRepasse(r)); })
+      .catch(() => { if (vivo) setRepasse(null); });
+    return () => { vivo = false; };
+  }, [storeSlug]);
   // Falha ao CARREGAR as faixas — some da tela no retry. Separada do erro de
   // salvar (que vai por toast): se fosse a mesma, um save que cai apagaria as
   // faixas já carregadas e trocaria "não salvou" por "não carregou".
@@ -363,7 +376,7 @@ export const DeliveryZonesPage: React.FC = () => {
           UM painel por cima dele, com rolagem própria. Antes eram 4 cartões
           empilhados ao lado de um mapa menor que eles — "bloco jogado". */}
       <div className="relative overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-border-token lg:h-[calc(100dvh-140px)] lg:min-h-[600px]">
-        <div className="h-72 lg:absolute lg:inset-0 lg:h-full">
+        <div className="h-48 lg:absolute lg:inset-0 lg:h-full">
           {storeLocation && temCoordenadas ? (
             <DeliveryZonesMap storeLocation={storeLocation} zones={zones} promo={anelPromo} limite={anelLimite} height="100%" />
           ) : (
@@ -467,7 +480,7 @@ export const DeliveryZonesPage: React.FC = () => {
           </header>
 
           {storeMetadata && (
-            <dl className="mx-4 mt-3 grid shrink-0 grid-cols-3 divide-x divide-border-token rounded-xl bg-surface-2 py-2 text-center" aria-label="Resumo da entrega">
+            <dl data-celular className="mx-4 mt-3 grid shrink-0 grid-cols-3 divide-x divide-border-token rounded-xl bg-surface-2 py-2 text-center" aria-label="Resumo da entrega">
               {resumo.map((item) => (
                 <div key={item.rotulo} className="px-2">
                   <dt className="text-xs font-medium text-fg-muted-token">{item.rotulo}</dt>
@@ -478,7 +491,7 @@ export const DeliveryZonesPage: React.FC = () => {
           )}
 
           <div className="flex min-h-0 flex-1 flex-col px-4 pt-2">
-            <PageTabs abas={abas} ariaLabel="Seções da entrega" className="flex min-h-0 flex-1 flex-col gap-0 [&>[role=tablist]]:shrink-0 [&_[role=tab]]:px-2 [&_[role=tab]]:text-sm [&>[role=tabpanel]]:min-h-0 [&>[role=tabpanel]]:flex-1 [&>[role=tabpanel]]:overflow-y-auto [&>[role=tabpanel]]:pb-4 [&>[role=tabpanel]]:pt-3">
+            <PageTabs abas={abas} ariaLabel="Seções da entrega" className="flex min-h-0 flex-1 flex-col gap-0 [&>[role=tablist]]:shrink-0 [&>[role=tablist]]:flex-wrap [&_[role=tab]]:px-2 [&_[role=tab]]:text-sm [&>[role=tabpanel]]:min-h-0 [&>[role=tabpanel]]:flex-1 [&>[role=tabpanel]]:overflow-y-auto [&>[role=tabpanel]]:pb-4 [&>[role=tabpanel]]:pt-3">
               {(aba) => (
                 <>
                   {aba === 'faixas' && (
@@ -616,6 +629,7 @@ export const DeliveryZonesPage: React.FC = () => {
                         faixasAtivas={zones.filter((z) => z.is_active).length}
                         onSalvar={salvarMetadata}
                         onRascunho={setRascunhoFormula}
+                        repasse={repasse}
                       />
                     </AoSair>
                   )}
