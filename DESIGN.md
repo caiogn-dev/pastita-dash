@@ -159,7 +159,8 @@ Contraste (catracas em `src/styles/__tests__/contraste.test.ts` e `temaClaro.tes
 ## Shapes
 
 chip 6 (`rounded-sm`) · controle 8 (`rounded-md`) · papel 12 (`rounded-lg`, a classe `.superficie`) ·
-gaveta/modal 16 (`rounded-xl`) · pílula só em avatar, ponto e contador (`rounded-full`).
+destaque/gaveta/modal 16 (`rounded-xl`; `rounded-2xl/3xl` também caem aqui) · pílula só em avatar, ponto e contador (`rounded-full`).
+O `Card` é o cartão comum: 12. O `rounded` sem sufixo é o controle: 8. Não existe 10 nem 20 (dono, 22/12: "12 nos comuns e 16 nos destaques").
 Raio interno = raio externo − folga.
 
 ## Components

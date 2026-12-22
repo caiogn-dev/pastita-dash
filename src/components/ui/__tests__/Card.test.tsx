@@ -16,6 +16,21 @@ describe('Card (canônico)', () => {
     expect(el.className).not.toContain('border-border-token');
   });
 
+  it('cartão comum tem canto de papel (12), não de gaveta (16) — dono 22/12', () => {
+    // "12 nos comuns e 16 nos destaques": o Card é o cartão comum. O 16 fica
+    // para o que é destaque, gaveta e modal (DESIGN.md: papel 12, gaveta 16).
+    render(
+      <>
+        <Card data-testid="puro">x</Card>
+        <Card data-testid="com-titulo" title="Vendas">x</Card>
+      </>
+    );
+    for (const id of ['puro', 'com-titulo']) {
+      expect(screen.getByTestId(id).className).toContain('rounded-lg');
+      expect(screen.getByTestId(id).className).not.toContain('rounded-xl');
+    }
+  });
+
   it('a variante outline mantém a borda — é o que ela é', () => {
     render(<Card variant="outline" data-testid="card">x</Card>);
     expect(screen.getByTestId('card').className).toContain('border-border-token');

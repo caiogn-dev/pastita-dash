@@ -91,12 +91,14 @@
      A escala é mapeada sobre os NOMES do Tailwind em tailwind.config.js, então
      os 2.128 usos existentes herdam o sistema sem editar 2.128 lugares.
      Mudar a personalidade do painel é mudar estas seis linhas. */
-  --radius-xs: 6px;      /* etiqueta, contador, chip pequeno */
-  --radius-sm: 8px;      /* campo, botão */
-  --radius: 10px;        /* card, painel — o padrão */
-  --radius-lg: 12px;     /* seção destacada, dropdown */
-  --radius-xl: 16px;     /* modal, hero */
-  --radius-2xl: 20px;    /* superfície grande, ilustração */
+  /* 22/12 (dono: "12 nos comuns e 16 nos destaques"), igual ao DESIGN.md.
+     O `rounded` sem sufixo era 10 — um degrau que não era papel de nada — e
+     o 20 (`rounded-2xl/3xl`) ficava entre gaveta e nada: os dois saíram. */
+  --radius-xs: 6px;      /* chip, selo, contador */
+  --radius-sm: 8px;      /* controle: campo, botão */
+  --radius: 8px;         /* o `rounded` sem sufixo = controle */
+  --radius-lg: 12px;     /* papel: cartão comum, dropdown */
+  --radius-xl: 16px;     /* destaque, gaveta, modal (`rounded-2xl/3xl` também) */
   --radius-pill: 999px;  /* pílula, avatar */
 
   /* ELEVAÇÃO POR PAPEL. Antes cada card decidia a própria sombra no call site

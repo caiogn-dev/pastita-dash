@@ -97,9 +97,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       return (
         <div
           ref={ref}
-          // rounded-xl (16px): card grande com canto de 10px ainda lê como
-          // caixa. O arredondamento precisa acompanhar o tamanho da forma.
-          className={cn('bg-surface rounded-xl shadow-repouso', className)}
+          // rounded-lg (12px): papel, o cartão comum. O 16 (rounded-xl) é do
+          // destaque, da gaveta e do modal (dono 22/12; DESIGN.md).
+          className={cn('bg-surface rounded-lg shadow-repouso', className)}
           {...props}
         >
           {children}
@@ -116,7 +116,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-xl',
+          'rounded-lg',
           variantClasses[resolvedVariant],
           // Sobe um degrau de elevação no hover, além da cor: movimento diz
           // "isto responde" mais rápido que mudança de tom.

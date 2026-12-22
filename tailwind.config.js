@@ -24,6 +24,8 @@ const config = {
         caption: ['var(--text-caption)', { lineHeight: '1.4' }],
         body: ['var(--text-body)', { lineHeight: '1.5' }],
         lead: ['var(--text-lead)', { lineHeight: '1.5' }],
+        // 30 (padrão do Tailwind) não está na escala de fonte: 28 está.
+        '3xl': ['1.75rem', { lineHeight: '2.25rem' }],
       },
       colors: {
         // Cromo do app (navbar + coluna lateral). Segue o tema: marfim no
@@ -369,8 +371,9 @@ const config = {
         'md': 'var(--radius-sm)',
         'lg': 'var(--radius-lg)',
         'xl': 'var(--radius-xl)',
-        '2xl': 'var(--radius-2xl)',
-        '3xl': 'var(--radius-2xl)',
+        // Não há degrau de 20: o que pedia 2xl/3xl é destaque/gaveta (22/12).
+        '2xl': 'var(--radius-xl)',
+        '3xl': 'var(--radius-xl)',
         'pill': 'var(--radius-pill)',
         'full': 'var(--radius-pill)',
       },

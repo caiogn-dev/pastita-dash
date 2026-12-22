@@ -46,31 +46,36 @@ describe('escala de raio', () => {
     expect(infratores).toEqual([]);
   });
 
+  // Escala de 22/12 (dono: "12 nos comuns e 16 nos destaques"), a mesma do
+  // DESIGN.md: chip 6 · controle 8 · papel 12 · destaque/gaveta/modal 16 ·
+  // pílula. O `rounded` sem sufixo era 10 (238 usos), um degrau que não é
+  // papel de nada; agora é o controle. O 20 (`rounded-2xl/3xl`) vira gaveta.
+  const tokens = () => readFileSync(join(RAIZ, 'styles', 'tokens.css'), 'utf8');
+  const px = (nome: string) =>
+    Number(new RegExp(`--${nome}:\\s*(\\d+)px`).exec(tokens())?.[1]);
+
   it('a escala existe e cobre os papéis', () => {
-    const tokens = readFileSync(join(RAIZ, 'styles', 'tokens.css'), 'utf8');
-    for (const papel of ['xs', 'sm', 'lg', 'xl', '2xl', 'pill']) {
-      expect(tokens).toContain(`--radius-${papel}:`);
+    for (const papel of ['xs', 'sm', 'lg', 'xl', 'pill']) {
+      expect(tokens()).toContain(`--radius-${papel}:`);
     }
-    expect(tokens).toMatch(/--radius:\s*\d+px/);
+    expect([px('radius-xs'), px('radius-sm'), px('radius-lg'), px('radius-xl')]).toEqual([6, 8, 12, 16]);
   });
 
-  it('o padrão deixou de ser quase-quadrado', () => {
-    // 4px lê como canto reto em tela cheia. Abaixo de 8 o arredondamento não
-    // é percebido como intenção — parece defeito de renderização.
-    const tokens = readFileSync(join(RAIZ, 'styles', 'tokens.css'), 'utf8');
-    const padrao = Number(/--radius:\s*(\d+)px/.exec(tokens)?.[1]);
-    expect(padrao).toBeGreaterThanOrEqual(8);
+  it('o rounded sem sufixo é o controle (8), não um degrau a mais', () => {
+    // 4px lê como canto reto; 10 não era papel de nada (nem controle, nem papel).
+    expect(px('radius')).toBe(px('radius-sm'));
   });
 
-  it('a escala é crescente, sem degraus invisíveis', () => {
-    // Dois passos com 1px de diferença não são dois passos: são ruído que
-    // ninguém consegue aplicar com critério.
-    const tokens = readFileSync(join(RAIZ, 'styles', 'tokens.css'), 'utf8');
-    const val = (n: string) =>
-      Number(new RegExp(`--radius-${n}:\\s*(\\d+)px`).exec(tokens)?.[1]);
-    const escala = [val('xs'), val('sm'), Number(/--radius:\s*(\d+)px/.exec(tokens)?.[1]), val('lg'), val('xl'), val('2xl')];
-    for (let i = 1; i < escala.length; i += 1) {
-      expect(escala[i] - escala[i - 1]).toBeGreaterThanOrEqual(2);
-    }
+  // O tailwind.config.js é ESM: o Jest lê como texto.
+  const tailwind = () => readFileSync(join(RAIZ, '..', 'tailwind.config.js'), 'utf8');
+
+  it('não sobra degrau de 20: rounded-2xl e 3xl são o destaque (16)', () => {
+    expect(tailwind()).toMatch(/'2xl':\s*'var\(--radius-xl\)'/);
+    expect(tailwind()).toMatch(/'3xl':\s*'var\(--radius-xl\)'/);
+    expect(tokens()).not.toMatch(/--radius-2xl:/);
+  });
+
+  it('título grande segue a escala de fonte (28, não 30)', () => {
+    expect(tailwind()).toMatch(/'3xl':\s*\['1\.75rem'/);
   });
 });
