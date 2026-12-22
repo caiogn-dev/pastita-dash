@@ -2,12 +2,14 @@
  * Cardapidex — Service Worker
  *
  * Responsibilities:
- * 1. Cache static assets for offline resilience (cache-first for assets, network-first for API)
+ * 1. Cache for offline resilience: cache-first só no build com hash (/assets/), rede primeiro no resto
  * 2. Handle Web Push notifications from the server
  * 3. Handle notification click — focus existing tab or open new one
  */
 
-const CACHE_NAME = 'cardapidex-dash-v3';
+// v4 (22/12): o activate apaga o v3, que guardava o C dourado antigo em
+// brand/symbol-256.png e os ícones de antes da marca nova.
+const CACHE_NAME = 'cardapidex-dash-v4';
 
 // Assets to pre-cache on install
 const PRE_CACHE = ['/'];
@@ -53,18 +55,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (js, css, images…): cache-first
+  const guardar = (response) => {
+    if (response && response.status === 200 && response.type === 'basic') {
+      const toCache = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, toCache));
+    }
+    return response;
+  };
+
+  // Build do Vite (/assets/): o nome leva hash, então o arquivo nunca muda —
+  // cache-first é seguro.
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then(guardar)));
+    return;
+  }
+
+  // Resto do public/ (marca, Dex, ícones, manifest): o nome NÃO muda quando o
+  // desenho muda. Rede primeiro; o cache só cobre quem está sem internet.
+  // Cache-first aqui manteve o C dourado na tela depois da marca nova (22/12).
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const toCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, toCache));
-        }
-        return response;
-      });
-    })
+    fetch(request).then(guardar).catch(() => caches.match(request))
   );
 });
 

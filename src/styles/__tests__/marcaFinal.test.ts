@@ -144,6 +144,22 @@ describe('painel instalado no celular = Dex Gestor', () => {
     expect(html).toContain('<meta name="application-name" content="Dex Gestor" />');
   });
 
+  // 22/12: o ícone do app instalado é o rosto do Dex (o "dex" escrito ficava
+  // feio). Nome de arquivo NOVO: com o mesmo nome, o aparelho mantinha a
+  // imagem velha guardada (foi assim que o C dourado sobreviveu à marca nova).
+  it('ícone = rosto do Dex, em arquivos de nome novo', () => {
+    const fontes = manifesto.icons.map((i: { src: string }) => i.src);
+    expect(fontes).toEqual(expect.arrayContaining([
+      '/brand/app-dex-192.png', '/brand/app-dex-512.png',
+      '/brand/app-dex-maskable-192.png', '/brand/app-dex-maskable-512.png',
+    ]));
+    expect(fontes.some((f: string) => /icon-192|icon-512|maskable-192\.png$|maskable-512\.png$/.test(f) && !f.includes('app-dex'))).toBe(false);
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/brand/app-dex-180.png" />');
+    for (const f of [...fontes, '/brand/app-dex-180.png']) {
+      expect(statSync(join(raiz, 'public', f)).size).toBeGreaterThan(1000);
+    }
+  });
+
   it('abre no asfalto da marca, não no carvão + creme antigos', () => {
     expect(manifesto.theme_color.toUpperCase()).toBe('#13233F');
     expect(manifesto.background_color.toUpperCase()).toBe('#13233F');

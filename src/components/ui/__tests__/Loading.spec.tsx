@@ -25,7 +25,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
-import { Loading, PageLoading } from '../../common/Loading';
+import { FullPageLoading, Loading, PageLoading } from '../../common/Loading';
 
 describe('spec: espera do painel', () => {
   describe('anúncio', () => {
@@ -101,6 +101,38 @@ describe('spec: espera do painel', () => {
       const visivel = screen.getByText(/carregando/i, { selector: 'p' });
       expect(visivel.className).toMatch(/text-fg-muted-token/);
       expect(visivel.className).not.toMatch(/text-(gray|zinc)-\d/);
+    });
+  });
+
+  // 22/12, dono: "muda o loading, você deixou a logo do cardapidex com C
+  // dourado ainda" / "bota uma animação do Dex, tipo loading". A entrada do
+  // painel é o Dex carregando, não o ícone (que ficava em cache como C dourado).
+  describe('entrada do painel = o Dex carregando', () => {
+    const imagens = (c: HTMLElement) => [...c.querySelectorAll('img')].map((i) => i.getAttribute('src') || '');
+
+    it('mostra o Dex, não o ícone antigo', () => {
+      const { container } = render(<FullPageLoading />);
+      expect(imagens(container).some((s) => s.endsWith('dex/carregando.webp'))).toBe(true);
+      expect(container.innerHTML).not.toContain('symbol-256');
+      expect(screen.getByRole('status', { name: /abrindo o cardapidex/i })).toBeInTheDocument();
+    });
+
+    it('anima: vídeo transparente onde dá, WebP animado no resto', () => {
+      const { container } = render(<FullPageLoading />);
+      // jsdom não toca VP9 (canPlayType vazio) → cai no WebP animado
+      expect(imagens(container).some((s) => s.endsWith('dex/carregando-lite.webp'))).toBe(true);
+    });
+
+    it('quem pede menos movimento fica com o Dex parado', () => {
+      const original = window.matchMedia;
+      window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+      try {
+        const { container } = render(<FullPageLoading />);
+        expect(imagens(container).some((s) => s.includes('carregando-lite'))).toBe(false);
+        expect(container.querySelector('video')).toBeNull();
+      } finally {
+        window.matchMedia = original;
+      }
     });
   });
 });

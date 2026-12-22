@@ -2,6 +2,7 @@ import React from 'react';
 
 import { cn } from '../../utils/cn';
 import { caminhoPublico } from '../../utils/caminhoPublico';
+import { DexCarregando } from './DexCarregando';
 
 export interface LoadingProps {
   size?: 'sm' | 'md' | 'lg';
@@ -50,20 +51,17 @@ export const PageLoading: React.FC<{ rotulo?: string }> = ({ rotulo }) => (
   </div>
 );
 
-/** Espera que cobre a tela — só na entrada do painel, com a marca. */
+/**
+ * Espera que cobre a tela — só na entrada do painel: o Dex carregando e o
+ * nome da marca (22/12). Antes era o ícone `brand/symbol-256.png`, que o
+ * service worker guardava como o C dourado antigo.
+ */
 export const FullPageLoading: React.FC = () => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas transition-colors">
-    <div className="text-center">
-      <img
-        src={caminhoPublico('brand/symbol-256.png')}
-        alt=""
-        aria-hidden
-        className="mx-auto mb-4 h-20 w-20 animate-pulse"
-      />
-      <Loading size="md" rotulo="Abrindo o Cardapidex" />
-      <p className="mt-4 font-medium text-fg-muted-token" aria-hidden>
-        Cardapidex
-      </p>
+    <div role="status" aria-label="Abrindo o Cardapidex" className="flex flex-col items-center gap-4">
+      <DexCarregando className="w-32" />
+      <img src={caminhoPublico('brand/wordmark-escuro.svg')} alt="" aria-hidden width={111} height={24} className="h-6 w-auto dark:hidden" />
+      <img src={caminhoPublico('brand/wordmark-claro.svg')} alt="" aria-hidden width={111} height={24} className="hidden h-6 w-auto dark:block" />
     </div>
   </div>
 );
