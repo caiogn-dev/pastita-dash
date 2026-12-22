@@ -64,9 +64,9 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
 
   return (
     <section aria-label="Rotas para enviar" className="superficie flex min-h-0 flex-col overflow-hidden">
-      <header className="relative flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
+      <header className="relative flex min-h-12 items-center gap-2 border-b border-border-token px-3 py-2 text-sm font-semibold text-fg-token">
         Rotas<span className="font-medium text-fg-muted-token">{rascunho.length}</span>
-        <span className="ml-auto flex min-w-0 items-center gap-1.5">
+        <span className="ml-auto flex min-w-0 items-center gap-1">
           {noTurno.map((e) => (
             <span key={e.id} title={`${e.nome} no turno${e.ocupado ? ' · na rua' : ''}`} className="flex items-center gap-1 rounded-full border border-border-token bg-surface-2 py-0.5 pl-0.5 pr-2 text-xs font-semibold">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-badge text-brand-ink">{e.nome.slice(0, 1).toUpperCase()}</span>
@@ -96,24 +96,24 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
         </span>
         {(turnoAberto || (aviso === 'Ninguém no turno' && entregadores.length > 0)) && (
           <div className="absolute right-2 top-full z-20 mt-1 w-64 superficie-alta p-2">
-            <p className="px-1.5 pb-1.5 text-xs font-semibold text-fg-muted-token">No turno</p>
+            <p className="px-2 pb-1 text-xs font-semibold text-fg-muted-token">No turno</p>
             <ul className="flex flex-col">
               {entregadores.map((e) => (
-                <li key={e.id} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm font-normal">
+                <li key={e.id} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-normal">
                   <span className="min-w-0 flex-1 truncate">{e.nome}</span>
                   {e.ocupado && <SeloDeEstado tone="success" className="text-overline font-semibold">na rua</SeloDeEstado>}
                   <Switch ligado={e.no_turno} onMudar={() => props.onTurno(e.id, !e.no_turno)} rotulo={`${e.nome} no turno`} />
                 </li>
               ))}
               {entregadores.length === 0 && (
-                <li className="px-1.5 py-2 text-xs text-fg-muted-token">Cadastre entregadores em Configurações › Equipe.</li>
+                <li className="px-2 py-2 text-xs text-fg-muted-token">Cadastre entregadores em Configurações › Equipe.</li>
               )}
             </ul>
           </div>
         )}
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
         {aviso && aviso !== 'Ninguém no turno' && (
           <p className="rounded-lg border border-border-token bg-warning-soft px-3 py-2 text-xs font-semibold text-warning-token">{aviso}</p>
         )}
@@ -127,11 +127,11 @@ export const RotasParaEnviar: React.FC<Props> = (props) => {
         </DndContext>
       </div>
 
-      <footer className="flex flex-col gap-2 border-t border-border-token p-2.5">
+      <footer className="flex flex-col gap-2 border-t border-border-token p-3">
         <button
           type="button"
           onClick={props.onNovaRota}
-          className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold text-fg-muted-token hover:text-fg-token"
+          className="flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold text-fg-muted-token hover:text-fg-token"
         >
           <PlusIcon className="h-3.5 w-3.5" /> Nova rota
         </button>
@@ -176,7 +176,7 @@ const CartaoDaRota: React.FC<Props & { rota: RotaRascunho; numero: number }> = (
 
   return (
     <article className="flex flex-col rounded-xl border bg-surface-2" style={{ borderColor: destacada ? cor : undefined }}>
-      <div className="flex items-center gap-2 px-3 pb-1.5 pt-2.5">
+      <div className="flex items-center gap-2 px-3 pb-2 pt-2">
         <button type="button" onClick={() => onDestacar(numero)} title="Destacar no mapa" className="flex items-center gap-2 text-sm font-bold text-fg-token">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: cor }} />
           Rota {numero}
@@ -190,14 +190,14 @@ const CartaoDaRota: React.FC<Props & { rota: RotaRascunho; numero: number }> = (
           opcoes={entregadores.map((e) => ({ valor: e.id, rotulo: e.ocupado ? `${e.nome} (na rua)` : e.nome }))}
         />
       </div>
-      <div className="flex gap-2.5 px-3 pb-2 pl-[30px] text-xs text-fg-muted-token">
+      <div className="flex gap-2 px-3 pb-2 pl-[30px] text-xs text-fg-muted-token">
         <span>{resumo}</span>
         {recalculando.has(rota.chave) ? <span>recalculando…</span> : ultimaEta && <span>última ~{hora(ultimaEta)}</span>}
         {rota.aproximado && !rota.mexida && <span title="Sem o traçado do Google: distância em linha reta">aproximada</span>}
       </div>
 
       <SortableContext id={rota.chave} items={rota.paradas.map((p) => idDaParada(rota.chave, p))} strategy={verticalListSortingStrategy}>
-        <ol ref={setNodeRef} className="flex min-h-[36px] flex-col gap-0.5 px-2">
+        <ol ref={setNodeRef} className="flex min-h-9 flex-col gap-0.5 px-2">
           {rota.paradas.length === 0 && (
             <li className="rounded-lg border border-dashed border-border-token px-3 py-2 text-center text-xs text-fg-muted-token">Arraste paradas para cá</li>
           )}
@@ -223,7 +223,7 @@ const CartaoDaRota: React.FC<Props & { rota: RotaRascunho; numero: number }> = (
         </ol>
       </SortableContext>
 
-      <div className="mt-1 flex items-center gap-2 border-t border-border-token px-3 py-2.5">
+      <div className="mt-1 flex items-center gap-2 border-t border-border-token px-3 py-2">
         {total !== null && (
           <span className="whitespace-nowrap text-xs text-fg-muted-token">≈ <b className="text-fg-token">{formatCurrency(total)}</b> ao entregador</span>
         )}
@@ -261,13 +261,13 @@ const LinhaDaParada: React.FC<{
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('grid grid-cols-[14px_22px_minmax(0,1fr)_auto_auto] items-center gap-1.5 border-t border-border-token px-1 py-1.5 text-xs', isDragging && 'relative z-10 rounded-lg bg-surface opacity-90 shadow-lg')}
+      className={cn('grid grid-cols-[14px_24px_minmax(0,1fr)_auto_auto] items-center gap-1 border-t border-border-token min-h-9 px-1 py-1 text-xs', isDragging && 'relative z-10 rounded-lg bg-surface opacity-90 shadow-lg')}
     >
       <button type="button" aria-label="Arrastar para reordenar" className="cursor-grab touch-none text-fg-muted-token" {...attributes} {...listeners}>
         <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><circle cx="3" cy="3" r="1.3" /><circle cx="9" cy="3" r="1.3" /><circle cx="3" cy="7" r="1.3" /><circle cx="9" cy="7" r="1.3" /><circle cx="3" cy="11" r="1.3" /><circle cx="9" cy="11" r="1.3" /></svg>
       </button>
       <span
-        className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-badge font-extrabold"
+        className="grid h-6 w-6 place-items-center rounded-full border-2 text-badge font-extrabold"
         style={{ borderColor: cor, background: preparo ? 'transparent' : cor, color: preparo ? cor : '#0f0d0b' }}
       >
         {lugar.indice + 1}

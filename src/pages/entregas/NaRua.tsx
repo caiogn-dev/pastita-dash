@@ -46,11 +46,11 @@ export const NaRua: React.FC<Props> = ({
   entregadores, onReordenar, onTirar, onMover, onPassar,
 }) => (
   <section aria-label="Rotas na rua" className="superficie flex min-h-0 flex-col overflow-hidden">
-    <header className="flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
+    <header className="flex min-h-12 items-center gap-2 border-b border-border-token px-3 py-2 text-sm font-semibold text-fg-token">
       Na rua<span className="font-medium text-fg-muted-token">{rotas.length}</span>
       <span className="ml-auto text-xs font-medium text-fg-muted-token">{hora(agora.toISOString())}</span>
     </header>
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
       {rotas.length === 0 && <p className="px-2 py-6 text-center text-sm text-fg-muted-token">Nenhuma rota na rua.</p>}
       {rotas.map((r) => {
         const cor = corDaRota(r.numero);
@@ -63,10 +63,10 @@ export const NaRua: React.FC<Props> = ({
         const destinos = naLoja ? rotas.filter((o) => o.id !== r.id && o.status === 'enviada') : [];
         const outros = naLoja ? entregadores.filter((e) => e.id !== r.entregador.id) : [];
         return (
-          <article key={r.id} className="flex flex-col gap-2.5 rounded-xl border bg-surface-2 p-3" style={{ borderColor: rotaDestacada === r.numero ? cor : undefined }}>
+          <article key={r.id} className="flex flex-col gap-2 rounded-xl border bg-surface-2 p-3" style={{ borderColor: rotaDestacada === r.numero ? cor : undefined }}>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => onDestacar(r.numero)} title="Destacar no mapa" className="flex min-w-0 items-center gap-2 text-left">
-                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-sm font-extrabold text-[#0f0d0b]" style={{ background: cor }}>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-extrabold text-[#0f0d0b]" style={{ background: cor }}>
                   {r.entregador.nome.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-col leading-tight">
@@ -74,7 +74,7 @@ export const NaRua: React.FC<Props> = ({
                   <span className="text-xs text-fg-muted-token">Rota {r.numero} · {feitas} de {total} entregues</span>
                 </span>
               </button>
-              <span className="ml-auto flex items-center gap-1.5">
+              <span className="ml-auto flex items-center gap-1">
                 {tel && (
                   <a href={`tel:+${tel}`} aria-label={`Ligar para ${r.entregador.nome}`} title="Ligar" className="grid h-8 w-8 place-items-center rounded-lg border border-border-token text-fg-muted-token hover:text-fg-token">
                     <PhoneIcon className="h-4 w-4" />
@@ -98,11 +98,11 @@ export const NaRua: React.FC<Props> = ({
             <div className="h-1.5 overflow-hidden rounded-full bg-border-token">
               <span className="block h-full rounded-full" style={{ width: `${total ? Math.round((feitas / total) * 100) : 0}%`, background: cor }} />
             </div>
-            <div className={cn('flex items-center gap-1.5 text-xs font-semibold', COR_DO_TOM[sinal.tom])}>
+            <div className={cn('flex items-center gap-1 text-xs font-semibold', COR_DO_TOM[sinal.tom])}>
               <span className="h-[7px] w-[7px] rounded-full bg-current" />{sinal.texto}
             </div>
             {r.aviso_erro && (
-              <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-2.5 py-2 text-xs text-warning-token">
+              <div className="flex items-start gap-2 rounded-lg bg-warning-soft px-2 py-2 text-xs text-warning-token">
                 <span className="flex-1">O WhatsApp não foi: {r.aviso_erro}</span>
                 <button
                   type="button"
@@ -119,9 +119,9 @@ export const NaRua: React.FC<Props> = ({
                 const ehProxima = proxima?.id === p.id;
                 const nomes = p.pedidos.map((x) => x.cliente || 'Cliente').filter((n, i, a) => a.indexOf(n) === i).join(' · ');
                 return (
-                  <li key={p.id} className={cn('grid grid-cols-[22px_minmax(0,1fr)_auto_auto] items-center gap-2 border-t border-border-token px-0.5 py-1.5 text-xs', feita && 'opacity-60')}>
+                  <li key={p.id} className={cn('grid grid-cols-[24px_minmax(0,1fr)_auto_auto] items-center gap-2 border-t border-border-token min-h-9 px-0.5 py-1 text-xs', feita && 'opacity-60')}>
                     <span
-                      className="grid h-[22px] w-[22px] place-items-center rounded-full border-2 text-badge font-extrabold"
+                      className="grid h-6 w-6 place-items-center rounded-full border-2 text-badge font-extrabold"
                       style={{ borderColor: cor, background: feita ? cor : 'transparent', color: feita ? '#0f0d0b' : cor }}
                       title={p.status === 'nao_entregue' ? `Não entregue${p.motivo ? `: ${p.motivo}` : ''}` : undefined}
                     >
@@ -152,7 +152,7 @@ export const NaRua: React.FC<Props> = ({
         );
       })}
     </div>
-    <footer className="border-t border-border-token p-2.5">
+    <footer className="border-t border-border-token p-3">
       <Button variant="outline" className="w-full justify-center" onClick={onMontar}>
         Montar a próxima rota{semRota > 0 ? ` · ${semRota} ${semRota === 1 ? 'pedido' : 'pedidos'}` : ''}
       </Button>

@@ -32,6 +32,10 @@ const PRIMITIVAS = [
   'components/layout/Sidebar.tsx',
   'components/grupo/SeletorDeLojas.tsx',
   'components/layout/BolinhaDoWhatsApp.tsx',
+  // Entregas (P4, 22/12): tela do dia inteiro na expedição.
+  'pages/entregas/RotasParaEnviar.tsx',
+  'pages/entregas/FilaDePedidos.tsx',
+  'pages/entregas/NaRua.tsx',
 ];
 
 const MEIO_PASSO =

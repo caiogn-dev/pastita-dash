@@ -37,13 +37,13 @@ export const FilaDePedidos: React.FC<Props> = ({
   const marcas = marcasDaFila(todos);
   return (
     <section aria-label={titulo} className="superficie flex min-h-0 flex-col overflow-hidden">
-      <header className="flex items-center gap-2 border-b border-border-token px-3.5 py-2.5 text-sm font-semibold text-fg-token">
+      <header className="flex min-h-12 items-center gap-2 border-b border-border-token px-3 py-2 text-sm font-semibold text-fg-token">
         {titulo}
         <span className="font-medium text-fg-muted-token">{pedidos.length}</span>
         <span className="ml-auto text-xs font-medium text-fg-muted-token">por horário</span>
       </header>
       {marcas.length > 1 && (
-        <div role="group" aria-label="Marcas" className="flex flex-wrap gap-1 border-b border-border-token px-2.5 py-2">
+        <div role="group" aria-label="Marcas" className="flex flex-wrap gap-1 border-b border-border-token px-2 py-2">
           <button
             type="button"
             aria-pressed={!marca}
@@ -59,7 +59,7 @@ export const FilaDePedidos: React.FC<Props> = ({
               aria-pressed={marca === m.nome}
               title={m.nome}
               onClick={() => onMarca(marca === m.nome ? '' : m.nome)}
-              className={cn('flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold', marca === m.nome ? 'bg-surface-2 text-fg-token' : 'text-fg-muted-token')}
+              className={cn('flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold', marca === m.nome ? 'bg-surface-2 text-fg-token' : 'text-fg-muted-token')}
             >
               <SeloDaMarca marca={m} />
               <span>{m.n}</span>
@@ -67,7 +67,7 @@ export const FilaDePedidos: React.FC<Props> = ({
           ))}
         </div>
       )}
-      <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
         {pedidos.length === 0 && (
           <li className="px-2 py-6 text-center text-sm text-fg-muted-token">Nenhum pedido de entrega esperando.</li>
         )}
@@ -78,12 +78,12 @@ export const FilaDePedidos: React.FC<Props> = ({
           return (
             <li
               key={p.id}
-              className={cn('grid grid-cols-[26px_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded border border-border-token bg-surface-2 px-2.5 py-2', apagado && 'opacity-40')}
+              className={cn('grid grid-cols-[28px_minmax(0,1fr)] gap-x-2 gap-y-0.5 rounded border border-border-token bg-surface-2 px-2 py-2', apagado && 'opacity-40')}
             >
               {lugar ? (
                 <span
                   title={`Rota ${lugar.rota}, parada ${lugar.parada}`}
-                  className="row-span-3 mt-px grid h-5 w-[26px] place-items-center rounded-md text-badge font-extrabold text-[#0f0d0b]"
+                  className="row-span-3 mt-px grid h-5 w-7 place-items-center rounded-md text-badge font-extrabold text-[#0f0d0b]"
                   style={{ background: cor }}
                 >
                   {lugar.rota}·{lugar.parada}
@@ -101,7 +101,7 @@ export const FilaDePedidos: React.FC<Props> = ({
               ) : (
                 <span className="row-span-3" />
               )}
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
                 <span className="text-sm font-bold text-fg-token" title={p.janela ? `${hora(p.janela.inicio)}–${hora(p.janela.fim)}` : 'Hora do pedido'}>
                   {hora(p.janela?.inicio ?? p.criado_em)}
                 </span>
@@ -110,11 +110,11 @@ export const FilaDePedidos: React.FC<Props> = ({
                 <span className="truncate text-overline tabular-nums text-fg-muted-token">#{numeroDaSacola(p)}</span>
                 <span className="ml-auto whitespace-nowrap text-overline text-fg-muted-token">{km(p.km)}</span>
               </div>
-              <div className="flex min-w-0 items-baseline gap-1.5 text-sm">
+              <div className="flex min-w-0 items-baseline gap-2 text-sm">
                 <b className="whitespace-nowrap font-semibold text-fg-token">{p.cliente || 'Cliente'}</b>
                 <span className="truncate text-fg-muted-token">{p.bairro || p.endereco}</span>
               </div>
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
                 <NotaDoPedido pedido={p} />
                 {p.voltou && <span className="ml-auto whitespace-nowrap text-overline font-semibold text-warning-token">voltou</span>}
               </div>
@@ -124,7 +124,7 @@ export const FilaDePedidos: React.FC<Props> = ({
         {levadosPeloApp > 0 && (
           <li
             title="O entregador do iFood/99 busca na loja — não entra nas rotas da casa"
-            className="flex items-center gap-2 rounded border border-dashed border-border-token px-2.5 py-2 text-xs text-fg-muted-token"
+            className="flex items-center gap-2 rounded border border-dashed border-border-token px-2 py-2 text-xs text-fg-muted-token"
           >
             <TruckIcon className="h-3.5 w-3.5" />
             Entregador do app
