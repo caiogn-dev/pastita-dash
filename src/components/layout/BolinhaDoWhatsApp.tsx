@@ -328,9 +328,9 @@ const Bolinha: React.FC = () => {
           >
             <span className={`absolute top-1 h-2.5 w-2.5 border-t-2 border-fg-muted-token opacity-50 ${ancoraEsquerda ? 'right-1 border-r-2 rounded-tr' : 'left-1 border-l-2 rounded-tl'}`} />
           </div>
-          <header className="flex items-center gap-2 border-b border-border-token px-3 py-2.5">
+          <header className="flex items-center gap-2 border-b border-border-token px-3 py-2">
             {conversa ? (
-              <button type="button" aria-label="Voltar" onClick={() => setConversaId(null)} className="rounded-lg p-1.5 text-fg-muted-token hover:bg-chrome-hover">
+              <button type="button" aria-label="Voltar" onClick={() => setConversaId(null)} className="grid h-8 w-8 place-items-center rounded-lg text-fg-muted-token hover:bg-chrome-hover">
                 <ArrowLeftIcon className="h-5 w-5" />
               </button>
             ) : (
@@ -340,10 +340,10 @@ const Bolinha: React.FC = () => {
               <p className="truncate text-sm font-semibold text-fg-token">{conversa ? nomeDe(conversa) : 'WhatsApp'}</p>
               {conversa?.contact_name && <p className="truncate text-xs text-fg-muted-token">{formatPhone(conversa.phone_number)}</p>}
             </div>
-            <button type="button" aria-label="Abrir no Inbox" title="Abrir no Inbox" onClick={abrirNoInbox} className="rounded-lg p-1.5 text-fg-muted-token hover:bg-chrome-hover">
+            <button type="button" aria-label="Abrir no Inbox" title="Abrir no Inbox" onClick={abrirNoInbox} className="grid h-8 w-8 place-items-center rounded-lg text-fg-muted-token hover:bg-chrome-hover">
               <ArrowTopRightOnSquareIcon className="h-5 w-5" />
             </button>
-            <button type="button" aria-label="Fechar" onClick={fechar} className="rounded-lg p-1.5 text-fg-muted-token hover:bg-chrome-hover">
+            <button type="button" aria-label="Fechar" onClick={fechar} className="grid h-8 w-8 place-items-center rounded-lg text-fg-muted-token hover:bg-chrome-hover">
               <XMarkIcon className="h-5 w-5" />
             </button>
           </header>
@@ -368,14 +368,14 @@ const Bolinha: React.FC = () => {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void enviar(); }
                   }}
-                  className="max-h-32 min-h-[40px] resize-none rounded-xl px-3 py-2"
+                  className="max-h-32 min-h-10 resize-none rounded-xl px-3 py-2"
                 />
                 </div>
                 <button
                   type="submit"
                   aria-label="Enviar"
                   disabled={!texto.trim() || enviando}
-                  className="rounded-xl bg-[#25D366] p-2.5 text-white disabled:opacity-40"
+                  className="grid h-10 w-10 place-items-center rounded-xl bg-[#25D366] text-white disabled:opacity-40"
                 >
                   <PaperAirplaneIcon className="h-5 w-5" />
                 </button>
@@ -389,7 +389,7 @@ const Bolinha: React.FC = () => {
                     type="button"
                     aria-label={nomeDe(c)}
                     onClick={() => void entrar(c)}
-                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-chrome-hover"
+                    className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-chrome-hover"
                   >
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#25D366]/15 text-sm font-bold text-[#128C7E]">
                       {nomeDe(c).charAt(0).toUpperCase()}
@@ -402,7 +402,7 @@ const Bolinha: React.FC = () => {
                       <span className="flex items-center justify-between gap-2">
                         <span className="truncate text-xs text-fg-muted-token">{c.last_message_preview}</span>
                         {!!c.unread_count && (
-                          <span className="shrink-0 rounded-full bg-[#25D366] px-1.5 text-badge font-bold text-white">{c.unread_count}</span>
+                          <span className="shrink-0 rounded-full bg-[#25D366] px-1 text-badge font-bold text-white">{c.unread_count}</span>
                         )}
                       </span>
                     </span>
@@ -430,7 +430,7 @@ const Bolinha: React.FC = () => {
       >
         {aberta ? <XMarkIcon className="h-6 w-6" /> : <ChatBubbleLeftRightIcon className="h-7 w-7" />}
         {!aberta && naoLidas > 0 && (
-          <span className="absolute -right-1 -top-1 min-w-[22px] rounded-full bg-danger-token px-1.5 text-center text-xs font-bold leading-[22px]">
+          <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-danger-token px-1 text-center text-xs font-bold leading-6">
             {naoLidas > 99 ? '99+' : naoLidas}
           </span>
         )}

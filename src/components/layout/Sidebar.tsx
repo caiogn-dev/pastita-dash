@@ -107,7 +107,7 @@ const ItemDeMenu: React.FC<{
   rotuloOculto?: boolean;
 }> = ({ item, ativo: itemAtivo, Icone, rotuloOculto }) => {
   const classe = cn(
-    'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body transition-colors duration-200',
+    'flex min-h-8 items-center gap-2 rounded-md px-3 py-1 text-body transition-colors duration-200',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
     itemAtivo
       ? 'bg-brand-soft font-semibold text-fg-token'
@@ -121,7 +121,7 @@ const ItemDeMenu: React.FC<{
       <Icone className={cn('h-4 w-4 shrink-0', itemAtivo && 'text-brand-ink')} />
       <span className={cn('truncate', rotuloOculto ? 'sr-only' : ENTRADA)}>{item.name}</span>
       {item.badge && !rotuloOculto && (
-        <span className="ml-auto rounded-full bg-surface-2 px-1.5 py-0.5 text-badge font-bold text-fg-muted-token">
+        <span className="ml-auto rounded-full bg-surface-2 px-1 py-0.5 text-badge font-bold text-fg-muted-token">
           {item.badge}
         </span>
       )}
@@ -380,7 +380,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
           const cabecalhoDoGrupo = primeiraDoGrupo ? (
             <li aria-hidden className="py-2">
               {/* Fio na largura da coluna (14/12): o tracinho de 24px no meio lia como defeito. */}
-              <div className={cn('h-px bg-border-token', miolo ? 'mx-auto w-6' : 'mx-2.5')} />
+              <div className={cn('h-px bg-border-token', miolo ? 'mx-auto w-6' : 'mx-3')} />
             </li>
           ) : null;
 
@@ -395,8 +395,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                   aria-current={estaAtiva ? 'page' : undefined}
                   title={miolo ? secao.label : undefined}
                   className={cn(
-                    'relative flex items-center gap-2.5 rounded-md py-2 text-body font-medium',
-                    miolo ? 'justify-center px-0' : 'px-2.5',
+                    'relative flex items-center gap-2 rounded-md py-2 text-body font-medium',
+                    miolo ? 'justify-center px-0' : 'px-3',
                     'transition-colors duration-200',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     estaAtiva
@@ -425,7 +425,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                       tela — senão a coluna vira uma fileira de ícones mudos. */}
                   <span className={cn('truncate', miolo ? 'sr-only' : ENTRADA)}>{secao.label}</span>
                   {secao.badge && !miolo && (
-                    <span className="ml-auto rounded-full bg-brand px-1.5 py-0.5 text-badge font-bold text-on-brand">
+                    <span className="ml-auto rounded-full bg-brand px-1 py-0.5 text-badge font-bold text-on-brand">
                       {secao.badge}
                     </span>
                   )}
@@ -465,8 +465,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
                 }}
                 title={miolo ? secao.label : undefined}
                 className={cn(
-                  'relative flex w-full items-center gap-2.5 rounded-md py-2 text-body font-medium',
-                  miolo ? 'justify-center px-0' : 'px-2.5',
+                  'relative flex w-full items-center gap-2 rounded-md py-2 text-body font-medium',
+                  miolo ? 'justify-center px-0' : 'px-3',
                   'transition-colors duration-200',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                   // Seção com filhos aberta: quem acende é a FOLHA ativa lá dentro.
@@ -547,8 +547,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
           aria-expanded={!recolhido}
           title={miolo ? 'Expandir menu' : undefined}
           className={cn(
-            'flex w-full items-center gap-2.5 rounded-md py-2 text-body font-medium',
-            miolo ? 'justify-center px-0' : 'px-2.5',
+            'flex w-full items-center gap-2 rounded-md py-2 text-body font-medium',
+            miolo ? 'justify-center px-0' : 'px-3',
             'text-fg-muted-token transition-colors duration-200 hover:bg-bg-hover hover:text-fg-token',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
           )}

@@ -27,6 +27,11 @@ const PRIMITIVAS = [
   'components/ui/Secao.tsx',
   'components/ui/SeloDeEstado.tsx',
   'components/common/Skeleton.tsx',
+  // Casca (P3, 22/12): aparece em toda tela.
+  'components/layout/Navbar.tsx',
+  'components/layout/Sidebar.tsx',
+  'components/grupo/SeletorDeLojas.tsx',
+  'components/layout/BolinhaDoWhatsApp.tsx',
 ];
 
 const MEIO_PASSO =

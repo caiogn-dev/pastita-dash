@@ -64,7 +64,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
   return (
     <section
       aria-label="Lojas selecionadas"
-      className="relative flex flex-wrap items-center gap-2 superficie p-2.5"
+      className="relative flex flex-wrap items-center gap-2 superficie p-2"
     >
       {disponiveis.map((loja) => {
         const marcada = escolhidas.includes(loja.slug);
@@ -74,7 +74,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
             type="button"
             aria-pressed={marcada}
             onClick={() => alternarLoja(loja.slug)}
-            className={`flex min-h-[46px] items-center gap-2.5 rounded-lg py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition-colors ${
+            className={`flex min-h-12 items-center gap-2 rounded-lg py-1 pl-2 pr-3 text-sm font-semibold transition-colors ${
               marcada
                 ? 'border-[1.5px] border-fg-token text-fg-token'
                 : 'border-[1.5px] border-dashed border-border-strong-token text-fg-muted-token hover:text-fg-token'
@@ -96,7 +96,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
         type="button"
         aria-expanded={aberto}
         onClick={() => setAberto((v) => !v)}
-        className="ml-auto flex min-h-[46px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-fg-token hover:bg-surface-2"
+        className="ml-auto flex min-h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-fg-token hover:bg-surface-2"
       >
         Trocar
         <ChevronDownIcon aria-hidden="true" className={`h-4 w-4 transition-transform ${aberto ? 'rotate-180' : ''}`} />
@@ -129,7 +129,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                 <button
                   type="button"
                   onClick={() => setLojasDoGrupo([])}
-                  className={`min-h-10 rounded-lg bg-surface px-3.5 text-sm font-semibold ${
+                  className={`min-h-10 rounded-lg bg-surface px-4 text-sm font-semibold ${
                     escolhidas.length === todas.length ? 'border-[1.5px] border-fg-token text-fg-token' : 'border border-border-strong-token text-fg-muted-token'
                   }`}
                 >
@@ -139,7 +139,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                   <button
                     type="button"
                     onClick={() => setLojasDoGrupo([aberta])}
-                    className={`min-h-10 rounded-lg bg-surface px-3.5 text-sm font-semibold ${
+                    className={`min-h-10 rounded-lg bg-surface px-4 text-sm font-semibold ${
                       escolhidas.length === 1 && escolhidas[0] === aberta
                         ? 'border-[1.5px] border-fg-token text-fg-token'
                         : 'border border-border-strong-token text-fg-muted-token'
@@ -161,7 +161,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                       marcada={marcada}
                       desabilitada={marcada && escolhidas.length === 1}
                       onAlternar={() => alternarLoja(loja.slug)}
-                      className="min-h-14 gap-3 rounded-lg px-3 py-2.5 hover:bg-surface-2"
+                      className="min-h-14 gap-3 rounded-lg px-3 py-2 hover:bg-surface-2"
                     >
                       <LogoRedondo nome={loja.nome} logo={loja.logo_url} cor={loja.cor} tamanho={36} />
                       <span className="flex-1 text-lead font-bold text-fg-token">{loja.nome}</span>
@@ -183,7 +183,7 @@ export const SeletorDeLojas: React.FC<Props> = ({ disponiveis, numeros, lojaAber
                                 marcada={!marcasFora.includes(marca.chave)}
                                 desabilitada={!marcada}
                                 onAlternar={() => alternarMarca(marca.chave)}
-                                className={`min-h-11 gap-2.5 rounded-lg px-2 ${marcada ? 'hover:bg-surface-2' : 'opacity-50'}`}
+                                className={`min-h-11 gap-2 rounded-lg px-2 ${marcada ? 'hover:bg-surface-2' : 'opacity-50'}`}
                               >
                                 <LogoRedondo nome={marca.nome} logo={marca.logo_url} cor={marca.cor} tamanho={24} />
                                 <span className="flex-1 text-sm text-fg-token">{marca.nome}</span>

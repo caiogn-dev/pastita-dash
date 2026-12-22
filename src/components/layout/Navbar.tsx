@@ -95,7 +95,7 @@ function PortalDropdown({
       {section.items.map((item) => (
         <React.Fragment key={item.href}>
           {item.sectionHeader && (
-            <p className="overline px-3 pt-2.5 pb-1 border-t border-border-token first:border-t-0 mt-1 first:mt-0">
+            <p className="overline px-3 pt-2 pb-1 border-t border-border-token first:border-t-0 mt-1 first:mt-0">
               {item.sectionHeader}
             </p>
           )}
@@ -104,7 +104,7 @@ function PortalDropdown({
             end={item.href === '/'}
             onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
+              `flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
                 isActive
                   ? 'bg-brand text-on-brand font-medium'
                   : 'text-fg-token hover:bg-bg-hover'
@@ -114,7 +114,7 @@ function PortalDropdown({
             <item.icon className="w-4 h-4 flex-shrink-0" />
             <span>{item.name}</span>
             {item.badge && (
-              <span className="ml-auto text-badge bg-brand-soft text-brand-ink px-1.5 py-0.5 rounded-full font-medium">
+              <span className="ml-auto text-badge bg-brand-soft text-brand-ink px-1 py-0.5 rounded-full font-medium">
                 {item.badge}
               </span>
             )}
@@ -157,7 +157,7 @@ function NavBtn({ section }: { section: NavSection }) {
         to={section.href}
         end={section.href === '/'}
         className={({ isActive: a }) =>
-          `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+          `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
             a
               ? 'bg-brand text-on-brand font-medium'
               : 'text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg'
@@ -177,7 +177,7 @@ function NavBtn({ section }: { section: NavSection }) {
         onClick={() => (open ? close() : openNow())}
         onMouseEnter={openNow}
         onMouseLeave={scheduleClose}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
           isActive || open
             ? 'bg-brand text-on-brand font-medium'
             : 'text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg'
@@ -412,7 +412,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                 nome da loja mora na coluna, ficava órfão no canto e não dizia de quê. */}
             {semAoVivo && (
               <span
-                className="inline-flex flex-shrink-0 items-center gap-1.5 text-caption font-medium text-warning-token"
+                className="inline-flex flex-shrink-0 items-center gap-1 text-caption font-medium text-warning-token"
                 title="Sem conexão ao vivo — atualize a página"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-warning-token" aria-hidden />
@@ -461,7 +461,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                 type="button"
                 onClick={onAbrirBusca}
                 aria-label="Buscar tela (Ctrl+K)"
-                className="flex h-8 max-sm:hidden items-center gap-2 rounded-md border border-chrome-border bg-chrome-hover px-2.5 text-caption text-chrome-muted transition-colors hover:border-brand hover:text-chrome-fg"
+                className="flex h-8 max-sm:hidden items-center gap-2 rounded-md border border-chrome-border bg-chrome-hover px-2 text-caption text-chrome-muted transition-colors hover:border-brand hover:text-chrome-fg"
               >
                 <MagnifyingGlassIcon className="h-4 w-4" />
                 <span className="max-lg:hidden">Ir para…</span>
@@ -481,7 +481,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
               // controle dizia só "Todas as contas" — e "conta" no painel pode
               // ser conta de usuário, de loja ou de pagamento. O glifo resolve
               // a ambiguidade sem gastar largura com a palavra "WhatsApp".
-              <label className="flex h-8 max-xl:hidden items-center gap-1.5 rounded-md border border-chrome-border bg-chrome-hover px-2 text-chrome-muted focus-within:border-brand">
+              <label className="flex h-8 max-xl:hidden items-center gap-1 rounded-md border border-chrome-border bg-chrome-hover px-2 text-chrome-muted focus-within:border-brand">
                 <WhatsAppGlifo className="h-4 w-4 shrink-0" />
                 <span className="sr-only">Filtrar por conta de WhatsApp</span>
                 <select
@@ -504,7 +504,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
               ref={hamburguerRef}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="hidden max-lg:block p-1.5 text-chrome-muted hover:text-chrome-fg hover:bg-chrome-hover rounded-lg transition-colors"
+              className="hidden max-lg:grid h-8 w-8 place-items-center text-chrome-muted hover:text-chrome-fg hover:bg-chrome-hover rounded-lg transition-colors"
               aria-label="Abrir menu de navegação"
             >
               <Bars3Icon className="w-5 h-5" />
@@ -525,7 +525,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
           >
             <div className="flex items-center justify-between px-4 h-12 bg-chrome text-chrome-fg border-b border-chrome-border flex-shrink-0">
               <span className="font-bold text-sm text-chrome-fg">{brandInfo.name}</span>
-              <button ref={fecharGavetaRef} onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg hover:bg-chrome-hover text-chrome-muted hover:text-chrome-fg" aria-label="Fechar menu de navegação">
+              <button ref={fecharGavetaRef} onClick={() => setMobileOpen(false)} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-chrome-hover text-chrome-muted hover:text-chrome-fg" aria-label="Fechar menu de navegação">
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
@@ -537,7 +537,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                       to={section.href}
                       end
                       className={({ isActive }) =>
-                        `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                           isActive
                             ? 'bg-brand text-on-brand font-medium'
                             : 'text-fg-token hover:bg-bg-hover'
@@ -573,7 +573,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                             // Sidebar.
                             end={item.href === '/' || item.href === '/stores'}
                             className={({ isActive }) =>
-                              `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
+                              `flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                                 isActive
                                   ? 'bg-brand text-on-brand font-medium'
                                   : 'text-fg-token hover:bg-bg-hover'
@@ -583,7 +583,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                             <item.icon className="w-4 h-4 flex-shrink-0" />
                             {item.name}
                             {item.badge && (
-                              <span className="ml-auto text-badge bg-brand-soft text-brand-ink px-1.5 py-0.5 rounded-full font-medium">
+                              <span className="ml-auto text-badge bg-brand-soft text-brand-ink px-1 py-0.5 rounded-full font-medium">
                                 {item.badge}
                               </span>
                             )}
@@ -604,7 +604,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                     key={l.href}
                     to={l.href}
                     className={({ isActive }) =>
-                      `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      `flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         isActive ? 'bg-brand text-on-brand font-medium' : 'text-fg-token hover:bg-bg-hover'
                       }`
                     }
@@ -615,7 +615,7 @@ export const Navbar: React.FC<NavbarProps> = ({ semNavegacaoDesktop = false, onA
                 ))}
                 <button
                   onClick={() => { logout(); navigate('/login'); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-fg-token hover:bg-bg-hover transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-fg-token hover:bg-bg-hover transition-colors"
                 >
                   <ArrowRightOnRectangleIcon className="w-4 h-4 flex-shrink-0" />
                   Sair
