@@ -81,7 +81,7 @@ const Ferramenta: React.FC<{ rotulo: string; dica?: string; ativo?: boolean; des
   <button
     type="button" title={dica ?? rotulo} aria-label={rotulo} aria-pressed={ativo} disabled={desabilitado} onClick={onClick}
     data-testid={resto['data-testid']}
-    className={`inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-sm transition-colors disabled:opacity-40 ${ativo ? 'bg-brand/20 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'}`}
+    className={`inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-2 text-sm transition-colors disabled:opacity-40 ${ativo ? 'bg-brand/20 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover hover:text-fg-token'}`}
   >
     {children}
   </button>
@@ -463,7 +463,7 @@ const DesignerDeEtiqueta: React.FC = () => {
           <p className="px-1 pb-1 text-sm font-semibold text-fg-token">Camadas</p>
           <ul className="space-y-0.5">
             {[...layout.elementos].reverse().map((e) => (
-              <li key={e.id} className={`flex items-center gap-1 rounded-md px-1.5 py-1 text-sm ${e.id === selecionado ? 'bg-brand/15 text-fg-token' : selecionados.includes(e.id) ? 'bg-info-token/10 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover'}`}>
+              <li key={e.id} className={`flex items-center gap-1 rounded-md px-2 py-1 text-sm ${e.id === selecionado ? 'bg-brand/15 text-fg-token' : selecionados.includes(e.id) ? 'bg-info-token/10 text-fg-token' : 'text-fg-muted-token hover:bg-bg-hover'}`}>
                 <span className="w-4 shrink-0 text-fg-muted-token" aria-hidden="true">
                   {e.tipo === 'texto' ? <T /> : e.tipo === 'qr' ? <QrCodeIcon className="w-4 h-4" /> : e.tipo === 'barras' ? <Bars3Icon className="w-4 h-4 rotate-90" /> : e.tipo === 'linha' ? <MinusIcon className="w-4 h-4" /> : e.tipo === 'tabela' ? <TableCellsIcon className="w-4 h-4" /> : e.tipo === 'imagem' ? <PhotoIcon className="w-4 h-4" /> : <StopIcon className="w-4 h-4" />}
                 </span>
@@ -480,7 +480,7 @@ const DesignerDeEtiqueta: React.FC = () => {
 
         {/* ---------- centro: ferramentas + formatação + mesa ---------- */}
         <section className="min-w-0 space-y-2">
-          <div className="superficie flex flex-wrap items-center gap-1 p-1.5" role="toolbar" aria-label="Inserir">
+          <div className="superficie flex flex-wrap items-center gap-1 p-1" role="toolbar" aria-label="Inserir">
             <Ferramenta rotulo="Texto" onClick={() => adicionar('texto')}><T /><span>Texto</span></Ferramenta>
             {CAMPOS_RAPIDOS.map((c) => (
               <Ferramenta key={c.texto} rotulo={c.rotulo} onClick={() => adicionar('texto', { texto: c.texto, tamanho: c.tamanho, negrito: c.negrito, w: Math.min(30, layout.etiqueta.largura - 2), h: c.tamanho * 1.3 })}>
@@ -514,7 +514,7 @@ const DesignerDeEtiqueta: React.FC = () => {
           </div>
 
           {selecionados.length > 1 && (
-            <div className="superficie flex flex-wrap items-center gap-1 p-1.5" role="toolbar" aria-label="Alinhar" data-testid="des-alinhar">
+            <div className="superficie flex flex-wrap items-center gap-1 p-1" role="toolbar" aria-label="Alinhar" data-testid="des-alinhar">
               <span className="px-1 text-xs text-fg-muted-token">{selecionados.length} selecionados</span>
               <Separador />
               <Ferramenta rotulo="Alinhar esquerdas" onClick={() => alinhar('esquerda')} data-testid="al-esquerda"><Bars3BottomLeftIcon className="w-4 h-4" /></Ferramenta>
@@ -533,7 +533,7 @@ const DesignerDeEtiqueta: React.FC = () => {
           )}
 
           {elemento && selecionados.length === 1 && (
-            <div className="superficie flex flex-wrap items-center gap-1 p-1.5" role="toolbar" aria-label="Formatação" data-testid="des-formatacao">
+            <div className="superficie flex flex-wrap items-center gap-1 p-1" role="toolbar" aria-label="Formatação" data-testid="des-formatacao">
               {elemento.tipo === 'texto' && (
                 <>
                   <select aria-label="Fonte" className="controle h-8 px-2 text-sm" value={elemento.fonte ?? 'sans'} onChange={(e) => patch({ fonte: e.target.value as ElementoDoLayout['fonte'] })} data-testid="fmt-fonte">
@@ -714,7 +714,7 @@ const DesignerDeEtiqueta: React.FC = () => {
               {elemento.tipo === 'texto' && (
                 <Input label="Texto" value={elemento.texto || ''} onChange={(e) => patch({ texto: e.target.value })} data-testid="prop-texto" />
               )}
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2">
                 <Medida rotulo="X" valor={elemento.x} min={0} max={300} step={0.1} onMudar={(v) => aplicar(moverElemento(layout, elemento.id, v - elemento.x, 0))} data-testid="prop-x" />
                 <Medida rotulo="Y" valor={elemento.y} min={0} max={300} step={0.1} onMudar={(v) => aplicar(moverElemento(layout, elemento.id, 0, v - elemento.y))} data-testid="prop-y" />
                 <Medida rotulo="Largura" valor={elemento.w} min={0.5} max={300} step={0.1} onMudar={(v) => aplicar(redimensionarPorAlca(layout, elemento.id, 'l', v - elemento.w, 0))} data-testid="prop-w" />
@@ -725,14 +725,14 @@ const DesignerDeEtiqueta: React.FC = () => {
 
           <div className="superficie p-3 space-y-2">
             <p className="text-sm font-semibold text-fg-token">Etiqueta</p>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
               <Medida rotulo="Validade" valor={validadeDias} min={1} max={365} step={1} sufixo="dias" onMudar={mudarValidade} data-testid="lay-validade-dias" />
               <p className="self-end pb-2 text-xs tabular-nums text-fg-muted-token">vence {exemplo.val}</p>
             </div>
             {irmaosDoRolo(layouts, modelo).length > 0 && (
               <p className="text-xs text-fg-muted-token" data-testid="des-rolo-irmaos">Mesmo rolo que {irmaosDoRolo(layouts, modelo).join(' e ')}</p>
             )}
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
               <Medida rotulo="Largura" valor={layout.etiqueta.largura} min={5} max={300} onMudar={(v) => setEtiqueta({ largura: v })} data-testid="lay-larg" />
               <Medida rotulo="Altura" valor={layout.etiqueta.altura} min={5} max={300} onMudar={(v) => setEtiqueta({ altura: v })} data-testid="lay-alt" />
               <Medida rotulo="Colunas" valor={layout.papel.colunas} min={1} max={12} step={1} sufixo="" onMudar={(v) => setPapel({ colunas: Math.round(v) })} data-testid="lay-cols" />
@@ -757,7 +757,7 @@ const DesignerDeEtiqueta: React.FC = () => {
             <div className="superficie p-3 space-y-2" data-testid="des-impressora">
               <p className="text-sm font-semibold text-fg-token">Impressora</p>
               <Select rotuloOculto="Impressora" opcoes={agentes.map((a) => ({ valor: a.id, rotulo: `${a.name} · ${a.printer_name}` }))} valor={agente} onMudar={setAgente} />
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="secondary" size="sm" disabled={!agente || !!ocupado || !!problema} onClick={imprimirTeste} data-testid="des-teste" title="Imprime uma linha com dados de exemplo">
                   <PrinterIcon className="w-4 h-4" />{ocupado === 'teste' ? 'Enviando…' : 'Teste'}
                 </Button>
@@ -765,7 +765,7 @@ const DesignerDeEtiqueta: React.FC = () => {
                   <ViewfinderCircleIcon className="w-4 h-4" />{ocupado === 'grade' ? 'Enviando…' : 'Grade'}
                 </Button>
               </div>
-              <div className="grid grid-cols-3 gap-x-3 gap-y-1.5">
+              <div className="grid grid-cols-3 gap-x-3 gap-y-2">
                 <Medida rotulo="Horizontal" valor={cal.desloc_x ?? 0} min={-30} max={30} onMudar={(v) => setCal((c) => ({ ...c, desloc_x: v }))} data-testid="cal-x" />
                 <Medida rotulo="Vertical" valor={cal.desloc_y ?? 0} min={-15} max={15} onMudar={(v) => setCal((c) => ({ ...c, desloc_y: v }))} data-testid="cal-y" />
                 <Medida rotulo="Escuro" valor={cal.escuro ?? 10} min={0} max={30} step={1} sufixo="" onMudar={(v) => setCal((c) => ({ ...c, escuro: v }))} data-testid="cal-escuro" />

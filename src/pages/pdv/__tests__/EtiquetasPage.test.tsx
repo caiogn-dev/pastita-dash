@@ -92,6 +92,17 @@ describe('EtiquetasPage', () => {
     mockedGerarCodigos.mockResolvedValue({ gerados: { p1: '2010000000015' }, total: 1 });
   });
 
+  it('no celular as duas colunas encolhem até a tela (o "Vai imprimir" e os cartões não cortam à direita)', async () => {
+    // Medido a 390 (22/12): a coluna 1fr da grade não encolhe abaixo do conteúdo
+    // mais largo, e a página saía com 418px — "Produto (Zebra)" e o "+" da
+    // quantidade cortados. Com min-w-0 nos filhos, tudo cabe em 366.
+    renderPage();
+    await screen.findByText('Marmita P');
+    const grade = screen.getByTestId('etq-produtos').closest('.grid') as HTMLElement;
+    expect(grade).not.toBeNull();
+    expect(grade.className).toContain('[&>*]:min-w-0');
+  });
+
   it('imprimir etiqueta de produto PEDE AO BACKEND o EAN-13 de quem não tem código', async () => {
     renderPage();
     await screen.findByText('Marmita P');

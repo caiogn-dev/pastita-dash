@@ -40,7 +40,26 @@ const PRIMITIVAS = [
   'pages/products/ProductFormModal.tsx',
   'components/Combos/editor/GrupoDeEscolha.tsx',
   'pages/stores/HorariosDaSemana.tsx',
+  // Etiquetas (P6, 22/12): tela da impressão; a etiqueta impressa não muda.
+  'pages/pdv/EtiquetasPage.tsx',
+  'pages/pdv/DesignerDeEtiqueta.tsx',
 ];
+
+/**
+ * O `Button` já põe 8px entre ícone e texto (`gap-2`). Ícone com margem de lado
+ * dentro dele soma: o `mr-1.5` da impressora dava 14px (P6, 22/12).
+ */
+const ICONE_COM_MARGEM = /<\w+Icon\b[^>]*className="[^"]*\bm[lr]-[\d.]+/g;
+
+/** Ícone com margem de lado que está DENTRO de um `<Button>` aberto. */
+function iconesComMargemNoBotao(texto: string): string[] {
+  return [...texto.matchAll(ICONE_COM_MARGEM)]
+    .filter((m) => {
+      const antes = texto.slice(0, m.index);
+      return antes.lastIndexOf('<Button') > antes.lastIndexOf('</Button>');
+    })
+    .map((m) => m[0]);
+}
 
 const MEIO_PASSO =
   /(?:^|[\s"'`:])-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:1\.5|2\.5|3\.5)(?![\d.])/g;
@@ -53,6 +72,17 @@ function meiosPassos(relativo: string): string[] {
 describe('grade das primitivas', () => {
   it.each(PRIMITIVAS)('%s não usa meio passo de espaçamento', (arquivo) => {
     expect(meiosPassos(arquivo)).toEqual([]);
+  });
+
+  it.each(PRIMITIVAS)('%s: ícone não soma margem ao gap do botão', (arquivo) => {
+    expect(iconesComMargemNoBotao(readFileSync(join(RAIZ, arquivo), 'utf8'))).toEqual([]);
+  });
+
+  it('o detector de margem só pega ícone dentro de Button', () => {
+    const dentro = '<Button size="lg"><PrinterIcon className="w-5 h-5 mr-1.5" />Imprimir</Button>';
+    const fora = '<header><ChatIcon className="ml-1 h-5 w-5" /></header>';
+    expect(iconesComMargemNoBotao(dentro)).toHaveLength(1);
+    expect(iconesComMargemNoBotao(fora)).toEqual([]);
   });
 
   it('o detector acha o meio passo, inclusive atrás de variante', () => {
