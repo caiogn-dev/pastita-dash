@@ -107,3 +107,23 @@ describe('marca final — ouro escrito direto no código', () => {
     expect(achados).toEqual([]);
   });
 });
+
+// 22/12 noite, dono: "Dex Entregador, Dex Gestor (Mobile) e Cardapidex
+// (cardápio marketplace)". O painel instalado no celular é o Dex Gestor; a
+// aba do navegador no computador segue "Cardapidex".
+describe('painel instalado no celular = Dex Gestor', () => {
+  const manifesto = JSON.parse(ler('public/manifest.json'));
+  const html = ler('index.html');
+
+  it('nome embaixo do ícone e na troca de apps', () => {
+    expect(manifesto.name).toBe('Dex Gestor');
+    expect(manifesto.short_name).toBe('Dex Gestor');
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Dex Gestor" />');
+    expect(html).toContain('<meta name="application-name" content="Dex Gestor" />');
+  });
+
+  it('abre no asfalto da marca, não no carvão + creme antigos', () => {
+    expect(manifesto.theme_color.toUpperCase()).toBe('#13233F');
+    expect(manifesto.background_color.toUpperCase()).toBe('#13233F');
+  });
+});
