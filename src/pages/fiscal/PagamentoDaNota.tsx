@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Input } from '../../components/ui';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import type { Conta, ValoresEditaveis } from './contaDaNota';
 
 interface Props {
@@ -58,7 +58,7 @@ export const PagamentoDaNota: React.FC<Props> = ({ valores, onMudar, conta, form
       <div className="superficie flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
         <span className="text-fg-muted-token">
           Pagamento · <span className="font-medium text-fg-token">{FORMAS[formaDePagamento] ?? 'Outros'}</span>
-          {conta.taxaDoVale > 0 && ` · inclui ${formatCurrency(conta.taxaDoVale)} de taxa do vale`}
+          {conta.taxaDoVale > 0 && ` · inclui ${dinheiroNaFrase(conta.taxaDoVale)} de taxa do vale`}
         </span>
         <span className="font-semibold tabular-nums text-fg-token">{formatCurrency(conta.total)}</span>
       </div>

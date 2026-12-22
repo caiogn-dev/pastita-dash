@@ -31,7 +31,7 @@
  * Esta spec fixa as quatro decisões. É ela que a implementação tem que
  * satisfazer, não o contrário.
  */
-import { formatCurrency, formatMoney } from '../formatters';
+import { dinheiroNaFrase, formatCurrency, formatMoney } from '../formatters';
 
 describe('spec: dinheiro no painel', () => {
   describe('unidade', () => {
@@ -124,6 +124,22 @@ describe('spec: dinheiro no painel', () => {
       expect(formatCurrency(14852.5, { semCentavos: true })).toBe('R$ 14.853');
       expect(formatCurrency('32496.10', { semCentavos: true })).toBe('R$ 32.496');
       expect(formatCurrency(null, { semCentavos: true })).toBe('R$ 0');
+    });
+  });
+
+  describe('dinheiro dentro de frase, na tela', () => {
+    // 22/12, dono: "texto lixo com quebra de linha". "Falta R$ / 10,00",
+    // "Gerar link de R$ / 59,90": o R$ ficava sozinho no fim da linha. Na
+    // frase da tela o espaço é NBSP; formatCurrency segue com espaço comum
+    // porque vai para o CSV do contador e para o WhatsApp.
+    it('cola o R$ no número com NBSP', () => {
+      expect(dinheiroNaFrase(10)).toBe('R$\u00a010,00');
+      expect(dinheiroNaFrase(-3.5)).toBe('-R$\u00a03,50');
+      expect(dinheiroNaFrase(14852.49, { semCentavos: true })).toBe('R$\u00a014.852');
+    });
+
+    it('formatCurrency continua com espaço comum', () => {
+      expect(formatCurrency(10)).toBe('R$ 10,00');
     });
   });
 });

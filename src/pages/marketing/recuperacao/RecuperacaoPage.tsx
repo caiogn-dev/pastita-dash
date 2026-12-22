@@ -22,7 +22,7 @@ import { TextosDosAvisos } from '../../automation/TextosDosAvisos';
 import { ANCORA_DO_CARRINHO, GRUPO_DO_CARRINHO } from '../../automation/gruposDeAvisos';
 import { useStore } from '../../../hooks/useStore';
 import { recuperacaoService, type PainelDeRecuperacao } from '../../../services/recuperacao';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 
 const PERIODOS = [
   { dias: 7, rotulo: '7 dias' },
@@ -70,7 +70,7 @@ export const RecuperacaoPage: React.FC = () => {
     {
       label: 'Carrinhos abandonados',
       value: dados.abandonados,
-      definicao: `Carrinhos que receberam lembrete. Ticket médio de ${formatCurrency(dados.ticket_medio)}.`,
+      definicao: `Carrinhos que receberam lembrete. Ticket médio de ${dinheiroNaFrase(dados.ticket_medio)}.`,
       comparativo: comparar(dados.abandonados, antes?.abandonados),
     },
     {

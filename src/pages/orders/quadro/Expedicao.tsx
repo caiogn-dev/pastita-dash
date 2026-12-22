@@ -9,7 +9,7 @@ import { ArrowPathIcon, CheckIcon, MapPinIcon, BuildingStorefrontIcon } from '@h
 
 import { Button, estadoDePagamento } from '../../../components/ui';
 import type { StoreOrder } from '../../../services/storesApi';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import { horaNoFuso } from '../../../utils/fusoDeNegocio';
 import { janelaDoPedido, numeroCurto, ordenarPorHorario } from '../quadroDoDia';
 import { precisaCobrar, proximaAcao } from './CartaoDoPedido';
@@ -85,8 +85,8 @@ const Linha: React.FC<Props & { o: StoreOrder; cheio: boolean }> = ({ o, cheio, 
         {/* "Pago" só quando está pago: PIX/cartão pendente aparecia como
             "Pago" porque o rótulo só conhecia "Cobrar" ou "Pago". */}
         <span className={`shrink-0 text-xs font-semibold ${cobrar || !pago ? 'text-warning-token' : 'text-success-token'}`}
-          title={cobrar ? `${pag.rotulo}${troco > 0 ? ` · troco ${formatCurrency(troco)}` : ''}` : undefined}>
-          {cobrar ? (troco > 0 ? `Cobrar · troco ${formatCurrency(troco)}` : 'Cobrar') : pago ? 'Pago' : pag.rotulo}
+          title={cobrar ? `${pag.rotulo}${troco > 0 ? ` · troco ${dinheiroNaFrase(troco)}` : ''}` : undefined}>
+          {cobrar ? (troco > 0 ? `Cobrar · troco ${dinheiroNaFrase(troco)}` : 'Cobrar') : pago ? 'Pago' : pag.rotulo}
         </span>
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted-token">

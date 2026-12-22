@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ordersService from '../../services/orders';
 import type { Order } from '../../types';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase } from '../../utils/formatters';
 import { SeloDeEstado } from '../../components/ui';
 import { EVENTO_COMPRA_DE_CARTEIRA } from '../../hooks/orderRealtimeEvents';
 
@@ -87,7 +87,7 @@ export const CreditosDeCarteiraHoje: React.FC<Props> = ({ storeSlug }) => {
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {creditos.map((c) => (
           <li key={c.id} className="text-fg-token">
-            <strong>{c.nome}</strong> pagou {formatCurrency(c.pagou)} e ganhou {formatCurrency(c.saldo)} de saldo
+            <strong>{c.nome}</strong> pagou {dinheiroNaFrase(c.pagou)} e ganhou {dinheiroNaFrase(c.saldo)} de saldo
             {c.hora ? ` · ${c.hora}` : ''}
           </li>
         ))}

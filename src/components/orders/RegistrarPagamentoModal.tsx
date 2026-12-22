@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 import { Button, Modal } from '../common';
 import { ordersService, getErrorMessage } from '../../services';
 import type { Order } from '../../types';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { FORMAS_DE_REGISTRO } from '../../pages/orders/saldoDoPedido';
 
 interface PedidoParaRegistro {
@@ -66,7 +66,7 @@ export function RegistrarPagamentoModal({ isOpen, order, storeSlug, onClose, onR
       return;
     }
     if (numero > falta + 0.001) {
-      setErro(`Falta receber ${formatCurrency(falta)} — registre no máximo esse valor (troco não entra).`);
+      setErro(`Falta receber ${dinheiroNaFrase(falta)} — registre no máximo esse valor (troco não entra).`);
       return;
     }
     setErro('');
@@ -85,7 +85,7 @@ export function RegistrarPagamentoModal({ isOpen, order, storeSlug, onClose, onR
       );
       toast.success(
         Number(atualizado.amount_due ?? 0) > 0
-          ? `Registrado. Ainda falta ${formatCurrency(Number(atualizado.amount_due))}.`
+          ? `Registrado. Ainda falta ${dinheiroNaFrase(Number(atualizado.amount_due))}.`
           : 'Pagamento registrado. Pedido quitado.',
       );
       onRegistrado(atualizado);

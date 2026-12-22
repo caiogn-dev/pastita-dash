@@ -13,7 +13,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toCsv, downloadCsv } from '../../utils/csv';
-import { formatAxisCurrency, formatCurrency, formatDecimal, formatPercentValue } from '../../utils/formatters';
+import { dinheiroNaFrase, formatAxisCurrency, formatCurrency, formatDecimal, formatPercentValue } from '../../utils/formatters';
 import { Aviso, Card, Button, Badge, FiltroRapido, StatCard, PageShell, KpiGrid } from '../../components/ui';
 import { relatorioPorSlug, type TabValue } from './relatorios';
 import { EquipeSection } from './sections/EquipeSection';
@@ -537,7 +537,7 @@ const AnalyticsPage: React.FC = () => {
                         <li key={p.product_id ?? p.product_name} className="flex justify-between gap-3 text-sm">
                           <span className="truncate text-fg-token">{p.product_name}</span>
                           <span className="shrink-0 text-fg-muted-token">
-                            {p.total_quantity}un · {formatCurrency(p.total_revenue)}
+                            {p.total_quantity}un · {dinheiroNaFrase(p.total_revenue)}
                           </span>
                         </li>
                       ))}

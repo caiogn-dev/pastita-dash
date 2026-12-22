@@ -9,7 +9,7 @@
  * dá sempre a mesma resposta.
  */
 import type { AiDailySummary, AiForecast } from '../../../services/ai';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase } from '../../../utils/formatters';
 
 export type PerguntaDoDex = 'mais_saiu' | 'mes' | 'semana' | 'crescendo' | 'sumiu';
 
@@ -29,7 +29,7 @@ const MESES = [
 ];
 
 // "R$" nunca fica sozinho no fim da linha (a foto de 22/12 quebrou "R$ / 1.540,00").
-const R = (v: number) => formatCurrency(v).replace(/^R\$\s/, 'R$\u00a0');
+const R = (v: number) => dinheiroNaFrase(v);
 export { R as reais };
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
 

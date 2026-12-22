@@ -12,7 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { NumberField, Select } from '../../ui';
 import type { StoreProduct } from '../../../services/storesApi';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import {
   GrupoDoCombo,
   ModoDaRegra,
@@ -148,7 +148,7 @@ const LinhaDaOpcao: React.FC<{
                 onClick={() => onMudar({ ...opcao, precoProprio: undefined })}
                 className="mt-1 text-xs font-semibold text-brand-ink hover:underline"
               >
-                Usar {formatCurrency(opcao.preco)}
+                Usar {dinheiroNaFrase(opcao.preco)}
               </button>
             )}
           </div>

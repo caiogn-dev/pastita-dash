@@ -13,7 +13,7 @@ import {
   addCashMovement,
   closeCashSession,
 } from '../../services/cash';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { caixaAbertoDesde } from './caixaEsquecido';
 import { useConfirm } from '../../hooks/useConfirm';
 
@@ -96,10 +96,10 @@ const CashPage: React.FC = () => {
     const resumo = Math.abs(quebra) < 0.005
       ? 'O contado bate com o esperado.'
       : quebra < 0
-        ? `Faltam ${formatCurrency(-quebra)} em relação ao esperado.`
-        : `Sobram ${formatCurrency(quebra)} em relação ao esperado.`;
+        ? `Faltam ${dinheiroNaFrase(-quebra)} em relação ao esperado.`
+        : `Sobram ${dinheiroNaFrase(quebra)} em relação ao esperado.`;
     const ok = await confirmar({
-      title: `Fechar o caixa com ${formatCurrency(Number(countedAmount))}?`,
+      title: `Fechar o caixa com ${dinheiroNaFrase(Number(countedAmount))}?`,
       message: `${resumo} Depois de fechado, o caixa não reabre.`,
       confirmText: 'Fechar o caixa',
       variant: quebra < -0.005 ? 'danger' : 'warning',
@@ -209,10 +209,10 @@ const CashPage: React.FC = () => {
                   {session.opened_at && !Number.isNaN(new Date(session.opened_at).getTime())
                     ? `Aberto em ${format(new Date(session.opened_at), "dd/MM 'às' HH:mm", { locale: ptBR })} · `
                     : ''}
-                  fundo {formatCurrency(session.opening_amount)}
+                  fundo {dinheiroNaFrase(session.opening_amount)}
                 </p>
                 <p className="text-2xl font-bold text-fg-token mt-1">
-                  Esperado em caixa: {formatCurrency(session.expected_cash)}
+                  Esperado em caixa: {dinheiroNaFrase(session.expected_cash)}
                 </p>
                 <p className="text-xs text-fg-muted-token mt-0.5">
                   Fundo + vendas em dinheiro + reforços − sangrias

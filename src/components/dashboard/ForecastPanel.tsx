@@ -23,7 +23,7 @@ import {
 import { Card } from '../ui';
 import TimeSeriesChart from '../reports/TimeSeriesChart';
 import RankBarList from '../reports/RankBarList';
-import { formatCurrency, formatDecimal, formatPercentValue } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency, formatDecimal, formatPercentValue } from '../../utils/formatters';
 
 export interface ForecastDaily {
   date: string;
@@ -93,7 +93,7 @@ const TrendHero: React.FC<{ pct: number; recentAvg?: number; reliable?: boolean;
       </div>
       <span className="text-xs text-fg-muted-token">
         {estavel ? 'estável no período' : subindo ? 'crescendo' : 'em queda'}
-        {recentAvg !== undefined && ` · ${formatCurrency(recentAvg)}/dia agora`}
+        {recentAvg !== undefined && ` · ${dinheiroNaFrase(recentAvg)}/dia agora`}
       </span>
     </div>
   );
@@ -114,7 +114,7 @@ const MonthProgress: React.FC<{ realized: number; projection: number; daysLeft: 
       </div>
       <div className="flex items-baseline gap-2">
         <span className="text-2xl font-semibold text-fg-token">{formatCurrency(realized)}</span>
-        <span className="text-sm text-fg-muted-token">de {formatCurrency(projection)} projetados</span>
+        <span className="text-sm text-fg-muted-token">de {dinheiroNaFrase(projection)} projetados</span>
       </div>
       {/* 2px de respiro entre o preenchimento e o trilho, como manda o spec de marcas */}
       <div

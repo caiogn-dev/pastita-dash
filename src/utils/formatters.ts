@@ -70,6 +70,16 @@ export function formatCurrency(valor: ValorEmDinheiro, opcoes?: OpcoesDeDinheiro
 export const formatMoney = formatCurrency;
 
 /**
+ * Valor DENTRO DE FRASE na tela ("Falta R$ 10,00", "Gerar link de R$ 59,90").
+ * Igual ao formatCurrency, mas com NBSP entre "R$" e o número: o "R$" não
+ * fica sozinho no fim da linha (pente-fino 22/12). Não use em CSV, WhatsApp
+ * nem comanda impressa — lá vale o formatCurrency, com espaço comum.
+ */
+export function dinheiroNaFrase(valor: ValorEmDinheiro, opcoes?: OpcoesDeDinheiro): string {
+  return formatCurrency(valor, opcoes).replace('R$ ', 'R$\u00a0');
+}
+
+/**
  * Format as compact currency (e.g., R$ 1,5K, R$ 2,3M)
  */
 export function formatCompactCurrency(value: number): string {

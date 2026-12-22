@@ -7,7 +7,7 @@ import React from 'react';
 import { BanknotesIcon, ClockIcon, CreditCardIcon, QrCodeIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { CampoDeDinheiro } from '../../../components/ui';
 import { cn } from '../../../utils/cn';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase } from '../../../utils/formatters';
 import { BANDEIRAS_DE_VALE, PAYMENT_LABELS, type PaymentMethod } from '../../../components/orders/newOrder/types';
 import type { NewOrderWizard } from '../../../components/orders/newOrder/useNewOrderWizard';
 
@@ -86,7 +86,7 @@ export function PagamentoDoPedido({ wiz, total }: { wiz: NewOrderWizard; total: 
         <div className="grid max-w-md grid-cols-[minmax(0,1fr)_auto] items-end gap-3 rounded-lg bg-surface-2 p-3">
           <CampoDeDinheiro rotulo="Troco para" valor={wiz.trocoPara} onMudar={wiz.setTrocoPara} />
           <span className="pb-2 text-sm font-medium text-fg-token tabular-nums" data-testid="troco-a-levar">
-            {troco != null ? `Levar ${formatCurrency(troco)}` : 'Sem troco'}
+            {troco != null ? `Levar ${dinheiroNaFrase(troco)}` : 'Sem troco'}
           </span>
         </div>
       )}

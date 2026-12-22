@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import { ArrowTopRightOnSquareIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
 
 import { Button, CampoDeDinheiro } from '../../../components/ui';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase } from '../../../utils/formatters';
 import type { Order, Payment } from '../../../types';
 import { PAYMENT_RECORD_STATUS_LABELS, rotuloDePagamento } from '../../../utils/rotulosDeEstado';
 import { urlSegura } from '../../../utils/urlSegura';
@@ -158,7 +158,7 @@ export const PagamentoDoPedido: React.FC<PagamentoDoPedidoProps> = ({
           )}
           <div className="flex items-center gap-2">
             <Button variant="outline" className="min-w-0 flex-1" onClick={onGerarCobranca} isLoading={gerandoCobranca}>
-              {gerandoCobranca ? 'Gerando…' : `Gerar cobrança PIX de ${formatCurrency(valorDigitado ?? falta)}`}
+              {gerandoCobranca ? 'Gerando…' : `Gerar cobrança PIX de ${dinheiroNaFrase(valorDigitado ?? falta)}`}
             </Button>
           </div>
           {!outroValor && (

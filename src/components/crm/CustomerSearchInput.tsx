@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 import { useCustomerSearch } from '../../hooks/useCustomerSearch';
 import type { CustomerSearchResult } from '../../types/crm';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { formatarDocumento } from '../../utils/documento';
 
 interface CustomerSearchInputProps {
@@ -93,7 +93,7 @@ export const CustomerSearchInput: React.FC<CustomerSearchInputProps> = ({
           <p className="text-xs text-fg-muted-token">
             {selectedCustomer.phone_number}
             {selectedCustomer.total_orders > 0 && (
-              <> · {selectedCustomer.total_orders} pedido(s) · {formatCurrency(selectedCustomer.total_spent)}</>
+              <> · {selectedCustomer.total_orders} pedido(s) · {dinheiroNaFrase(selectedCustomer.total_spent)}</>
             )}
           </p>
         </div>

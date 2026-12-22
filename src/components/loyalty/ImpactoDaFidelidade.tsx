@@ -20,7 +20,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Button, Secao, SeloDeEstado } from '../ui';
 import type { LoyaltyImpacto } from '../../services/loyaltyImpacto';
-import { formatCurrency, formatNumber, formatPercent } from '../../utils/formatters';
+import { dinheiroNaFrase, formatNumber, formatPercent } from '../../utils/formatters';
 
 export interface ImpactoDaFidelidadeProps {
   tipo: 'carimbo' | 'cashback';
@@ -55,14 +55,14 @@ function textoDoSimulador(
     const pct = Number(percentual);
     if (dados.receita_paga_mes == null || !Number.isFinite(pct)) return SEM_DADOS;
     const saldo = (dados.receita_paga_mes * pct) / 100;
-    return `${decimal(pct)}% de ${formatCurrency(dados.receita_paga_mes)}/mês em pedidos ≈ ${formatCurrency(saldo)}/mês em saldo`;
+    return `${decimal(pct)}% de ${dinheiroNaFrase(dados.receita_paga_mes)}/mês em pedidos ≈ ${dinheiroNaFrase(saldo)}/mês em saldo`;
   }
 
   const n = positivo(itens);
   if (dados.custo_por_brinde == null || n === null) return SEM_DADOS;
   const brindes = dados.carimbos_por_mes / n;
   const custoMes = brindes * dados.custo_por_brinde;
-  return `cada cartão fechado custa cerca de ${formatCurrency(dados.custo_por_brinde)} · ~${decimal(brindes)} brindes/mês ≈ ${formatCurrency(custoMes)}/mês`;
+  return `cada cartão fechado custa cerca de ${dinheiroNaFrase(dados.custo_por_brinde)} · ~${decimal(brindes)} brindes/mês ≈ ${dinheiroNaFrase(custoMes)}/mês`;
 }
 
 const Recompra: React.FC<{ dados: LoyaltyImpacto | null | undefined }> = ({ dados }) => {

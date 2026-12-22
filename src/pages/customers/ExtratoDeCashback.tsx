@@ -18,7 +18,7 @@ import { ptBR } from 'date-fns/locale';
 import { Loading } from '../../components/common';
 import { getErrorMessage } from '../../services';
 import { cashbackService, type LancamentoDeCashback } from '../../services/cashback';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
 interface Props {
   storeSlug: string;
@@ -91,7 +91,7 @@ export const ExtratoDeCashback: React.FC<Props> = ({ storeSlug, telefone }) => {
                   dos valores originais, e sem a coluna a conta não fecha. */}
               {entrada && l.restante !== null && Number(l.restante) !== valor && (
                 <p className="text-xs text-fg-muted-token">
-                  resta {formatCurrency(l.restante)}
+                  resta {dinheiroNaFrase(l.restante)}
                 </p>
               )}
             </div>

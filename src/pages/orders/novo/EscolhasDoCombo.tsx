@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { MinusIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '../../../components/ui';
 import { cn } from '../../../utils/cn';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import type { StoreCombo } from '../../../services/storesApi';
 import {
   escolhasProntas, opcoesDoGrupo, precoDoCombo, tituloDoGrupo, type Escolhas,
@@ -98,7 +98,7 @@ export function EscolhasDoCombo({ combo, onFechar, onAdicionar }: {
       <ModalFooter>
         <Button variant="outline" onClick={onFechar}>Cancelar</Button>
         <Button disabled={!pronto} onClick={() => onAdicionar(escolhas)}>
-          Adicionar · {formatCurrency(preco)}
+          Adicionar · {dinheiroNaFrase(preco)}
         </Button>
       </ModalFooter>
     </Modal>

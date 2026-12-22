@@ -24,7 +24,7 @@ import { ordersService } from '../../services/orders';
 import type { Order } from '../../types';
 import { copyToClipboard } from '../../utils/clipboard';
 import { precoVigenteDoProduto } from '../../utils/precoVigente';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { FORMAS_DO_BALCAO, rotuloDePagamento } from '../../utils/rotulosDeEstado';
 
 
@@ -337,7 +337,7 @@ const PdvBalcaoPage: React.FC = () => {
           setPixCharges(created);
         } else {
           beep(true);
-          toast.success(`Venda de ${formatCurrency(created.reduce((s, c) => s + Number(c.order.total), 0))} registrada!`);
+          toast.success(`Venda de ${dinheiroNaFrase(created.reduce((s, c) => s + Number(c.order.total), 0))} registrada!`);
         }
         // estoque mudou no servidor → recarrega catálogo em background
         loadCatalog();
@@ -468,7 +468,7 @@ const PdvBalcaoPage: React.FC = () => {
               <Input label="Recebido" inputMode="decimal" value={recebido} onChange={(e) => setRecebido(e.target.value)} placeholder="0,00" data-testid="pdv-recebido" className="w-32" />
               {troco !== null && (
                 <p className="pb-2 text-sm" data-testid="pdv-troco">
-                  {troco >= 0 ? <>Troco <strong className="text-lg tabular-nums text-fg-token">{formatCurrency(troco)}</strong></> : <span className="text-danger-token">Faltam {formatCurrency(-troco)}</span>}
+                  {troco >= 0 ? <>Troco <strong className="text-lg tabular-nums text-fg-token">{dinheiroNaFrase(troco)}</strong></> : <span className="text-danger-token">Faltam {dinheiroNaFrase(-troco)}</span>}
                 </p>
               )}
             </div>

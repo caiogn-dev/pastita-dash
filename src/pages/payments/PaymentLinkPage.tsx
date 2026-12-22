@@ -33,7 +33,7 @@ import {
   Secao,
   Select,
 } from '../../components/ui';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
 interface GeneratedLink {
   payment_url?: string;
@@ -228,7 +228,7 @@ export const PaymentLinkPage: React.FC = () => {
   };
 
   const pedidoEscolhido = pedidos.find((o) => String(o.id) === pedidoId);
-  const textoDoBotao = amount ? `Gerar link de ${formatCurrency(amount)}` : 'Gerar link';
+  const textoDoBotao = amount ? `Gerar link de ${dinheiroNaFrase(amount)}` : 'Gerar link';
 
   return (
     <PageShell className="mx-auto w-full max-w-5xl" titulo="Link de pagamento">

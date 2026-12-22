@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, EmptyState, FalhaAoCarregar, RankedList, type RankedItem } from '../../components/ui';
 import { ShareIcon } from '@heroicons/react/24/outline';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { cashbackService } from '../../services/cashback';
 import { estadoDaLista } from '../../utils/estadoDaLista';
 import { urlDeClienteBuscado } from '../customers/buscaPelaUrl';
@@ -132,7 +132,7 @@ export const IndicacoesCard: React.FC<{ storeSlug: string }> = ({ storeSlug }) =
   // quando quer entender uma linha específica.
   const cada: RankedItem[] = linhas.map((r) => ({
     label: `${rotuloDoIndicador({ phone: r.indicador_phone, nome: r.indicador_nome })} → ${rotuloDoAmigo(r)}`,
-    sub: `${r.pedido}${r.pedido_total ? ` · pedido de ${formatCurrency(Number(r.pedido_total))}` : ''}`,
+    sub: `${r.pedido}${r.pedido_total ? ` · pedido de ${dinheiroNaFrase(Number(r.pedido_total))}` : ''}`,
     value: Number(r.valor),
     valueLabel: formatCurrency(Number(r.valor)),
     href: urlDeClienteBuscado(

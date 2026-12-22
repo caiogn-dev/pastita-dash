@@ -34,7 +34,7 @@ import storesApi, {
 import logger from '../../services/logger';
 import { compressImage } from '../../utils/compressImage';
 import { PaywallModal } from '../../components/billing/PaywallModal';
-import { formatCurrency, formatPercent } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency, formatPercent } from '../../utils/formatters';
 import LigaDesliga from './LigaDesliga';
 import { formularioDoProduto, itensInclusos } from './formularioDoProduto';
 
@@ -842,7 +842,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   {formData.promo_price != null
                     && formData.promo_price >= (formData.price || 0) && (
                     <p className="mt-2 text-xs text-[var(--warning)]">
-                      O preço da promoção precisa ser menor que {formatCurrency(formData.price || 0)} — senão ela é ignorada.
+                      O preço da promoção precisa ser menor que {dinheiroNaFrase(formData.price || 0)} — senão ela é ignorada.
                     </p>
                   )}
                 </div>

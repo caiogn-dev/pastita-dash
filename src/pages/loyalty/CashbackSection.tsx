@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Badge, Button, Card, Input, EmptyState, RankedList } from '../../components/ui';
 import { SecaoDoPrograma } from '../../components/loyalty';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import type { CashbackClienteRow, CashbackResponse } from '../../services/cashback';
 import { cashbackService } from '../../services/cashback';
 import { telefoneLegivel } from './indicacoes';
@@ -153,7 +153,7 @@ export const CashbackSection: React.FC<Props> = ({
             {/* O exemplo em dinheiro é o ponto: "3%" é abstrato, "R$ 2,16 no
                 pedido médio de R$ 72" é a decisão que o dono está tomando. */}
             <p className="text-caption text-fg-muted-token">
-              Num pedido de {formatCurrency(72)} o cliente ganha{' '}
+              Num pedido de {dinheiroNaFrase(72)} o cliente ganha{' '}
               <strong className="text-fg-token">
                 {formatCurrency(72 * (Number(percent) || 0) / 100)}
               </strong>{' '}
@@ -260,7 +260,7 @@ export const CashbackSection: React.FC<Props> = ({
                       // Distingue o comprado do concedido na própria linha: são
                       // dinheiros diferentes e só um deles a loja ainda deve.
                       <Badge tone="success">
-                        carteira {formatCurrency(num(c.saldo_carteira))}
+                        carteira {dinheiroNaFrase(num(c.saldo_carteira))}
                       </Badge>
                     )}
                     {num(c.cupons_entrega) > 0 && (

@@ -17,7 +17,7 @@ import { Button, EmptyState, FalhaAoCarregar, Secao, Skeleton } from '../../comp
 import type { StoreOrder } from '../../services/storesApi';
 import { cn } from '../../utils/cn';
 import { estadoDaLista } from '../../utils/estadoDaLista';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { janelaDoPedido } from '../orders/quadroDoDia';
 import { proximosSeteDias } from './proximosSeteDias';
 
@@ -108,7 +108,7 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({
                   variant="ghost"
                   disabled={vazio}
                   aria-pressed={ativo}
-                  aria-label={vazio ? `${d.rotulo}: nada marcado` : `${d.rotulo}: ${plural(d.pedidos.length)}, ${formatCurrency(d.soma)}`}
+                  aria-label={vazio ? `${d.rotulo}: nada marcado` : `${d.rotulo}: ${plural(d.pedidos.length)}, ${dinheiroNaFrase(d.soma)}`}
                   onClick={() => setEscolhido(d.dia)}
                   className="h-auto flex-col items-stretch gap-1 px-0.5 py-1 font-normal"
                 >

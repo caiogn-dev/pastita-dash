@@ -20,7 +20,7 @@ import {
 import { PageShell, SearchInput, Button, Switch } from '../../../components/ui';
 import { useStore } from '../../../hooks';
 import { cn } from '../../../utils/cn';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import { precoVigenteDoProduto } from '../../../utils/precoVigente';
 import { useNewOrderWizard, type NewOrderWizard } from '../../../components/orders/newOrder/useNewOrderWizard';
 import { useProdutosDaLoja } from '../../../components/orders/newOrder/useProdutosDaLoja';
@@ -440,7 +440,7 @@ export const NovoPedidoPage: React.FC = () => {
                 title="Ctrl+Enter"
                 rightIcon={ultimo ? <CheckIcon className="h-4 w-4" /> : <ArrowRightIcon className="h-4 w-4" />}
               >
-                {ultimo ? `Concluir · ${formatCurrency(conta.total)}` : `Continuar · ${PASSOS[indice + 1].rotulo}`}
+                {ultimo ? `Concluir · ${dinheiroNaFrase(conta.total)}` : `Continuar · ${PASSOS[indice + 1].rotulo}`}
               </Button>
             </div>
             {faltaAqui ? (

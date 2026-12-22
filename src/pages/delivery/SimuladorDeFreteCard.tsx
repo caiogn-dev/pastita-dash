@@ -10,7 +10,7 @@ import React, { useState } from 'react';
 import { Button, Input } from '../../components/ui';
 import { ordersService, type CalculatedDeliveryFee } from '../../services/orders';
 import { getErrorMessage } from '../../services/api';
-import { formatCurrency, formatNumber } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency, formatNumber } from '../../utils/formatters';
 import { lerPromo, type PromoDeFrete } from './freteGratis';
 
 export interface LeituraDaSimulacao {
@@ -40,7 +40,7 @@ export function leituraDaSimulacao(
   const cabeNaPromo = promo?.ativo && km !== null && promo.ateKm !== null && km <= promo.ateKm && r.fee > 0;
   const textoPromo = cabeNaPromo
     ? promo!.pedidoMinimo
-      ? `Grátis em pedido a partir de ${formatCurrency(promo!.pedidoMinimo)}`
+      ? `Grátis em pedido a partir de ${dinheiroNaFrase(promo!.pedidoMinimo)}`
       : 'Grátis pela promoção de frete'
     : null;
 

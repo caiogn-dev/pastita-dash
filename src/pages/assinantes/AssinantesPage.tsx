@@ -25,7 +25,7 @@ import {
   type VitrineDePlanos,
 } from '../../services/planos';
 import { estadoDaLista } from '../../utils/estadoDaLista';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
 const FILTROS: { valor: FiltroDeAssinantes; rotulo: string }[] = [
   { valor: 'ativos', rotulo: 'Ativos' },
@@ -330,7 +330,7 @@ const FichaDoAssinante: React.FC<FichaProps> = ({ storeSlug, assinante: a, onClo
         {excluivel && (
           <div className="superficie space-y-3 p-4">
             {pendente && (
-              <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {formatCurrency(Number(a.valor))}</p>
+              <p className="text-sm font-semibold text-fg-token">{comoPaga(a)} · {dinheiroNaFrase(Number(a.valor))}</p>
             )}
             {erro && <p role="alert" className="text-sm text-danger-token">{erro}</p>}
             {excluindo ? (

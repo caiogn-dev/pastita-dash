@@ -38,7 +38,7 @@ import { useStore } from '../../hooks';
 import { useOrderStats } from '../../hooks/queries/useOrderStats';
 import { usePaymentsOrders } from '../../hooks/queries/usePaymentsOrders';
 import { buildStorefrontUrl } from '../../utils/storefrontUrl';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 import { pagoNaEntrega, rotuloDePagamento } from '../../utils/rotulosDeEstado';
 
 // DRF default page size (apps/stores/api/views/order_views.py / settings PAGE_SIZE)
@@ -327,7 +327,7 @@ export const PaymentsPage: React.FC = () => {
       descricao={
         statsFailed
           ? 'Acompanhe o que foi cobrado, o que entrou e o que ficou pendente.'
-          : `${stats.total} pedido(s) · ${formatCurrency(stats.totalRevenue)} recebido`
+          : `${stats.total} pedido(s) · ${dinheiroNaFrase(stats.totalRevenue)} recebido`
       }
     >
 

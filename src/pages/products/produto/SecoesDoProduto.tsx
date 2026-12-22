@@ -29,7 +29,7 @@ import type {
   StoreProductType,
 } from '../../../services/storesApi';
 import { cn } from '../../../utils/cn';
-import { formatCurrency, formatPercent } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency, formatPercent } from '../../../utils/formatters';
 import DescriptionEditor from '../DescriptionEditor';
 import LigaDesliga from '../LigaDesliga';
 import MelhorarComIa from '../MelhorarComIa';
@@ -337,7 +337,7 @@ export const SecaoPreco: React.FC<PropsDaSecao> = ({ form, mudar, erros }) => {
           onMudar={(v) => mudar({ promo_price: v ?? null })}
           erro={
             form.promo_price != null && form.promo_price >= preco
-              ? `Precisa ser menor que ${formatCurrency(preco)}, senão é ignorada`
+              ? `Precisa ser menor que ${dinheiroNaFrase(preco)}, senão é ignorada`
               : null
           }
         />

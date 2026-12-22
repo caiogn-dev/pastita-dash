@@ -19,7 +19,7 @@ import {
   type DisputaIfood,
   type RespostaDaDisputa,
 } from '../../services/ifoodPedido';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase } from '../../utils/formatters';
 import { Button, Campo, Input, Select } from '../ui';
 import { ContagemRegressiva } from './ContagemRegressiva';
 
@@ -160,7 +160,7 @@ const FormularioDeResposta: React.FC<{
       {alternativa && alternativa.type !== 'ADDITIONAL_TIME' && (
         <Campo
           rotulo="Valor (R$)"
-          dica={maxCentavos !== null ? `máx. ${formatCurrency(maxCentavos / 100)}` : undefined}
+          dica={maxCentavos !== null ? `máx. ${dinheiroNaFrase(maxCentavos / 100)}` : undefined}
           className="w-32"
         >
           {/* Texto livre lido por `centavos()`: "30" = R$ 30. O CampoDeDinheiro

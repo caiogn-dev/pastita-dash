@@ -230,6 +230,17 @@ textarea::placeholder {
   h1, h2, h3 {
     letter-spacing: -0.02em;
   }
+
+  /* Pente-fino 22/12: nada de palavra sozinha na última linha. Título
+     equilibra as linhas; parágrafo só puxa uma palavra junto com a órfã.
+     Longhand de propósito: o atalho `text-wrap` liga a quebra e desfaria um
+     `whitespace-nowrap` herdado. Navegador antigo ignora. */
+  h1, h2, h3, h4, h5, h6, legend, button, dt, th {
+    text-wrap-style: balance;
+  }
+  p, li, dd, figcaption, blockquote, td {
+    text-wrap-style: pretty;
+  }
 }
 
 @layer base {

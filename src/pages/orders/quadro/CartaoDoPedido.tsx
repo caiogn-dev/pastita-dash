@@ -24,7 +24,7 @@ import { Button, RowActions, SeloDeEstado, estadoDePagamento, estadoDePedido, to
 import type { StoreOrder } from '../../../services/storesApi';
 import type { Order } from '../../../types';
 import { MarcaDoApp } from '../../../components/orders/MarcaDoApp';
-import { formatCurrency } from '../../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import { pagoNaEntrega } from '../../../utils/rotulosDeEstado';
 import { rotuloDoAgendamento } from '../../../utils/rotuloDoAgendamento';
 import { mesmoDiaNoFuso, horaNoFuso } from '../../../utils/fusoDeNegocio';
@@ -185,7 +185,7 @@ const CartaoBase: React.FC<CartaoDoPedidoProps> = ({
         <span className="ml-auto flex min-w-0 items-center gap-2">
           {saldo.aMenor && (
             <span title={saldo.texto} className="shrink-0">
-              <SeloDeEstado tone="danger">Falta {formatCurrency(saldo.falta)}</SeloDeEstado>
+              <SeloDeEstado tone="danger">Falta {dinheiroNaFrase(saldo.falta)}</SeloDeEstado>
             </span>
           )}
           <span

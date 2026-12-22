@@ -27,7 +27,7 @@ import React from 'react';
 import { CheckIcon, GiftIcon } from '@heroicons/react/24/solid';
 
 import { cn } from '../../utils/cn';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
 /** Acima disto, o cartão troca os círculos por uma barra de progresso. */
 const MAX_CIRCULOS = 20;
@@ -195,7 +195,7 @@ const CorpoDoCashback: React.FC<{ props: PreviewDeCashback }> = ({ props }) => {
         <p className="text-caption text-fg-muted-token">Seu saldo</p>
         <p className="text-2xl font-bold tabular-nums text-brand-ink">{formatCurrency(saldo)}</p>
         <p className="mt-1 text-caption text-fg-muted-token">
-          {`Depois de ${PEDIDOS_EXEMPLO} pedidos de ${formatCurrency(TICKET_EXEMPLO)}`}
+          {`Depois de ${PEDIDOS_EXEMPLO} pedidos de ${dinheiroNaFrase(TICKET_EXEMPLO)}`}
         </p>
       </div>
       <p className="text-caption text-fg-muted-token">

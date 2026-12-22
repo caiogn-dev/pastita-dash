@@ -17,7 +17,7 @@ import { useRootStore } from '../../stores/rootStore';
 import logger from '../../services/logger';
 import { PageShell, KpiGrid } from '../../components/ui';
 import { useConfirm } from '../../hooks/useConfirm';
-import { formatCurrency } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
 export const StoreDetailPage: React.FC = () => {
   const { storeId } = useParams<{ storeId: string }>();
@@ -145,7 +145,7 @@ export const StoreDetailPage: React.FC = () => {
               // O "Hoje: R$ …" vivia numa terceira linha do cartão, do mesmo
               // tamanho do resto. A definição é onde ele pertence: é o recorte
               // do número, não outro indicador.
-              definicao: `Tudo que já entrou nesta loja. Hoje: ${formatCurrency(
+              definicao: `Tudo que já entrou nesta loja. Hoje: ${dinheiroNaFrase(
                 stats.revenue.today,
               )}.`,
               tone: 'success',

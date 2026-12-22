@@ -49,7 +49,8 @@ describe('leituraDaSimulacao', () => {
   it('avisa a promoção quando a distância cabe no raio', () => {
     const promo = { ativo: true, ateKm: 5, pedidoMinimo: 60 };
     const l = leituraDaSimulacao({ fee: 8, distance_km: 3, is_within_area: true }, promo);
-    expect(l.promo).toBe('Grátis em pedido a partir de R$ 60,00');
+    // 22/12: valor em frase sai com NBSP (o R$ não fica sozinho no fim da linha)
+    expect(l.promo).toBe('Grátis em pedido a partir de R$\u00a060,00');
     expect(leituraDaSimulacao({ fee: 8, distance_km: 7, is_within_area: true }, promo).promo).toBeNull();
   });
 });

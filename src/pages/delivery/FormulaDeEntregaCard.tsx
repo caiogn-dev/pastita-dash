@@ -22,7 +22,7 @@ import {
   soValorFixo,
   type FormulaDeEntrega,
 } from './precoDaEntrega';
-import { formatCurrency, formatNumber } from '../../utils/formatters';
+import { dinheiroNaFrase, formatCurrency, formatNumber } from '../../utils/formatters';
 import { prejuizoDoRepasse, repasseParaDistancia, type RegraDoRepasse } from './repasseDaEntrega';
 
 /** Chaves reais em `store.metadata` — o backend lê exatamente estas. */
@@ -361,7 +361,7 @@ export const FormulaDeEntregaCard: React.FC<Props> = ({
           </ul>
           {prejuizo && (
             <p role="alert" className="mt-3 text-sm font-semibold text-[var(--danger)]">
-              Entregador recebe até {formatCurrency(prejuizo.perdaMaxima)} a mais do que o cliente paga{' '}
+              Entregador recebe até {dinheiroNaFrase(prejuizo.perdaMaxima)} a mais do que o cliente paga{' '}
               {prejuizo.sempre
                 ? 'em toda entrega'
                 : prejuizo.deKm === 0
