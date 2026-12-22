@@ -469,7 +469,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
             dizendo qual é qual. Agora tem rótulo e fica isolada numa faixa
             própria, alinhada à direita, longe da trilha. */}
         {flatProducts.length > 0 && idx >= 0 && (
-          <div className="mb-4 flex items-center justify-end gap-1.5">
+          <div className="mb-4 flex items-center justify-end gap-1">
             <span className="text-caption text-fg-muted-token">
               Produto {idx + 1} de {flatProducts.length}
             </span>
@@ -478,7 +478,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               aria-label="Produto anterior"
               disabled={idx <= 0}
               onClick={() => goto(-1)}
-              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="grid h-8 w-8 place-items-center rounded-md border border-border-token text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <ChevronLeftIcon className="h-4 w-4" />
             </button>
@@ -487,7 +487,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
               aria-label="Próximo produto"
               disabled={idx >= flatProducts.length - 1}
               onClick={() => goto(1)}
-              className="rounded-md border border-border-token p-1.5 text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="grid h-8 w-8 place-items-center rounded-md border border-border-token text-fg-muted-token transition-colors hover:bg-bg-hover hover:text-fg-token disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <ChevronRightIcon className="h-4 w-4" />
             </button>

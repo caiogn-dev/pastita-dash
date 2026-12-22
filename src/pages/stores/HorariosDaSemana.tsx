@@ -36,7 +36,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
             aria-pressed={h.is_open}
             onClick={() => gravar({ ...h, is_open: !h.is_open })}
             className={cn(
-              'mt-0.5 w-24 shrink-0 rounded px-2 py-1.5 text-xs font-semibold transition-colors',
+              'mt-0.5 inline-flex h-7 w-24 shrink-0 items-center justify-center rounded px-2 text-xs font-semibold transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
               h.is_open
                 ? 'bg-brand-soft text-brand-ink hover:bg-brand-soft/80'
@@ -46,7 +46,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
             {day.label}
           </button>
           {h.is_open ? (
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               {turnos.map((t, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2">
                   <Input
@@ -67,7 +67,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                       type="button"
                       aria-label={`Tirar turno ${i + 1} de ${day.label}`}
                       onClick={() => gravar(comTurnos(h, turnos.filter((_, j) => j !== i)))}
-                      className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="grid h-7 w-7 place-items-center rounded text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <XMarkIcon className="h-4 w-4" aria-hidden />
                     </button>
@@ -79,7 +79,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                         aria-label={`Adicionar turno em ${day.label}`}
                         title="Adicionar turno"
                         onClick={() => gravar(comTurnos(h, [...turnos, { open: '', close: '' }]))}
-                        className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="grid h-7 w-7 place-items-center rounded text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         <PlusIcon className="h-4 w-4" aria-hidden />
                       </button>
@@ -88,7 +88,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
                         aria-label={`Copiar horário de ${day.label} para os outros dias abertos`}
                         title="Copiar para os outros dias abertos"
                         onClick={() => onChange(copiarParaOsOutrosDias(horas, day.key))}
-                        className="rounded p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="grid h-7 w-7 place-items-center rounded text-fg-muted-token hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         <DocumentDuplicateIcon className="h-4 w-4" aria-hidden />
                       </button>
@@ -99,7 +99,7 @@ export const HorariosDaSemana: React.FC<Props> = ({ dias, horas, padrao, onChang
               {problema && <p role="alert" className="text-xs text-danger-token">{problema}</p>}
             </div>
           ) : (
-            <span className="mt-1.5 text-sm text-fg-muted-token">Fechado</span>
+            <span className="inline-flex h-8 items-center text-sm text-fg-muted-token">Fechado</span>
           )}
         </li>
       );

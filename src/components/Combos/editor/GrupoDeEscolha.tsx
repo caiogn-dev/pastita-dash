@@ -55,7 +55,7 @@ const Chip: React.FC<{ ligado: boolean; onClick: () => void; icone: React.Elemen
     type="button"
     aria-pressed={ligado}
     onClick={onClick}
-    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+    className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-1 text-sm transition-colors ${
       ligado ? 'border-brand bg-brand-soft text-fg-token' : 'border-border-token text-fg-muted-token hover:bg-bg-hover'
     }`}
   >
@@ -118,7 +118,7 @@ const LinhaDaOpcao: React.FC<{
           type="button"
           onClick={onRemover}
           aria-label={`Tirar ${opcao.nome}`}
-          className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover hover:text-danger-token"
+          className="grid h-7 w-7 place-items-center rounded-lg text-fg-muted-token hover:bg-bg-hover hover:text-danger-token"
         >
           <XMarkIcon className="h-4 w-4" />
         </button>
@@ -207,16 +207,16 @@ export const GrupoDeEscolha: React.FC<Props> = ({
           className="min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-semibold text-fg-token placeholder:text-fg-muted-token focus:ring-0"
         />
         {onSubir && (
-          <button type="button" onClick={onSubir} aria-label="Subir" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover">
+          <button type="button" onClick={onSubir} aria-label="Subir" className="grid h-7 w-7 place-items-center rounded-lg text-fg-muted-token hover:bg-bg-hover">
             <ArrowUpIcon className="h-4 w-4" />
           </button>
         )}
         {onDescer && (
-          <button type="button" onClick={onDescer} aria-label="Descer" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-bg-hover">
+          <button type="button" onClick={onDescer} aria-label="Descer" className="grid h-7 w-7 place-items-center rounded-lg text-fg-muted-token hover:bg-bg-hover">
             <ArrowDownIcon className="h-4 w-4" />
           </button>
         )}
-        <button type="button" onClick={onRemover} aria-label="Excluir escolha" className="rounded-lg p-1.5 text-fg-muted-token hover:bg-danger-soft hover:text-danger-token">
+        <button type="button" onClick={onRemover} aria-label="Excluir escolha" className="grid h-7 w-7 place-items-center rounded-lg text-fg-muted-token hover:bg-danger-soft hover:text-danger-token">
           <TrashIcon className="h-4 w-4" />
         </button>
       </div>
@@ -245,7 +245,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
               role="radio"
               aria-checked={regra.modo === modo}
               onClick={() => mudarModo(modo)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`min-h-8 rounded-lg px-3 py-1 text-sm font-medium transition-colors ${
                 regra.modo === modo ? 'bg-brand text-on-brand' : 'text-fg-muted-token hover:bg-bg-hover'
               }`}
             >
@@ -282,7 +282,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
           Brinde
         </Chip>
         {!brinde && grupo.opcoes.length > 0 && (
-          <label className="inline-flex items-center gap-1.5 rounded-full border border-border-token px-3 py-1 text-sm text-fg-muted-token">
+          <label className="inline-flex items-center gap-2 rounded-full border border-border-token px-3 py-1 text-sm text-fg-muted-token">
             Desconto
             <input
               type="number"
@@ -324,7 +324,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSeletorAberto(true)}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
+            className="flex items-center justify-center gap-2 min-h-10 rounded-xl border border-dashed border-border-token py-2 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
           >
             <PlusIcon className="h-4 w-4" />
             {grupo.opcoes.length ? 'Mais opções' : 'Adicionar opções'}
@@ -333,7 +333,7 @@ export const GrupoDeEscolha: React.FC<Props> = ({
             type="button"
             onClick={() => setCategoriasAbertas(v => !v)}
             aria-expanded={categoriasAbertas}
-            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border-token py-2.5 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
+            className="flex items-center justify-center gap-2 min-h-10 rounded-xl border border-dashed border-border-token py-2 text-sm font-semibold text-brand-ink hover:bg-bg-hover"
           >
             <RectangleStackIcon className="h-4 w-4" />
             Categoria inteira

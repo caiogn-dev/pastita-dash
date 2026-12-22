@@ -36,6 +36,10 @@ const PRIMITIVAS = [
   'pages/entregas/RotasParaEnviar.tsx',
   'pages/entregas/FilaDePedidos.tsx',
   'pages/entregas/NaRua.tsx',
+  // Produto, combo e horários (P5, 22/12).
+  'pages/products/ProductFormModal.tsx',
+  'components/Combos/editor/GrupoDeEscolha.tsx',
+  'pages/stores/HorariosDaSemana.tsx',
 ];
 
 const MEIO_PASSO =
