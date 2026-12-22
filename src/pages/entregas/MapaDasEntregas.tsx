@@ -10,6 +10,7 @@ import { ArrowsPointingOutIcon } from '@heroicons/react/24/outline';
 import { loadGoogleMaps } from '../../components/maps/loadGoogleMaps';
 import { useTheme } from '../../hooks/useTheme';
 import { decodificarPolyline } from './polyline';
+import { iconeDaMoto, iconeDaSede, iconeDoPino } from './marcadoresDoMapa';
 
 export interface PinoDoMapa {
   lat: number;
@@ -62,48 +63,6 @@ const CLARO: google.maps.MapTypeStyle[] = [
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
 ];
-
-const svg = (conteudo: string, tamanho: number) =>
-  `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${tamanho}" height="${tamanho}" viewBox="0 0 ${tamanho} ${tamanho}">${conteudo}</svg>`,
-  )}`;
-
-const escapar = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-
-function iconeDoPino(p: PinoDoMapa): google.maps.Icon {
-  const fundo = p.oco ? '#1a1613' : p.cor;
-  const texto = p.oco ? p.cor : '#0f0d0b';
-  return {
-    url: svg(
-      `<circle cx="14" cy="14" r="11" fill="${fundo}" stroke="${p.cor}" stroke-width="2.5"/>`
-      + `<text x="14" y="18.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="800" fill="${texto}">${escapar(p.rotulo)}</text>`,
-      28,
-    ),
-    anchor: new google.maps.Point(14, 14),
-  };
-}
-
-function iconeDaMoto(m: MotoDoMapa): google.maps.Icon {
-  const anel = m.semSinal ? 'rgba(251,191,36,.6)' : 'rgba(52,211,153,.45)';
-  return {
-    url: svg(
-      `<circle cx="22" cy="22" r="20" fill="${anel}"/>`
-      + `<circle cx="22" cy="22" r="14" fill="${m.cor}" stroke="#f5ecde" stroke-width="3"/>`
-      + `<text x="22" y="27" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#0f0d0b">${escapar(m.inicial)}</text>`,
-      44,
-    ),
-    anchor: new google.maps.Point(22, 22),
-  };
-}
-
-const ICONE_SEDE = () => ({
-  url: svg(
-    '<rect x="2" y="2" width="30" height="30" rx="9" fill="#debe79"/>'
-    + '<path d="M9 17l8-6 8 6v8h-5v-5h-6v5H9z" fill="none" stroke="#14100a" stroke-width="2" stroke-linejoin="round"/>',
-    34,
-  ),
-  anchor: new google.maps.Point(17, 17),
-});
 
 export const MapaDasEntregas: React.FC<Props> = ({ sede, linhas, pinos, motos }) => {
   const caixa = useRef<HTMLDivElement>(null);
@@ -175,7 +134,7 @@ export const MapaDasEntregas: React.FC<Props> = ({ sede, linhas, pinos, motos })
     }
     if (sede) {
       limites.extend(sede);
-      desenhos.current.push(new google.maps.Marker({ map: m, position: sede, icon: ICONE_SEDE(), title: sede.nome, zIndex: 4 }));
+      desenhos.current.push(new google.maps.Marker({ map: m, position: sede, icon: iconeDaSede(), title: sede.nome, zIndex: 4 }));
     }
     // Enquadra uma vez: depois o lojista manda no zoom (o refresh de 20 s não
     // pode puxar o mapa de volta enquanto ele olha um bairro).
