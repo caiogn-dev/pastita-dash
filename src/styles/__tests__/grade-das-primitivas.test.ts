@@ -25,6 +25,7 @@ const PRIMITIVAS = [
   'components/ui/Campo.tsx',
   'components/ui/PageShell.tsx',
   'components/ui/Secao.tsx',
+  'components/ui/SeloDeEstado.tsx',
   'components/common/Skeleton.tsx',
 ];
 

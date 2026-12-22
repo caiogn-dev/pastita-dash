@@ -50,7 +50,7 @@ const BASE = 'inline-flex items-center rounded font-semibold';
    fundo. O neutro continua etiqueta cinza (marca, canal, "Primeiro pedido"),
    e `brand` também — ouro nunca é fundo. */
 const PONTO_ANTES =
-  "px-0 font-medium before:content-[''] before:mr-2 before:inline-block before:h-[7px] before:w-[7px] before:shrink-0 before:rounded-full before:bg-current";
+  "px-0 font-medium before:content-[''] before:mr-1 before:inline-block before:h-[7px] before:w-[7px] before:shrink-0 before:rounded-full before:bg-current";
 
 const TONES: Record<BadgeTone, string> = {
   brand: 'bg-surface-2 text-fg-token',
@@ -62,7 +62,7 @@ const TONES: Record<BadgeTone, string> = {
 };
 
 const SIZES: Record<BadgeSize, string> = {
-  sm: 'text-xs px-2 py-0.5',
+  sm: 'text-xs px-1 py-0.5',
   md: 'text-xs px-2 py-0.5',
   lg: 'text-sm px-3 py-1',
 };

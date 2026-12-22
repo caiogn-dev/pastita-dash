@@ -23,7 +23,7 @@ const COR: Record<BadgeTone, string> = {
  *  pílula: o cartão nunca muda de cor, quem avisa é a palavra. Substitui Selo,
  *  PaymentBadge e PaymentStatusBadge, cada um com sua paleta. */
 export const SeloDeEstado: React.FC<SeloDeEstadoProps> = ({ tone, children, className }) => (
-  <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap text-caption font-medium', COR[tone], className)}>
+  <span className={cn('inline-flex items-center gap-1 whitespace-nowrap text-caption font-medium', COR[tone], className)}>
     <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full bg-current" />
     {children}
   </span>
