@@ -150,7 +150,7 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
   };
 
   const chip = (on: boolean, tom: 'perigo' | 'alerta') => cn(
-    'rounded-full border px-2.5 py-1 text-xs transition',
+    'rounded-full border px-2 py-1 text-xs transition',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
     on
       ? tom === 'perigo'
@@ -170,7 +170,7 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
           type="button"
           onClick={onFechar}
           aria-label="Fechar"
-          className="rounded p-1.5 text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="grid h-8 w-8 place-items-center rounded text-fg-muted-token transition hover:bg-bg-hover hover:text-fg-token focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <XMarkIcon className="h-5 w-5" aria-hidden />
         </button>
@@ -264,9 +264,9 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
           <h3 className="text-sm font-semibold text-fg-token">
             Alergênicos <span className="text-xs font-normal text-fg-muted-token">RDC 26/2015</span>
           </h3>
-          <div role="group" aria-label="Contém" className="space-y-1.5">
+          <div role="group" aria-label="Contém" className="space-y-1">
             <p className="text-xs font-medium text-fg-muted-token">Contém</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {alergenicos.map(a => {
                 const on = contem.includes(a.valor);
                 return (
@@ -278,9 +278,9 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
               })}
             </div>
           </div>
-          <div role="group" aria-label="Pode conter" className="space-y-1.5">
+          <div role="group" aria-label="Pode conter" className="space-y-1">
             <p className="text-xs font-medium text-fg-muted-token">Pode conter</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {alergenicos.filter(a => !contem.includes(a.valor)).map(a => {
                 const on = podeConter.includes(a.valor);
                 return (
@@ -293,7 +293,7 @@ export function PainelDoIngrediente({ ingrediente, alergenicos, storeUuid, onFec
             </div>
           </div>
           {/* Lista vazia sem esta marca significa "ninguém olhou", não "não tem". */}
-          <div className="flex items-center justify-between gap-3 rounded border border-border-token px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded border border-border-token px-3 py-3">
             <span className="text-sm font-medium text-fg-token">Conferi na embalagem</span>
             <Switch checked={revisado} onChange={setRevisado} ariaLabel="Alergênicos revisados" />
           </div>

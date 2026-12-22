@@ -43,6 +43,10 @@ const PRIMITIVAS = [
   // Etiquetas (P6, 22/12): tela da impressão; a etiqueta impressa não muda.
   'pages/pdv/EtiquetasPage.tsx',
   'pages/pdv/DesignerDeEtiqueta.tsx',
+  // Nutrição e zonas de entrega (P7, 22/12).
+  'pages/nutrition/RecipeBuilder.tsx',
+  'pages/nutrition/PainelDoIngrediente.tsx',
+  'pages/delivery/DeliveryZonesPage.tsx',
 ];
 
 /**

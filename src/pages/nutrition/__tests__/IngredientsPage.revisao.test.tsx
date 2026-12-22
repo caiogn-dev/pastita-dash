@@ -110,3 +110,15 @@ test('lista que não carregou não vira "Alergênicos em dia"', async () => {
   expect(await within(revisao).findByRole('alert')).toHaveTextContent('Não foi possível carregar os ingredientes a revisar');
   expect(within(revisao).queryByText('Alergênicos em dia')).toBeNull();
 });
+
+test('no celular a barra de filtros encolhe até a tela (a categoria não corta à direita)', async () => {
+  // Medido a 390 (22/12): o <select> tem a largura do nome de categoria mais
+  // longo da TACO e empurrava a barra para 423px; o mobile shell cortava em
+  // silêncio. A barra e a categoria precisam poder encolher (min-w-0).
+  abrirPagina();
+  const origem = await screen.findByRole('radiogroup', { name: 'Origem do ingrediente' });
+  expect(origem.parentElement?.className).toContain('min-w-0');
+  const categoria = screen.getByRole('combobox', { name: 'Categoria' });
+  expect(categoria.closest('.min-w-0')).not.toBeNull();
+  expect(categoria.closest('.min-w-0')).not.toBe(origem.parentElement);
+});

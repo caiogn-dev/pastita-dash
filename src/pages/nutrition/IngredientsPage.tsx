@@ -189,8 +189,10 @@ function IngredientesDaLoja() {
     { id: 'custos' as const, rotulo: 'Custo e margem' },
   ];
 
+  // min-w-0 na barra e na categoria: o seletor nativo tem a largura da categoria mais
+  // longa da TACO e, sem isso, a barra passava da tela no celular (423 em 390).
   const filtros = (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-3">
       <Segmentado
         rotulo="Origem do ingrediente"
         opcoes={abas.map(({ id, rotulo }) => ({ valor: id, rotulo }))}
@@ -206,6 +208,7 @@ function IngredientesDaLoja() {
         />
       </div>
       <Select
+        className="min-w-0 max-w-full"
         rotuloOculto="Categoria"
         vazio="Todas as categorias"
         opcoes={categories.map(c => ({ valor: c, rotulo: c }))}

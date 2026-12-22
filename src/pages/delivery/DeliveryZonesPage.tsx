@@ -402,9 +402,9 @@ export const DeliveryZonesPage: React.FC = () => {
 
         {/* Legenda flutuante no canto do mapa. */}
         <div className="pointer-events-none hidden lg:absolute lg:right-4 lg:top-4 lg:block">
-          <div className="pointer-events-auto superficie px-3 py-2.5 shadow-lg">
+          <div className="pointer-events-auto superficie px-3 py-2 shadow-lg">
                     {(circulosDoMapa.length > 0 || anelPromo || anelLimite) && (
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-1">
                 {/* A promoção encabeça a legenda: ela SOBRESCREVE o preço
                     das faixas dentro dela.
 
@@ -412,7 +412,7 @@ export const DeliveryZonesPage: React.FC = () => {
                     cobrem menos chão que 3 km de reta. O rótulo diz isso
                     em vez de o mapa prometer área que a cotação não honra. */}
                 {anelPromo && (
-                  <li className="flex items-center gap-1.5 text-caption">
+                  <li className="flex items-center gap-1 text-caption">
                     <span
                       aria-hidden
                       className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-dashed"
@@ -424,7 +424,7 @@ export const DeliveryZonesPage: React.FC = () => {
                   </li>
                 )}
                 {anelLimite && (
-                  <li className="flex items-center gap-1.5 text-caption">
+                  <li className="flex items-center gap-1 text-caption">
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full border-2" style={{ borderColor: COR_DO_LIMITE }} />
                     <span className="font-semibold text-fg-token">Entrega até {formatNumber(formula.raioMaximoKm)} km</span>
                   </li>
@@ -432,7 +432,7 @@ export const DeliveryZonesPage: React.FC = () => {
                 {circulosDoMapa.map((c, i) => {
                   const zona = zones.find((z) => String(z.id) === c.id);
                   return (
-                    <li key={c.id} className="flex items-center gap-1.5 text-caption">
+                    <li key={c.id} className="flex items-center gap-1 text-caption">
                       <span
                         aria-hidden
                         className="h-2.5 w-2.5 shrink-0 rounded-full border-2"
@@ -463,7 +463,7 @@ export const DeliveryZonesPage: React.FC = () => {
           aria-label="Configuração de entrega"
           className="relative flex flex-col border-t border-border-token bg-surface-token lg:absolute lg:left-4 lg:top-4 lg:max-h-[min(580px,calc(100%-2rem))] lg:w-[400px] lg:rounded-2xl lg:border lg:shadow-xl"
         >
-          <header className="flex shrink-0 items-center gap-2.5 border-b border-border-token px-4 py-3">
+          <header className="flex shrink-0 items-center gap-2 border-b border-border-token px-4 py-3">
             <MapPinIcon className="h-5 w-5 shrink-0 text-brand-ink" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-fg-token">{storeLocation?.name || 'Loja'}</p>
