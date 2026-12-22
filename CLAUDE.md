@@ -51,7 +51,7 @@ Read DESIGN.md before visual or UI work: it defines the fonts, colors, spacing, 
 aesthetic direction. Ask the user before departing from it. When reviewing or QA-ing
 UI, flag code that doesn't match DESIGN.md.
 
-Identidade "Comanda" (dono, 15/12): tema claro padrão, um botão preto por tela, ouro só
+Identidade "Comanda" (dono, 15/12) com a MARCA FINAL (22/12: asfalto #13233F + lima #C6F432, texto de acento em folha escura #4D7300, wordmark SVG, mascote Dex em `public/dex`; o ouro saiu): tema claro padrão, um botão asfalto por tela, lima só
 marca a vez (nunca fundo), estado = ponto + palavra (nada de pílula colorida), conta escrita
 como comanda, números em Sofia Sans Condensed (`font-display`).
 

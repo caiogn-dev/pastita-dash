@@ -68,7 +68,7 @@ const Partes: React.FC<{ ped: number; fat: number }> = ({ ped, fat }) => (
       <span className="block h-full rounded-full bg-[#8E8E96] transition-[width] duration-500" style={{ width: `${ped}%` }} />
     </span>
     <span className="h-1.5 rounded-full bg-surface-2">
-      <span className="block h-full rounded-full bg-[#7D6225] transition-[width] duration-500" style={{ width: `${fat}%` }} />
+      <span className="block h-full rounded-full bg-brand-ink transition-[width] duration-500" style={{ width: `${fat}%` }} />
     </span>
   </span>
 );

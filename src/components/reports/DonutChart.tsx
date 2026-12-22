@@ -17,7 +17,7 @@ import React, { useState } from 'react';
 export interface DonutSlice { name: string; value: number; cor?: string }
 
 // Ouro da marca primeiro; demais cores do mapa de zonas (já validadas no tema)
-const CORES = ['#D4AF37', '#F97316', '#4CAF50', '#2196F3', '#9C27B0', '#607D8B'];
+const CORES = ['#5D8A00', '#F97316', '#4CAF50', '#2196F3', '#9C27B0', '#607D8B'];
 
 const RAIO = 42;              // num viewBox 100x100
 const CIRCUNFERENCIA = 2 * Math.PI * RAIO;

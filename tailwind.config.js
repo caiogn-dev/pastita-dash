@@ -257,9 +257,8 @@ const config = {
       // ============================================
       fontFamily: {
         // 15/12 "Comanda": Sofia Sans Condensed é a letra da comanda (número, título), Instrument
-        // Sans é a interface. Cinzel fica só no logotipo (`font-brand`).
+        // Sans é a interface. O logotipo é o wordmark "cardapidex" em SVG (marca final, 22/12).
         display: ['Sofia Sans Condensed', 'Instrument Sans', 'system-ui', 'sans-serif'],
-        brand: ['Cinzel', 'Georgia', 'serif'],
         sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
       },
       // ============================================

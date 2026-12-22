@@ -1,0 +1,109 @@
+/**
+ * 22/12: o dono fechou a MARCA FINAL do Cardapidex (artifact "Cardapidex:
+ * marca final"): asfalto #13233F, lima #C6F432, folha #5D8A00, wordmark
+ * "cardapidex" e o Dex. O painel saía do carvão + ouro ("Comanda"): a ação
+ * vira asfalto no claro e lima no escuro; o acento de texto vira folha
+ * escura (a folha da marca dá 4,1:1 no branco — reprova para texto).
+ */
+import { describe, expect, it } from '@jest/globals';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const raiz = resolve(__dirname, '../../..');
+const ler = (rel: string) => readFileSync(join(raiz, rel), 'utf8');
+const tokens = ler('src/styles/tokens.css');
+const bloco = (sel: string) => {
+  const i = tokens.indexOf(`${sel} {`);
+  return tokens.slice(i, tokens.indexOf('\n}', i));
+};
+const valor = (css: string, nome: string) => (css.match(new RegExp(`--${nome}:\\s*(#[0-9A-Fa-f]{6})`)) || [])[1]?.toUpperCase();
+
+function luminancia(hex: string): number {
+  const h = hex.replace('#', '');
+  const canal = (i: number) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * canal(0) + 0.7152 * canal(2) + 0.0722 * canal(4);
+}
+const contraste = (a: string, b: string) => {
+  const [x, y] = [luminancia(a), luminancia(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+describe('marca final — tokens', () => {
+  const claro = bloco(':root');
+  const escuro = bloco('.dark');
+
+  it('ação no claro é o asfalto da marca, com texto branco', () => {
+    expect(valor(claro, 'brand')).toBe('#13233F');
+    expect(valor(claro, 'on-brand')).toBe('#FFFFFF');
+    expect(contraste(valor(claro, 'brand-hover')!, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('acento de texto no claro é verde-folha e passa 4,5:1 nos três fundos', () => {
+    const ink = valor(claro, 'brand-ink')!;
+    expect(ink).toMatch(/^#[45]/); // folha escura, não ouro
+    for (const fundo of ['canvas', 'surface', 'surface-2']) {
+      expect(contraste(ink, valor(claro, fundo)!)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('no escuro a ação é lima com asfalto por cima', () => {
+    expect(valor(escuro, 'brand')).toBe('#C6F432');
+    expect(valor(escuro, 'on-brand')).toBe('#13233F');
+    expect(valor(escuro, 'brand-ink')).toBe('#C6F432');
+    expect(contraste(valor(escuro, 'brand')!, valor(escuro, 'on-brand')!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('nada de ouro nos tokens de marca', () => {
+    expect(tokens).not.toMatch(/#(C9A24B|DEBE79|7D6225|E8CE92|1A1613|0B0908)/i);
+  });
+});
+
+describe('marca final — wordmark, Dex e fonte', () => {
+  it('a coluna lateral mostra o wordmark (claro no escuro, escuro no claro), não "CARDAPIDEX" em Cinzel', () => {
+    const s = ler('src/components/layout/Sidebar.tsx');
+    expect(s).toContain("brand/wordmark-escuro.svg");
+    expect(s).toContain("brand/wordmark-claro.svg");
+    expect(s).not.toMatch(/font-brand/);
+  });
+
+  it('o login tem o Dex acenando e o wordmark, sem o brilho dourado', () => {
+    const s = ler('src/pages/auth/LoginPage.tsx');
+    expect(s).toContain('dex/oi.webp');
+    expect(s).toContain('brand/wordmark-claro.svg');
+    expect(s).not.toContain('cdx-gold-shimmer');
+    expect(ler('src/index.css')).not.toContain('cdx-gold-shimmer');
+  });
+
+  it('os arquivos da marca existem em public/', () => {
+    for (const f of ['brand/wordmark-claro.svg', 'brand/wordmark-escuro.svg', 'dex/oi.webp']) {
+      expect(statSync(join(raiz, 'public', f)).size).toBeGreaterThan(200);
+    }
+  });
+
+  it('a Cinzel saiu (ninguém mais usa a letra do logotipo antigo)', () => {
+    expect(ler('index.html')).not.toMatch(/Cinzel/);
+    expect(ler('tailwind.config.js')).not.toMatch(/Cinzel/);
+  });
+});
+
+describe('marca final — ouro escrito direto no código', () => {
+  const PERMITIDOS = ['src/services/marketingService.ts']; // modelo de e-mail da LOJA, não do painel
+  const arquivos: string[] = [];
+  const anda = (dir: string) => {
+    for (const nome of readdirSync(join(raiz, dir))) {
+      const rel = `${dir}/${nome}`;
+      if (nome === '__tests__' || nome === 'node_modules') continue;
+      if (statSync(join(raiz, rel)).isDirectory()) anda(rel);
+      else if (/\.(tsx?|css)$/.test(nome) && rel !== 'src/styles/tokens.css' && !PERMITIDOS.includes(rel)) arquivos.push(rel);
+    }
+  };
+  anda('src');
+
+  it('nenhum ouro da marca antiga fora dos tokens', () => {
+    const achados = arquivos.filter((f) => /#(C9A24B|DEBE79|7D6225|D4AF37)\b/i.test(ler(f)));
+    expect(achados).toEqual([]);
+  });
+});

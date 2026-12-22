@@ -29,7 +29,7 @@ import type { MarcaDoDelivery, SugestaoDeMarca } from '../../services/grupo';
 import { estadoDaLista } from '../../utils/estadoDaLista';
 
 const CORES = ['#8E1111', '#E07B39', '#F4D90B', '#1E4D2B', '#0F3D1C', '#2D5CC8', '#FF5C6A', '#4A2511', '#1C1917'];
-const COR_PADRAO = '#7D6225';
+const COR_PADRAO = '#4D7300';
 
 interface Rascunho {
   id?: number;

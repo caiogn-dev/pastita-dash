@@ -101,9 +101,9 @@ export const OrdersHeatMap: React.FC<{
         map,
         center: { lat: p.lat, lng: p.lng },
         radius: 120 + weight * 380, // metros
-        fillColor: '#D4AF37',
+        fillColor: '#5D8A00',
         fillOpacity: 0.15 + weight * 0.4,
-        strokeColor: '#D4AF37',
+        strokeColor: '#5D8A00',
         strokeOpacity: 0.5,
         strokeWeight: 1,
         clickable: true,

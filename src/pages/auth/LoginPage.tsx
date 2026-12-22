@@ -53,22 +53,27 @@ export const LoginPage: React.FC = () => {
       <div className="relative flex w-full max-w-md flex-col gap-8">
         {/* Logo + wordmark */}
         <div className="flex flex-col items-center">
+          {/* 22/12 marca final: o Dex acenando + o wordmark claro. */}
           <motion.img
-            src={caminhoPublico('brand/symbol-256.png')}
-            alt="Cardapidex"
-            className="h-20 w-20 object-contain"
+            src={caminhoPublico('dex/oi.webp')}
+            alt=""
+            width={547}
+            height={519}
+            className="h-32 w-auto object-contain"
             initial={{ opacity: 0, scale: 0.82, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
           />
-          <motion.span
-            className="cdx-gold-shimmer mt-5 font-brand text-3xl uppercase tracking-[0.32em]"
+          <motion.img
+            src={caminhoPublico('brand/wordmark-claro.svg')}
+            alt="cardapidex"
+            width={185}
+            height={40}
+            className="mt-5 h-10 w-auto"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE, delay: 0.18 }}
-          >
-            Cardapidex
-          </motion.span>
+          />
         </div>
 
         {/* Formulário */}

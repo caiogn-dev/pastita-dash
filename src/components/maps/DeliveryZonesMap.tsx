@@ -7,7 +7,7 @@ import { GOOGLE_MAPS_KEY, loadGoogleMaps } from './loadGoogleMaps';
 const DEFAULT_CENTER = { lat: -10.1853248, lng: -48.3037058 };
 const COLORS = [
   { fill: 'rgba(249, 115, 22, 0.12)', stroke: '#F97316' },
-  { fill: 'rgba(212, 175, 55, 0.12)', stroke: '#D4AF37' },
+  { fill: 'rgba(93, 138, 0, 0.12)', stroke: '#5D8A00' },
   { fill: 'rgba(76, 175, 80, 0.12)',  stroke: '#4CAF50' },
   { fill: 'rgba(33, 150, 243, 0.10)', stroke: '#2196F3' },
   { fill: 'rgba(255, 87, 34, 0.10)',  stroke: '#FF5722' },

@@ -473,15 +473,6 @@ textarea::placeholder {
 }
 
 /* Gold sheen sweeping across brand wordmark (Cardapidex premium) */
-.cdx-gold-shimmer {
-  background: linear-gradient(110deg, #C9A24B 18%, #F4E3B0 38%, #FFF6DC 50%, #DEBE79 62%, #C9A24B 82%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 4.5s linear infinite;
-}
 
 /* Soft pulsing gold halo for splash/login */
 @keyframes cdx-halo {
@@ -491,7 +482,7 @@ textarea::placeholder {
 .cdx-halo { animation: cdx-halo 6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cdx-gold-shimmer, .cdx-halo { animation: none; }
+  .cdx-halo { animation: none; }
 }
 
 /* Focus Visible */

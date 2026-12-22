@@ -12,7 +12,9 @@ colors:
   tinta: "#1C1917"
   tinta-2: "#5E5E59"
   on-tinta: "#FFFFFF"
-  ouro: "#7D6225"
+  asfalto: "#13233F"
+  lima: "#C6F432"
+  acento: "#4D7300"
   folha: "#1B7045"
   ambar: "#A14E0B"
   tomate: "#C02E22"
@@ -76,8 +78,10 @@ components:
   nav-link-active:
     textColor: "{colors.tinta}"
     backgroundColor: "{colors.rebaixado}"
-    iconColor: "{colors.ouro}"
+    iconColor: "{colors.acento}"
 ---
+
+> **22/12/2026 — marca final.** Onde este documento diz "ouro", leia lima (#C6F432, acento e botão no escuro) e folha escura (#4D7300, acento como texto no claro). O botão principal do claro é asfalto (#13233F), não preto. Logo = wordmark `public/brand/wordmark-*.svg`; mascote = Dex (`public/dex/`). Cinzel saiu. Fonte da verdade: `src/styles/tokens.css` + `src/styles/__tests__/marcaFinal.test.ts`.
 
 # Cardapidex — painel do lojista ("Comanda")
 

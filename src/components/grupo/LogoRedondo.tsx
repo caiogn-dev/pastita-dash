@@ -10,7 +10,7 @@ interface LogoProps {
 }
 
 /** Logo da loja/marca num círculo; sem logo, a inicial na cor da marca. */
-export const LogoRedondo: React.FC<LogoProps> = ({ nome, logo, cor = '#7D6225', tamanho = 32, apagado }) => (
+export const LogoRedondo: React.FC<LogoProps> = ({ nome, logo, cor = '#4D7300', tamanho = 32, apagado }) => (
   <span
     aria-hidden="true"
     className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-bold text-white ${apagado ? 'opacity-40' : ''}`}

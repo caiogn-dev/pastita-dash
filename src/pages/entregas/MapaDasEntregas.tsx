@@ -98,8 +98,8 @@ function iconeDaMoto(m: MotoDoMapa): google.maps.Icon {
 
 const ICONE_SEDE = () => ({
   url: svg(
-    '<rect x="2" y="2" width="30" height="30" rx="9" fill="#debe79"/>'
-    + '<path d="M9 17l8-6 8 6v8h-5v-5h-6v5H9z" fill="none" stroke="#14100a" stroke-width="2" stroke-linejoin="round"/>',
+    '<rect x="2" y="2" width="30" height="30" rx="9" fill="#C6F432"/>'
+    + '<path d="M9 17l8-6 8 6v8h-5v-5h-6v5H9z" fill="none" stroke="#13233F" stroke-width="2" stroke-linejoin="round"/>',
     34,
   ),
   anchor: new google.maps.Point(17, 17),

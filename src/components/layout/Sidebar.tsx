@@ -336,15 +336,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
             miolo && 'justify-center',
           )}
         >
-          <img
-            src={caminhoPublico('brand/symbol-256.png')}
-            alt=""
-            className="h-8 w-8 shrink-0 rounded-md object-contain"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-          />
-          {!miolo && (
-            <span className={cn(ENTRADA, 'truncate font-brand text-lead uppercase tracking-[0.16em] text-brand-ink')}>
-              Cardapidex
+          {/* 22/12 marca final: estreita mostra o ícone "dex"; aberta, o wordmark
+              "cardapidex" (escuro no tema claro, claro no tema escuro). */}
+          {miolo ? (
+            <img
+              src={caminhoPublico('brand/symbol-256.png')}
+              alt=""
+              className="h-8 w-8 shrink-0 rounded-md object-contain"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
+          ) : (
+            <span className={cn(ENTRADA, 'flex h-8 items-center px-1')}>
+              <img src={caminhoPublico('brand/wordmark-escuro.svg')} alt="" width={111} height={24} className="h-6 w-auto dark:hidden" />
+              <img src={caminhoPublico('brand/wordmark-claro.svg')} alt="" width={111} height={24} className="hidden h-6 w-auto dark:block" />
+              <span className="sr-only">Cardapidex</span>
             </span>
           )}
         </Link>

@@ -1,34 +1,31 @@
 /* ============================================
    DESIGN TOKENS — Cardapidex "Comanda" (15/12, ver DESIGN.md)
-   Carvão + ouro. light (neutro) em :root, dark (grafite) em .dark.
-   Ação: carvão #1C1917 (light) / ouro #DEBE79 (dark). No claro o ouro é
-   acento: --brand-ink (texto, fio, progresso) e --brand-soft (fundo).
+   22/12 MARCA FINAL (artifact "Cardapidex: marca final"): o carvão + ouro
+   virou asfalto + lima. Ação: asfalto #13233F (light) / lima #C6F432 (dark).
+   No claro o acento de texto é a folha ESCURA #4D7300: a folha da marca
+   (#5D8A00) dá 4,1:1 no branco e reprova para texto (ver marcaFinal.test).
+   light (neutro) em :root, dark (grafite) em .dark.
    Semânticos (success/danger/warning/info) e --primary-* NÃO são marca.
    ============================================ */
 :root {
-  /* TINTA DE AÇÃO no claro é CARVÃO, não ouro (20/10). O ouro claro como
-     fundo de botão lia como mostarda apagada e, com texto escuro por cima,
-     deixava o botão principal com cara de desabilitado. Carvão com texto
-     branco é o par mais legível que existe (17:1) e deixa o ouro livre para
-     ser o que ele faz bem: acento — --brand-ink no texto, --brand-soft no
-     fundo de chip, o fio do item ativo. O escuro continua ouro. */
-  --brand: #1C1917;
-  --brand-hover: #3A3530;
-  /* Texto que vai EM CIMA do ouro. Era branco, e branco sobre ouro dá 2.40:1
-     no claro e 1.79:1 no escuro — a WCAG AA pede 4.5:1. Todo botão de ação
-     principal do painel estava ilegível. Com texto escuro: 8.75:1 e 11.75:1. */
+  /* TINTA DE AÇÃO no claro é ASFALTO (marca final, 22/12). Asfalto com texto
+     branco dá 15:1 e deixa o lima livre para ser acento — --brand-ink (folha
+     escura) no texto, --brand-soft no fundo de chip, o fio do item ativo.
+     No escuro a ação é o próprio lima, com texto asfalto. */
+  --brand: #13233F;
+  --brand-hover: #1F3357;
+  /* Texto que vai EM CIMA do --brand: branco sobre asfalto (15:1). */
   --on-brand: #FFFFFF;
-  /* Ouro como TEXTO no tema claro. O --brand (#C9A24B) dá 2,08–2,40:1 sobre os
-     três fundos claros — reprova até para elemento de UI (3:1), e é a cor do
-     número mais importante da tela (StatCard tone="brand", 94 usos). Este tom
-     mantém o matiz da marca e passa em 4,55–5,26. No escuro o ouro já dá 10:1,
-     então lá --brand-ink é o próprio --brand. */
-  --brand-ink: #7D6225;
+  /* Acento como TEXTO no tema claro: a folha escura. É a cor do número mais
+     importante da tela (StatCard tone="brand", 94 usos), então precisa de
+     4,5:1 nos três fundos claros (canvas, surface, surface-2). No escuro o
+     lima dá 13:1, então lá --brand-ink é o próprio --brand. */
+  --brand-ink: #4D7300;
   /* Borda de controle de formulário. A --border (1,38:1) é decorativa e fica —
      a suavidade é da identidade. Mas input, select e textarea têm limite que
      PRECISA ser percebido (WCAG 1.4.11 pede 3:1), senão o campo some no fundo. */
   --border-input: #8E8E96;
-  --brand-strong: #1A1613;        /* carvão da marca — usado como TINTA sobre o ouro */
+  --brand-strong: #13233F;        /* asfalto da marca — usado como TINTA sobre o lima */
 
   /* ── CROMO (navbar + coluna lateral) ──────────────────────────────────────
      A navbar era carvão nos DOIS temas. Aquilo funcionava quando ela era o
@@ -51,13 +48,13 @@
   /* 15/12 "Comanda": ouro marca a vez e NUNCA é fundo. O que pintava de
      dourado o item ativo, o chip escolhido e o selo (87 usos) vira o cinza
      rebaixado; o ouro fica na tinta (--brand-ink), no fio da régua e no foco. */
-  --brand-soft: #ECECE8;
+  --brand-soft: #EFF8D4;
   /* FUNDO NEUTRO, não marfim.
      Era #FBF7EF — bege amarelado. Em card pequeno passa por "quente"; em tela
      cheia lê como papel velho, e junto com o ouro da marca puxa o painel para
      um tom amador. O ouro rende MAIS sobre cinza neutro: sem outro amarelo
      competindo, ele vira o único acento quente da tela.
-     Guardado o calor onde ele funciona: --brand-soft continua dourado. */
+     O acento fica no --brand-soft (lima bem claro). */
   --canvas: #F3F3F1;
   --surface: #FFFFFF;
   --surface-2: #ECECE8;
@@ -126,10 +123,9 @@
   --desliza: cubic-bezier(0.22, 1, 0.36, 1);
   /* 15/12 "Comanda" (DESIGN.md): Instrument Sans na interface e Sofia Sans
      Condensed na letra da comanda — número do pedido, total, hora, título de
-     página e número-herói. Cinzel só no logo. */
+     página e número-herói. O logo é o wordmark em SVG (marca final, 22/12). */
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Sofia Sans Condensed', 'Instrument Sans', system-ui, sans-serif;
-  --font-logo: 'Cinzel', Georgia, serif;
 
   /* ESCALA TIPOGRÁFICA POR PAPEL, não por pixel.
      Antes havia 1.800 tamanhos escritos no call site (57x text-[10px],
@@ -147,13 +143,13 @@
 }
 
 .dark {
-  --brand: #DEBE79;
-  --brand-hover: #E8CE92;
-  --on-brand: #14100A;
-  /* No escuro o ouro já dá 10,06–10,85:1 — é o próprio --brand. */
-  --brand-ink: #DEBE79;
+  --brand: #C6F432;
+  --brand-hover: #D4F75C;
+  --on-brand: #13233F;
+  /* No escuro o lima dá 13:1 sobre o grafite — é o próprio --brand. */
+  --brand-ink: #C6F432;
   --border-input: #6B7078;
-  --brand-strong: #0B0908;        /* carvão da marca — tinta sobre o ouro */
+  --brand-strong: #0C1730;        /* asfalto fundo — tinta sobre o lima */
 
   /* No escuro o cromo continua o que sempre foi: carvão com fio de ouro. */
   /* 14/12 "Passe": o cromo é o MESMO grafite da página. Barra e coluna não são
@@ -174,14 +170,14 @@
      para LARGURA: o overshoot faz a coluna inteira crescer além do destino e
      voltar, arrastando o layout de tudo que está dentro dela duas vezes. */
   --desliza: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Grafite NEUTRO (14/12). O marrom (#0F0D0B/#1A1613/#2A2219) deixava tudo
-     lamacento e roubava o ouro; no cinza neutro o ouro vira o único quente da
+  /* Grafite NEUTRO (14/12). O marrom de antes deixava tudo lamacento e
+     roubava o acento; no cinza neutro o lima vira a única cor viva da
      tela. A superfície levantada é mais CLARA que a página e tem sombra curta —
      sem filete de luz, sem borda junto. */
   --elev-repouso: 0 1px 2px rgba(0,0,0,.35);
   --elev-hover: 0 4px 12px rgba(0,0,0,.40);
   --elev-flutuante: 0 16px 40px rgba(0,0,0,.55);
-  --brand-soft: rgba(222,190,121,.12);
+  --brand-soft: rgba(198,244,50,.12);
   --canvas: #141517;
   --surface: #1C1E21;
   --surface-2: #101113;

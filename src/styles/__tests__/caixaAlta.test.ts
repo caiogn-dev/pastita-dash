@@ -21,7 +21,7 @@ import { join } from 'path';
 import { describe, expect, it } from '@jest/globals';
 
 const SRC = join(__dirname, '..', '..');
-const TETO = 12; // medido em 18/12/2026 (era 62)
+const TETO = 10; // medido em 18/12/2026 (era 62)
 const CAIXA_ALTA = /(?<![\w:-])uppercase(?![\w-])/g;
 
 function arquivos(dir: string, acc: string[] = []): string[] {
