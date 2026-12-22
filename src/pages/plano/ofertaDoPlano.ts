@@ -19,6 +19,11 @@ export interface PlanoComOferta {
   adesao_no_mensal?: number;
   adesao_no_anual?: number;
   economia_no_anual?: number;
+  /** Adesão diluída (server2 05c4b681, 22/12): parcela somada a cada mês. */
+  parcela_da_adesao?: number;
+  parcelas_da_adesao?: number;
+  /** Mensalidade + uma parcela: o que o lojista paga no primeiro mês. */
+  primeiro_mes_com_adesao?: number;
 }
 
 export interface Oferta {
@@ -58,7 +63,22 @@ export function ofertaDoPlano(plano: PlanoComOferta, ciclo: Ciclo): Oferta {
       explicacao: `${reais(plano.annual_price)} uma vez, no PIX. Cobre o ano inteiro.`,
       // O selo só existe se havia adesão para isentar. Dizer "implantação
       // grátis" num plano que nunca cobrou implantação é promessa vazia.
-      selo: adesaoMensal > 0 ? 'Implantação inclusa' : '',
+      selo: adesaoMensal > 0 ? 'Adesão inclusa' : '',
+      economia,
+    };
+  }
+
+  // Desde 22/12 a adesão entra em parcelas somadas à mensalidade. O número
+  // do primeiro mês vem pronto do servidor; sem ele (backend antigo), a
+  // adesão inteira vai no primeiro pagamento, como era.
+  const parcela = plano.parcela_da_adesao ?? 0;
+  const parcelas = plano.parcelas_da_adesao ?? 0;
+  if (adesaoMensal > 0 && parcela > 0 && parcelas > 1) {
+    return {
+      valorPorMes: plano.monthly_price,
+      primeiroPagamento: plano.primeiro_mes_com_adesao ?? plano.monthly_price + parcela,
+      explicacao: `${reais(plano.monthly_price)} + ${reais(parcela)} da adesão nos ${parcelas} primeiros meses.`,
+      selo: '',
       economia,
     };
   }
@@ -68,7 +88,7 @@ export function ofertaDoPlano(plano: PlanoComOferta, ciclo: Ciclo): Oferta {
     primeiroPagamento: plano.monthly_price + adesaoMensal,
     explicacao:
       adesaoMensal > 0
-        ? `${reais(adesaoMensal)} de implantação + ${reais(plano.monthly_price)} do primeiro mês.`
+        ? `${reais(adesaoMensal)} de adesão + ${reais(plano.monthly_price)} do primeiro mês.`
         : `${reais(plano.monthly_price)} por mês.`,
     selo: '',
     economia,

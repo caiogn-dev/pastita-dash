@@ -1,5 +1,7 @@
 /**
- * Card "Resumo IA (ontem)" do dashboard.
+ * Card do Dex no Início: o resumo de ontem (22/12 o dono pediu o Dex como
+ * "Assistente de Loja" — este card já era isso: blocos fixos do servidor, a
+ * IA só reescreve quando responde).
  *
  * Mostra o resumo em linguagem natural gerado pelo backend
  * (`/stores/ai/daily-summary/`) + mini-stats do dia anterior.
@@ -9,7 +11,6 @@ import React, { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowPathIcon,
-  SparklesIcon,
   ChartBarIcon,
   ArrowTrendingUpIcon,
   ExclamationTriangleIcon,
@@ -21,6 +22,18 @@ import { EmptyState, Skeleton } from '../common';
 import { useAiDailySummary, aiDailySummaryQueryKey } from '../../hooks/queries/useAiDailySummary';
 import { aiService } from '../../services/ai';
 import { formatCurrency } from '../../utils/formatters';
+import { caminhoPublico } from '../../utils/caminhoPublico';
+
+const RostoDoDex: React.FC<{ className?: string }> = ({ className }) => (
+  <img
+    src={caminhoPublico('dex/cabeca.webp')}
+    alt=""
+    width={128}
+    height={123}
+    className={`shrink-0 object-contain ${className ?? ''}`}
+    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+  />
+);
 
 
 interface MiniStatProps {
@@ -90,7 +103,7 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
       const fresh = await aiService.getDailySummary(store, true);
       queryClient.setQueryData(aiDailySummaryQueryKey(store), fresh);
     } catch {
-      toast.error('Não foi possível atualizar o resumo IA');
+      toast.error('O Dex não conseguiu atualizar o resumo');
     } finally {
       setRefreshing(false);
     }
@@ -99,9 +112,12 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
   return (
     <Card className={className}>
       <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-border-token">
-        <h2 className="text-sm font-semibold text-fg-token flex items-center gap-2">
-          <SparklesIcon className="h-4 w-4 text-fg-muted-token" aria-hidden="true" />
-          Resumo de ontem
+        <h2 className="flex items-center gap-2.5 text-sm font-semibold text-fg-token">
+          <RostoDoDex className="h-9 w-9" />
+          <span>
+            Dex
+            <span className="block text-xs font-normal text-fg-muted-token">Resumo de ontem</span>
+          </span>
         </h2>
         <div className="flex items-center gap-2">
           {data?.source === 'template' && (
@@ -136,9 +152,9 @@ export const AiDailySummaryCard: React.FC<AiDailySummaryCardProps> = ({ store, c
       ) : isError || !data ? (
         <EmptyState
           className="py-8"
-          icon={<SparklesIcon className="w-8 h-8 text-fg-muted-token" />}
-          title="Resumo IA indisponível"
-          description="Não foi possível gerar o resumo de ontem. Tente novamente mais tarde."
+          icon={<RostoDoDex className="h-12 w-12 opacity-70" />}
+          title="O Dex não conseguiu ler o dia de ontem"
+          description="Tente de novo mais tarde."
         />
       ) : (
         <div className="p-5 space-y-4">

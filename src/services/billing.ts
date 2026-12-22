@@ -31,12 +31,19 @@ export interface PlanLimits {
 export interface Plan {
   key: PlanKey;
   name: string;
-  /** Taxa de adesão (cobrança única). Em BRL. */
+  /** Adesão. Em BRL. Desde 22/12 vai em parcelas na mensalidade (ver parcela_da_adesao). */
   setup_fee: number;
   /** Mensalidade. Em BRL. */
   monthly_price: number;
   /** Preço anual (cobrança única no plano anual). Só planos pagos trazem este campo. */
   annual_price?: number;
+  adesao_no_mensal?: number;
+  adesao_no_anual?: number;
+  economia_no_anual?: number;
+  /** Parcela da adesão somada a cada mês, por `parcelas_da_adesao` meses. */
+  parcela_da_adesao?: number;
+  parcelas_da_adesao?: number;
+  primeiro_mes_com_adesao?: number;
   limits: PlanLimits;
 }
 

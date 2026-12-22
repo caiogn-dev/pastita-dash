@@ -336,13 +336,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, className }) => {
             miolo && 'justify-center',
           )}
         >
-          {/* 22/12 marca final: estreita mostra o ícone "dex"; aberta, o wordmark
+          {/* 22/12 marca final: estreita mostra o rosto do Dex (o ícone "dex"
+              sozinho ficava feio, disse o dono); aberta, o wordmark
               "cardapidex" (escuro no tema claro, claro no tema escuro). */}
           {miolo ? (
             <img
-              src={caminhoPublico('brand/symbol-256.png')}
+              src={caminhoPublico('dex/cabeca.webp')}
               alt=""
-              className="h-8 w-8 shrink-0 rounded-md object-contain"
+              width={128}
+              height={123}
+              className="h-9 w-9 shrink-0 object-contain"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}
             />
           ) : (

@@ -69,6 +69,16 @@ describe('marca final — wordmark, Dex e fonte', () => {
     expect(s).not.toMatch(/font-brand/);
   });
 
+  it('recolhida, a coluna mostra o rosto do Dex, não o ícone "dex" (dono 22/12: "só o dex fica feio")', () => {
+    const s = ler('src/components/layout/Sidebar.tsx');
+    expect(s).toContain("dex/cabeca.webp");
+    expect(s).not.toContain('brand/symbol-256.png');
+    // leve: é um ícone de 32 px, não a pose inteira
+    const tam = statSync(join(raiz, 'public', 'dex/cabeca.webp')).size;
+    expect(tam).toBeGreaterThan(200);
+    expect(tam).toBeLessThan(15000);
+  });
+
   it('o login tem o Dex acenando e o wordmark, sem o brilho dourado', () => {
     const s = ler('src/pages/auth/LoginPage.tsx');
     expect(s).toContain('dex/oi.webp');

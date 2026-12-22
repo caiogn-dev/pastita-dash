@@ -36,3 +36,20 @@ it('mostra a média de referência com a janela', () => {
   expect(screen.getByText('Média das últimas 4 quintas')).toBeInTheDocument();
   expect(screen.getByText(/672,03/)).toBeInTheDocument();
 });
+
+// Dono, 22/12: "quero usar o Dex em algum local do meu painel... ele irá virar
+// nosso Assistente de Loja". O resumo diário JÁ é o assistente (blocos fixos
+// do servidor, IA só reescreve): ganha o rosto e o nome do Dex.
+it('o resumo do dia é o Dex: rosto e nome no topo do cartão', () => {
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AiDailySummaryCard store="loja" />
+    </QueryClientProvider>,
+  );
+  const titulo = screen.getByRole('heading', { level: 2 });
+  expect(titulo.textContent).toMatch(/^Dex/);
+  expect(titulo.textContent).toMatch(/ontem/i);
+  const rosto = container.querySelector('img[src$="dex/cabeca.webp"]');
+  expect(rosto).not.toBeNull();
+  expect(rosto?.getAttribute('alt')).toBe('');
+});

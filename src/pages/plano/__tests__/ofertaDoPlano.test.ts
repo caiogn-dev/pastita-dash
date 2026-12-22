@@ -5,24 +5,39 @@ import {
   type PlanoComOferta,
 } from '../ofertaDoPlano';
 
+// Catálogo de 22/12 (server2 05c4b681): adesão de 500 em 10× de 50 somadas
+// à mensalidade; o anual sai sem adesão.
 const PRO: PlanoComOferta = {
   key: 'pro',
   name: 'Loja + WhatsApp',
   monthly_price: 249,
   annual_price: 2490,
-  adesao_no_mensal: 1200,
+  adesao_no_mensal: 500,
   adesao_no_anual: 0,
-  economia_no_anual: 1698,
+  economia_no_anual: 998,
+  parcela_da_adesao: 50,
+  parcelas_da_adesao: 10,
+  primeiro_mes_com_adesao: 299,
 };
 
 describe('oferta do plano', () => {
-  it('no mensal mostra o degrau real da entrada', () => {
-    // R$ 1.449 é o número que trava a venda. Escondê-lo atrás de "R$ 249/mês"
-    // só adia a objeção para a hora do pagamento.
+  it('no mensal o primeiro pagamento é o mês + UMA parcela da adesão', () => {
+    // Antes da diluição a tela somava a adesão inteira (249 + 500 = 749).
+    // Hoje o servidor cobra 249 + 50 por 10 meses.
     const o = ofertaDoPlano(PRO, 'monthly');
-    expect(o.primeiroPagamento).toBe(1449);
-    expect(o.explicacao).toContain('implantação');
+    expect(o.primeiroPagamento).toBe(299);
+    expect(o.explicacao).toBe('R$ 249,00 + R$ 50,00 da adesão nos 10 primeiros meses.');
+    expect(o.explicacao).not.toMatch(/implantação/);
     expect(o.selo).toBe('');
+  });
+
+  it('backend antigo, sem parcela: a adesão inteira no primeiro pagamento', () => {
+    const antigo: PlanoComOferta = {
+      key: 'pro', name: 'Loja + WhatsApp', monthly_price: 249, adesao_no_mensal: 500,
+    };
+    const o = ofertaDoPlano(antigo, 'monthly');
+    expect(o.primeiroPagamento).toBe(749);
+    expect(o.explicacao).toBe('R$ 500,00 de adesão + R$ 249,00 do primeiro mês.');
   });
 
   it('no anual o número grande é por mês, não o total', () => {
@@ -31,10 +46,10 @@ describe('oferta do plano', () => {
     const o = ofertaDoPlano(PRO, 'annual');
     expect(o.valorPorMes).toBeCloseTo(207.5);
     expect(o.primeiroPagamento).toBe(2490);
-    expect(o.selo).toBe('Implantação inclusa');
+    expect(o.selo).toBe('Adesão inclusa');
   });
 
-  it('não promete implantação grátis em plano que nunca cobrou implantação', () => {
+  it('não promete adesão grátis em plano que nunca cobrou adesão', () => {
     const semAdesao = { ...PRO, adesao_no_mensal: 0 };
     expect(ofertaDoPlano(semAdesao, 'annual').selo).toBe('');
   });
@@ -47,7 +62,7 @@ describe('oferta do plano', () => {
   });
 
   it('a tela NUNCA recalcula a economia — usa a do backend', () => {
-    expect(ofertaDoPlano(PRO, 'annual').economia).toBe(1698);
+    expect(ofertaDoPlano(PRO, 'annual').economia).toBe(998);
   });
 });
 
