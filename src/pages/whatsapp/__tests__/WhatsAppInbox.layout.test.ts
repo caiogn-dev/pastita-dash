@@ -50,3 +50,59 @@ describe('cadeia de altura do inbox', () => {
     expect(regra('.whatsapp-inbox')).toMatch(/overflow:\s*hidden/);
   });
 });
+
+/** Corpo de todas as regras do seletor dentro do @media (max-width: 767px). */
+const noCelular = (seletor: string): string => {
+  const inicio = css.indexOf('@media (max-width: 767px)');
+  const bloco = css.slice(inicio, css.indexOf('\n}\n', inicio));
+  const escapado = seletor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [...bloco.matchAll(new RegExp(`(?:^|\\n|\\})\\s*${escapado}\\s*\\{([^}]*)\\}`, 'g'))]
+    .map((m) => m[1])
+    .join(';');
+};
+
+describe('cabeçalho da conversa (22/12, P8)', () => {
+  // Medido a 1280 com a barra lateral e a lista: o chat fica com ~700px e os
+  // botões (modo + Resolver + Fechar + Criar pedido + Modelos + Ferramentas)
+  // passavam por cima do nome e do telefone do cliente.
+  it('quando não cabe, os botões descem de linha em vez de cobrir o nome', () => {
+    expect(regra('.chat-header')).toMatch(/flex-wrap:\s*wrap/);
+    expect(regra('.chat-actions')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('nome do cliente numa linha só, com reticências', () => {
+    const nome = regra('.chat-info h2');
+    expect(nome).toMatch(/white-space:\s*nowrap/);
+    expect(nome).toMatch(/text-overflow:\s*ellipsis/);
+    expect(nome).toMatch(/overflow:\s*hidden/);
+  });
+
+  it('modo e botões com a mesma altura de controle denso (32)', () => {
+    expect(regra('.tools-toggle-btn')).toMatch(/height:\s*2rem/);
+    expect(regra('.mode-btn')).toMatch(/height:\s*1\.75rem/);
+    expect(regra('.mode-selector')).toMatch(/padding:\s*0\.125rem/);
+  });
+
+  it('no celular o "Robô atende / Eu atendo" volta, só com ícone', () => {
+    expect(noCelular('.mode-selector')).not.toMatch(/display:\s*none/);
+    expect(noCelular('.mode-btn span')).toMatch(/display:\s*none/);
+  });
+
+  it('no celular o campo da mensagem tem 16px (abaixo disso o iPhone dá zoom ao tocar)', () => {
+    expect(noCelular('.input-area input')).toMatch(/font-size:\s*1rem/);
+  });
+  // Medido a 1280 com a gaveta de Ferramentas aberta: a conversa fica com ~330px
+  // e os botões com texto viravam 4 linhas, o cabeçalho comia as mensagens. A
+  // regra é da LARGURA DA CONVERSA, não da tela: por isso container query.
+  it('conversa estreita (gaveta aberta) mostra só os ícones, como no celular', () => {
+    expect(regra('.chat-header')).toMatch(/container-type:\s*inline-size/);
+    const m = css.match(/@container\s*\(max-width:\s*(\d+)px\)\s*\{([\s\S]*?)\n\}/);
+    expect(m).not.toBeNull();
+    const [, largura, bloco] = m as RegExpMatchArray;
+    expect(Number(largura)).toBeGreaterThanOrEqual(480);
+    expect(Number(largura)).toBeLessThan(704); // 1280 sem gaveta continua com texto
+    expect(bloco).toMatch(/\.mode-btn span\s*\{[^}]*display:\s*none/);
+    expect(bloco).toMatch(/\.tools-toggle-btn span\s*\{[^}]*display:\s*none/);
+    expect(bloco).toMatch(/\.tools-toggle-btn\s*\{[^}]*width:\s*2rem/);
+  });
+});

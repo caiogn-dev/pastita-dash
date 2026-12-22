@@ -13,6 +13,9 @@ import {
   ShoppingBagIcon,
   CpuChipIcon,
   UserIcon,
+  CheckCircleIcon,
+  ArchiveBoxXMarkIcon,
+  ArrowUturnLeftIcon,
 } from '@heroicons/react/24/outline';
 import { ChatToolsPanel } from '../../components/chat/ChatToolsPanel';
 import { getErrorMessage } from '../../services';
@@ -886,9 +889,10 @@ const WhatsAppInboxPage: React.FC = () => {
                     aria-pressed={selectedConversation.mode !== 'human'}
                     onClick={handleSwitchToAuto}
                     title="O robô responde sozinho"
+                    aria-label="Robô atende"
                   >
                     <CpuChipIcon className="h-4 w-4" aria-hidden="true" />
-                    Robô atende
+                    <span>Robô atende</span>
                   </button>
                   <button
                     type="button"
@@ -896,9 +900,10 @@ const WhatsAppInboxPage: React.FC = () => {
                     aria-pressed={selectedConversation.mode === 'human'}
                     onClick={handleSwitchToHuman}
                     title="Você responde; o robô fica parado"
+                    aria-label="Eu atendo"
                   >
                     <UserIcon className="h-4 w-4" aria-hidden="true" />
-                    Eu atendo
+                    <span>Eu atendo</span>
                   </button>
                 </div>
                 {selectedConversation.status === 'resolved' || selectedConversation.status === 'closed' ? (
@@ -911,7 +916,9 @@ const WhatsAppInboxPage: React.FC = () => {
                       className="tools-toggle-btn"
                       onClick={() => void mudarSituacao('reopen')}
                       disabled={acaoDaConversa !== null}
+                      aria-label="Reabrir"
                     >
+                      <ArrowUturnLeftIcon className="h-4 w-4" aria-hidden="true" />
                       <span>Reabrir</span>
                     </button>
                   </>
@@ -923,7 +930,9 @@ const WhatsAppInboxPage: React.FC = () => {
                       onClick={() => void mudarSituacao('resolve')}
                       disabled={acaoDaConversa !== null}
                       title="O assunto foi resolvido"
+                      aria-label="Resolver"
                     >
+                      <CheckCircleIcon className="h-4 w-4" aria-hidden="true" />
                       <span>Resolver</span>
                     </button>
                     <button
@@ -932,7 +941,9 @@ const WhatsAppInboxPage: React.FC = () => {
                       onClick={() => void mudarSituacao('close')}
                       disabled={acaoDaConversa !== null}
                       title="Encerrar sem resolver"
+                      aria-label="Fechar"
                     >
+                      <ArchiveBoxXMarkIcon className="h-4 w-4" aria-hidden="true" />
                       <span>Fechar</span>
                     </button>
                   </>
@@ -943,6 +954,7 @@ const WhatsAppInboxPage: React.FC = () => {
                   onClick={() => void criarPedidoDaConversa()}
                   disabled={abrindoPedido}
                   title="Abre o Novo Pedido com o cliente, o endereço e os itens desta conversa"
+                  aria-label="Criar pedido"
                 >
                   <ShoppingBagIcon className="w-4 h-4" aria-hidden="true" />
                   <span>{abrindoPedido ? 'Abrindo…' : 'Criar pedido'}</span>
@@ -951,16 +963,18 @@ const WhatsAppInboxPage: React.FC = () => {
                   className={`tools-toggle-btn ${activePanel === 'templates' ? 'active' : ''}`}
                   onClick={() => togglePanel('templates')}
                   title="Modelos aprovados pela Meta"
+                  aria-label="Modelos"
                 >
-                  <DocumentTextIcon className="w-4 h-4" />
+                  <DocumentTextIcon className="w-4 h-4" aria-hidden="true" />
                   <span>Modelos</span>
                 </button>
                 <button
                   className={`tools-toggle-btn ${activePanel === 'tools' ? 'active' : ''}`}
                   onClick={() => togglePanel('tools')}
                   title="Ferramentas rápidas"
+                  aria-label="Ferramentas"
                 >
-                  <BoltIcon className="w-4 h-4" />
+                  <BoltIcon className="w-4 h-4" aria-hidden="true" />
                   <span>Ferramentas</span>
                 </button>
               </div>

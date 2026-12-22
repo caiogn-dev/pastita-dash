@@ -137,3 +137,40 @@ it('conversa resolvida oferece Reabrir', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
   await waitFor(() => expect(reopenConversation).toHaveBeenCalledWith('conv-1'));
 });
+
+// 22/12 (P8): no celular o CSS esconde o texto dos botões do cabeçalho e deixa
+// só o ícone. Resolver, Fechar e Reabrir não tinham ícone — viravam ovais em
+// branco desde 26/10, e sem o texto o botão ficava sem nome para leitor de tela.
+it.each(['Resolver', 'Fechar'])('"%s" tem ícone e nome próprio, não depende do texto visível', async (nome) => {
+  renderizar();
+  const botao = await screen.findByRole('button', { name: nome });
+  expect(botao.querySelector('svg')).not.toBeNull();
+  expect(botao).toHaveAttribute('aria-label', nome);
+});
+
+it('"Reabrir" tem ícone e nome próprio', async () => {
+  getConversations.mockResolvedValue({ results: [conversa({ status: 'resolved' })] });
+  renderizar();
+  const botao = await screen.findByRole('button', { name: 'Reabrir' });
+  expect(botao.querySelector('svg')).not.toBeNull();
+  expect(botao).toHaveAttribute('aria-label', 'Reabrir');
+});
+
+it('"Robô atende" e "Eu atendo" seguem com nome quando o texto some no celular', async () => {
+  renderizar();
+  const grupo = await screen.findByRole('group', { name: /modo de atendimento/i });
+  for (const nome of ['Robô atende', 'Eu atendo']) {
+    const botao = within(grupo).getByRole('button', { name: nome });
+    expect(botao).toHaveAttribute('aria-label', nome);
+    expect(botao.querySelector('span')?.textContent).toBe(nome);
+  }
+});
+
+// Esses três também ficam só com o ícone (celular e conversa estreita). O
+// `title` deles é uma frase inteira; o nome do botão tem que ser a palavra.
+it.each(['Criar pedido', 'Modelos', 'Ferramentas'])('"%s" tem nome curto quando o texto some', async (nome) => {
+  renderizar();
+  const botao = await screen.findByRole('button', { name: nome });
+  expect(botao).toHaveAttribute('aria-label', nome);
+  expect(botao.querySelector('svg')).not.toBeNull();
+});

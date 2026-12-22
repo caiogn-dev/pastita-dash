@@ -46,7 +46,7 @@
 
 .conversations-header h1 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--fg);
 }
@@ -55,10 +55,10 @@
 .ws-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.68rem;
+  gap: 0.25rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.55rem;
+  padding: 0.25rem 0.5rem;
   border-radius: 12px;
   letter-spacing: 0.02em;
 }
@@ -96,10 +96,10 @@
 .search-box {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 0.875rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
   background: var(--surface-2);
-  border-radius: 20px;
+  border-radius: 16px;
   border: 1px solid transparent;
   transition: border-color 0.15s;
 }
@@ -111,16 +111,16 @@
 /* Chips de filtro rápido (Todas / Não lidas / Humano / Bot) */
 .filter-chips {
   display: flex;
-  gap: 0.375rem;
-  margin-top: 0.625rem;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
   flex-wrap: wrap;
 }
 
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.625rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--fg-muted);
@@ -232,7 +232,7 @@
 .conversation-avatar.avatar-sm {
   width: 36px;
   height: 36px;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
 }
 
 /* Anel dourado sinaliza conversa com não-lidas */
@@ -245,12 +245,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.125rem;
 }
 
 .conversation-info h3 {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--fg);
   font-weight: 600;
   white-space: nowrap;
@@ -271,7 +271,7 @@
 .conversation-store-tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   align-self: flex-start;
   margin-top: 1px;
   font-size: 0.75rem;
@@ -294,7 +294,7 @@
 
 .conversation-time {
   flex-shrink: 0;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--fg-muted);
   white-space: nowrap;
 }
@@ -309,13 +309,13 @@
 .conversation-badges {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
   flex-shrink: 0;
 }
 
 .conversation-preview {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--fg-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -342,7 +342,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.375rem;
+  gap: 0.25rem;
   flex-shrink: 0;
 }
 
@@ -358,8 +358,8 @@
 .unread-badge {
   background: var(--brand-ink);
   color: white;
-  font-size: 0.7rem;
-  padding: 0.15rem 0.45rem;
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
   border-radius: 12px;
   font-weight: 700;
   min-width: 18px;
@@ -399,7 +399,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
   color: var(--fg-muted);
   text-align: center;
 }
@@ -407,21 +407,27 @@
 .empty-message h2 {
   margin: 0;
   color: var(--fg-muted);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
 .empty-message p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   max-width: 280px;
 }
 
 /* ─── Chat Header ────────────────────────────────────────────────────────── */
+/* Quando os botões não cabem ao lado do nome (1280 com barra e lista = chat de
+   ~700px; celular), eles descem para a linha de baixo em vez de cobrir o nome
+   e o telefone do cliente (22/12). */
 .chat-header {
+  container-type: inline-size;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -431,8 +437,13 @@
 
 .chat-info {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.chat-info > div {
   min-width: 0;
 }
 
@@ -441,25 +452,31 @@
   font-size: 1rem;
   color: var(--fg);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .phone-number {
+  white-space: nowrap;
   margin: 0.125rem 0 0 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--fg-muted);
 }
 
 .chat-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.5rem;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .icon-btn {
   background: none;
   border: none;
-  padding: 0.45rem;
+  padding: 0.5rem;
   color: var(--fg-muted);
   cursor: pointer;
   border-radius: 6px;
@@ -478,27 +495,29 @@
   cursor: not-allowed;
 }
 
+/* 32 no total, como os botões ao lado: 2 + 28 + 2. */
 .mode-selector {
   display: flex;
   gap: 0.125rem;
   background: var(--surface-2);
-  padding: 0.25rem;
-  border-radius: 7px;
+  padding: 0.125rem;
+  border-radius: 8px;
 }
 
 .mode-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
   background: transparent;
   border: none;
-  padding: 0.375rem 0.625rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
   cursor: pointer;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--fg-muted);
   white-space: nowrap;
-  border-radius: 5px;
+  border-radius: 6px;
   transition: all 0.12s;
 }
 
@@ -550,16 +569,16 @@
   justify-content: center;
   height: 100%;
   color: var(--fg-muted);
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .messages-empty p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .messages-empty small {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--fg-muted);
 }
 
@@ -573,20 +592,20 @@
    Sobrescreve o verde-WhatsApp hardcoded do MessageBubble (Tailwind) via
    especificidade de descendente — vale só dentro do inbox. */
 .whatsapp-inbox .chat-bubble {
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .whatsapp-inbox .chat-bubble-inbound {
   background: var(--surface);
   color: var(--fg);
-  border-bottom-left-radius: 4px;
+  border-bottom-left-radius: 6px;
 }
 
 .whatsapp-inbox .chat-bubble-outbound {
   background: #F0E3C3;
   color: #3A2F1B;
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: 6px;
 }
 
 .dark .whatsapp-inbox .chat-bubble-outbound {
@@ -595,15 +614,15 @@
 }
 
 .whatsapp-inbox .chat-msg {
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.5rem;
 }
 
 /* Indicador de carga do histórico (scroll infinito) */
 .loading-older {
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--fg-muted);
-  padding: 0.375rem 0;
+  padding: 0.25rem 0;
   flex-shrink: 0;
 }
 
@@ -611,13 +630,13 @@
 .day-separator {
   display: flex;
   justify-content: center;
-  margin: 0.875rem 0 0.5rem;
+  margin: 0.75rem 0 0.5rem;
 }
 
 .day-separator span {
   background: var(--surface);
   color: var(--fg-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   padding: 0.25rem 0.75rem;
   border-radius: 12px;
@@ -636,8 +655,8 @@
 
 .message-bubble {
   max-width: 65%;
-  padding: 0.625rem 0.875rem;
-  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
   word-wrap: break-word;
   position: relative;
 }
@@ -645,26 +664,26 @@
 .message.inbound .message-bubble {
   background: var(--surface);
   color: var(--fg);
-  border-top-left-radius: 3px;
+  border-top-left-radius: 6px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .message.outbound .message-bubble {
   background: var(--success-soft);
   color: var(--success-strong);
-  border-bottom-right-radius: 3px;
+  border-bottom-right-radius: 6px;
 }
 
 .message-bubble p {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
 .message-time {
   display: block;
-  font-size: 0.7rem;
-  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
   opacity: 0.65;
   text-align: right;
 }
@@ -674,7 +693,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.875rem 1rem;
+  padding: 0.75rem 1rem;
   border-top: 1px solid var(--border);
   background: var(--surface);
   flex-shrink: 0;
@@ -682,10 +701,11 @@
 
 .input-area input {
   flex: 1;
-  padding: 0.625rem 1rem;
+  height: 2.5rem;
+  padding: 0 1rem;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  font-size: 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
   outline: none;
   background: var(--surface-2);
   color: var(--fg);
@@ -708,7 +728,9 @@
   border: none;
   color: white;
   cursor: pointer;
-  padding: 0.625rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -742,21 +764,22 @@
 .conversations-list::-webkit-scrollbar-thumb,
 .messages-container::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 /* ─── Tools Toggle Buttons ───────────────────────────────────────────────── */
 .tools-toggle-btn {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
+  gap: 0.25rem;
+  height: 2rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: transparent;
   color: var(--fg-muted);
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   transition: all 0.12s;
   white-space: nowrap;
@@ -789,7 +812,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   flex-shrink: 0;
@@ -804,12 +827,12 @@
 .tools-tab-btn {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.625rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
   border: none;
   background: transparent;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--fg-muted);
   cursor: pointer;
@@ -827,7 +850,7 @@
 }
 
 .tools-close-btn {
-  padding: 0.375rem;
+  padding: 0.5rem;
   border: none;
   background: transparent;
   color: var(--fg-muted);
@@ -859,7 +882,7 @@
 }
 
 .tools-section-title span {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--fg);
   text-transform: uppercase;
@@ -867,7 +890,7 @@
 }
 
 .tools-section-title small {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--fg-muted);
   white-space: nowrap;
 }
@@ -877,11 +900,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.375rem 0.625rem;
+  padding: 0.25rem 0.5rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
-  margin-bottom: 0.625rem;
+  margin-bottom: 0.5rem;
   color: var(--fg-muted);
 }
 
@@ -890,7 +913,7 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   color: var(--fg);
 }
 
@@ -898,16 +921,16 @@
 
 .tools-pills {
   display: flex;
-  gap: 0.375rem;
+  gap: 0.25rem;
   flex-wrap: wrap;
   margin-bottom: 0.75rem;
 }
 
 .tool-pill {
-  padding: 0.2rem 0.625rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  font-size: 0.78rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
   background: var(--surface);
   color: var(--fg-muted);
   cursor: pointer;
@@ -925,13 +948,13 @@
 .tools-empty {
   text-align: center;
   color: var(--fg-muted);
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   padding: 1rem 0;
 }
 
 .tools-empty.compact {
   padding: 0.5rem 0;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 /* ─── Template Cards ─────────────────────────────────────────────────────── */
@@ -957,7 +980,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -976,12 +999,12 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 
 .template-name {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--fg);
 }
@@ -1003,11 +1026,11 @@
 .template-preview {
   background: var(--success-soft);
   border-radius: 8px;
-  padding: 0.625rem 0.75rem;
-  font-size: 0.8rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
   color: var(--success-strong);
   line-height: 1.5;
-  margin-bottom: 0.625rem;
+  margin-bottom: 0.5rem;
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 140px;
@@ -1017,28 +1040,28 @@
 .template-vars {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 0.625rem;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .template-var {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.25rem;
 }
 
 .template-var label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--fg-muted);
   font-weight: 600;
   text-transform: capitalize;
 }
 
 .template-var input {
-  padding: 0.35rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   outline: none;
   background: var(--surface);
   color: var(--fg);
@@ -1074,7 +1097,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   padding: 0.75rem;
   background: transparent;
   border: none;
@@ -1090,13 +1113,13 @@
   border-bottom: 1px solid var(--border);
 }
 
-.tool-icon { font-size: 1.4rem; flex-shrink: 0; }
+.tool-icon { font-size: 1.5rem; flex-shrink: 0; }
 
 .tool-meta {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 
@@ -1135,10 +1158,11 @@
 
 .tool-input {
   width: 100%;
-  padding: 0.4rem 0.625rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   outline: none;
   background: var(--surface);
   color: var(--fg);
@@ -1151,7 +1175,7 @@
 }
 
 .tool-preview-link {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--brand);
   text-decoration: none;
 }
@@ -1162,16 +1186,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  padding: 0.55rem 0.65rem;
-  border-radius: 7px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
   background: var(--success-soft);
   border: 1px solid var(--success);
   color: var(--success-strong);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .tool-result strong {
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .tool-result span {
@@ -1187,15 +1211,15 @@
 /* ─── Catalog Tool ───────────────────────────────────────────────────────── */
 .catalog-tabs {
   display: flex;
-  gap: 0.375rem;
+  gap: 0.25rem;
   flex-wrap: wrap;
 }
 
 .catalog-tab {
-  padding: 0.2rem 0.625rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  font-size: 0.78rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
   background: var(--surface);
   color: var(--fg-muted);
   cursor: pointer;
@@ -1211,28 +1235,28 @@
 .catalog-preview { max-height: 200px; overflow-y: auto; }
 
 .catalog-text {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--fg);
-  line-height: 1.55;
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   margin: 0;
   font-family: inherit;
 }
 
 .catalog-textarea {
   width: 100%;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--fg);
-  line-height: 1.55;
+  line-height: 1.5;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   resize: vertical;
   outline: none;
   font-family: inherit;
@@ -1243,7 +1267,7 @@
 .order-customer {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .order-customer-name {
@@ -1255,7 +1279,7 @@
 .order-items {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .order-item-row {
@@ -1266,10 +1290,10 @@
 
 .item-name {
   flex: 1;
-  padding: 0.35rem 0.4rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   outline: none;
   min-width: 0;
   background: var(--surface);
@@ -1283,10 +1307,10 @@ select.item-name {
 
 .item-qty {
   width: 42px;
-  padding: 0.35rem 0.25rem;
+  padding: 0.25rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   text-align: center;
   outline: none;
   background: var(--surface);
@@ -1295,10 +1319,10 @@ select.item-name {
 
 .item-price {
   width: 52px;
-  padding: 0.35rem 0.25rem;
+  padding: 0.25rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   text-align: center;
   outline: none;
   background: var(--surface);
@@ -1314,9 +1338,9 @@ select.item-name {
   border: none;
   color: var(--danger);
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   line-height: 1;
-  padding: 0 0.2rem;
+  padding: 0 0.25rem;
   flex-shrink: 0;
 }
 
@@ -1333,7 +1357,7 @@ select.item-name {
 .btn-add-item:hover { text-decoration: underline; }
 
 .order-total {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   color: var(--fg);
   text-align: right;
   padding-top: 0.125rem;
@@ -1342,7 +1366,7 @@ select.item-name {
 .order-notes {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
 }
 
 .segmented-row {
@@ -1359,10 +1383,10 @@ select.item-name {
   border: none;
   background: transparent;
   color: var(--fg-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   border-radius: 6px;
-  padding: 0.45rem 0.5rem;
+  padding: 0.5rem 0.5rem;
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
@@ -1378,14 +1402,14 @@ select.item-name {
 
 /* ─── Shared Buttons ─────────────────────────────────────────────────────── */
 .tp-btn {
-  padding: 0.45rem 0.875rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.12s;
   white-space: nowrap;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .tp-btn-primary {
@@ -1436,8 +1460,8 @@ select.item-name {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 0.375rem;
-    padding: 0.625rem 0.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .conversation-preview { display: none; }
@@ -1456,6 +1480,16 @@ select.item-name {
 }
 
 /* Mobile (< 768px): lista em tela cheia, chat em tela cheia */
+/* Conversa estreita (gaveta de Ferramentas/Modelos aberta a 1280 deixa ~330px):
+   os botões ficam só com o ícone, como no celular. É a largura da conversa que
+   manda, não a da tela. Nome do botão vem do aria-label. */
+@container (max-width: 560px) {
+  .mode-btn { width: 1.75rem; padding: 0; justify-content: center; }
+  .mode-btn span { display: none; }
+  .tools-toggle-btn { width: 2rem; padding: 0; justify-content: center; }
+  .tools-toggle-btn span { display: none; }
+}
+
 @media (max-width: 767px) {
   .whatsapp-inbox {
     /* mesmo motivo do bloco principal: quem sabe a altura é o pai flex */
@@ -1486,10 +1520,15 @@ select.item-name {
   .conversation-title-row { justify-content: space-between; }
   .conversation-preview-row { justify-content: space-between; }
 
-  .mode-selector { display: none; }
+  /* O modo volta no celular (sumia desde maio): só o ícone, o nome fica no aria-label. */
+  .mode-btn { width: 1.75rem; padding: 0; justify-content: center; }
+  .mode-btn span { display: none; }
+
+  /* 16px: abaixo disso o iPhone dá zoom na tela ao tocar no campo. */
+  .input-area input { font-size: 1rem; }
 
   .tools-toggle-btn span { display: none; }
-  .tools-toggle-btn { padding: 0.375rem 0.5rem; }
+  .tools-toggle-btn { width: 2rem; padding: 0; justify-content: center; }
 
   .message-bubble { max-width: 88%; }
 }
@@ -1519,19 +1558,19 @@ select.item-name {
 .paleta-comandos {
   max-height: 240px;
   overflow-y: auto;
-  margin: 0 8px 6px;
+  margin: 0 8px 8px;
   background: var(--surface, #fff);
   border: 1px solid var(--border-token, #e5e7eb);
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   z-index: 20;
 }
 .paleta-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 8px 12px;
   background: none;
   border: 0;
   text-align: left;
