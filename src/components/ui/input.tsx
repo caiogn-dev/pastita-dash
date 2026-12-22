@@ -66,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const helper = helperText ?? hint;
 
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {label && (
           <label
             htmlFor={inputId}

@@ -40,7 +40,7 @@ export const Campo: React.FC<CampoProps> = ({ rotulo, dica, erro, obrigatorio = 
   const descritoPor = [filho?.props['aria-describedby'], nota ? idDaNota : null].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-2', className)}>
       <div className="flex items-baseline justify-between gap-2">
         {/* Asterisco e não a palavra: em coluna estreita "obrigatório"
             empurrava o rótulo para duas linhas e desalinhava o vizinho. Fica

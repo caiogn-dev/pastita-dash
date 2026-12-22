@@ -27,7 +27,7 @@ export const Secao: React.FC<SecaoProps> = ({ titulo, descricao, contador, acoes
       <div className="min-w-0">
         <h2 className="text-base font-semibold text-fg-token">
           {titulo}
-          {typeof contador === 'number' && <span className="ml-1.5 font-normal text-fg-muted-token">({contador})</span>}
+          {typeof contador === 'number' && <span className="ml-2 font-normal text-fg-muted-token">({contador})</span>}
         </h2>
         {descricao && <p className="mt-0.5 text-caption text-fg-muted-token">{descricao}</p>}
       </div>
