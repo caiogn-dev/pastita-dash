@@ -19,6 +19,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { PageShell, SearchInput, Button, Switch } from '../../../components/ui';
 import { useStore } from '../../../hooks';
+import { useAtalho } from '../../../hooks/useAtalho';
 import { cn } from '../../../utils/cn';
 import { dinheiroNaFrase, formatCurrency } from '../../../utils/formatters';
 import { precoVigenteDoProduto } from '../../../utils/precoVigente';
@@ -149,16 +150,8 @@ export const NovoPedidoPage: React.FC = () => {
   }, [passo]);
 
   // Atalhos do balcão: "/" busca produto; Ctrl+Enter segue (ou conclui).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const alvo = e.target as HTMLElement | null;
-      const digitando = alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.isContentEditable);
-      if (e.key === '/' && !digitando && passo === 'itens') { e.preventDefault(); buscaRef.current?.focus(); }
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); seguir(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  useAtalho('/', () => buscaRef.current?.focus(), { descricao: 'Buscar produto', ativo: passo === 'itens' });
+  useAtalho('mod+Enter', seguir, { descricao: ultimo ? 'Concluir o pedido' : 'Próximo passo' });
 
   const adicionar = (id: string) => {
     const p = produtos.find((x) => x.id === id);

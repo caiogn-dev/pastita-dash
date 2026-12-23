@@ -158,6 +158,17 @@ describe('quadro de pedidos', () => {
     fireEvent.keyDown(document.body, { key: '/' });
     expect(screen.getByRole('searchbox', { name: 'Buscar pedido no quadro' })).toHaveFocus();
   });
+
+  it('com diálogo aberto por cima, / não rouba o foco da tela de trás', async () => {
+    await carregado();
+    const dialogo = document.createElement('div');
+    dialogo.setAttribute('role', 'dialog');
+    dialogo.setAttribute('aria-modal', 'true');
+    document.body.appendChild(dialogo);
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(screen.getByRole('searchbox', { name: 'Buscar pedido no quadro' })).not.toHaveFocus();
+    dialogo.remove();
+  });
 });
 
 describe('carga do quadro', () => {

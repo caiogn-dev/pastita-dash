@@ -32,6 +32,7 @@ import {
   StoreOrder,
 } from '../../services/storesApi';
 import { useStore, useOrderDetailModal } from '../../hooks';
+import { useAtalho } from '../../hooks/useAtalho';
 import { CancelarPedidoModal } from '../../components/orders/CancelarPedidoModal';
 import { RegistrarPagamentoModal } from '../../components/orders/RegistrarPagamentoModal';
 import { useTempoRealDosPedidos } from '../../stores/tempoRealDosPedidos';
@@ -111,24 +112,10 @@ export const OrdersPage: React.FC = () => {
   const [falhouAoCarregar, setFalhouAoCarregar] = useState(false);
   const buscaRef = useRef<HTMLInputElement>(null);
 
-  // Teclado de balcão: N abre o novo pedido, / vai para a busca.
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-      if (['input', 'textarea', 'select'].includes(tag)) return;
-      // Com detalhe, modal ou paleta aberta, N é letra digitada lá — não abre pedido por cima.
-      if (document.querySelector('[role="dialog"]')) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'n' || e.key === 'N') {
-        abrirNovoPedido();
-      } else if (e.key === '/') {
-        e.preventDefault();
-        buscaRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [abrirNovoPedido]);
+  // Teclado de balcão: N abre o novo pedido, / vai para a busca. Com detalhe,
+  // modal ou paleta por cima o `useAtalho` cala: N é letra digitada lá.
+  useAtalho('n', () => abrirNovoPedido(), { descricao: 'Novo pedido' });
+  useAtalho('/', () => buscaRef.current?.focus(), { descricao: 'Buscar pedido' });
 
   // Real-time orders from Zustand store + WebSocket
   // Selector estreito: re-render apenas quando os pedidos DESTA loja mudam,
