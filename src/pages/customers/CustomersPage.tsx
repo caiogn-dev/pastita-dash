@@ -42,6 +42,7 @@ import { downloadBlob } from '../../services/reports';
 import { useStore, useDebounce } from '../../hooks';
 import { useCustomerStats } from '../../hooks/queries/useCustomerStats';
 import { useConfirm } from '../../hooks/useConfirm';
+import { useAtalho } from '../../hooks/useAtalho';
 import { CLASSE_DO_AVATAR, getInitials } from '../../utils/avatar';
 import { publicEmail } from '../../utils/internalEmail';
 import { estadoDaLista } from '../../utils/estadoDaLista';
@@ -93,14 +94,6 @@ const VAZIO_DO_GRUPO: Record<GrupoDeRitmo, string> = {
 
 const COR_DA_BARRA = { bom: 'bg-success-token', atencao: 'bg-warning-token', perigo: 'bg-danger-token', neutro: 'bg-fg-muted-token' } as const;
 const COR_DO_TEXTO = { bom: 'text-success-token', atencao: 'text-warning-token', perigo: 'text-danger-token', neutro: 'text-fg-muted-token' } as const;
-
-/** Tecla de atalho só quando ninguém está digitando nem há diálogo por cima. */
-function teclaLivre(e: KeyboardEvent, modaisPermitidos: number): boolean {
-  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return false;
-  const alvo = e.target as HTMLElement | null;
-  if (alvo?.closest?.('input, textarea, select, [contenteditable="true"]')) return false;
-  return document.querySelectorAll('[aria-modal="true"]').length <= modaisPermitidos;
-}
 
 export const CustomersPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -224,39 +217,27 @@ export const CustomersPage: React.FC = () => {
   const novoCliente = () => { setEditingCustomer(null); setFormOpen(true); };
 
   // J/K: próximo/anterior da lista que está na tela, sem fechar a ficha.
-  useEffect(() => {
-    if (!idAberto) return undefined;
-    const aoTeclar = (e: KeyboardEvent) => {
-      const passo = e.key === 'j' ? 1 : e.key === 'k' ? -1 : 0;
-      // A própria ficha é um diálogo; outro por cima (confirmar, editar) cala o atalho.
-      if (!passo || !teclaLivre(e, 1)) return;
-      const vizinho = vizinhoNaLista(visiveis, idAberto, passo);
-      if (!vizinho) return;
-      e.preventDefault();
-      const indice = visiveis.indexOf(vizinho);
-      // `replace`: andar dez fichas com J não pode virar dez Voltar.
-      mudarUrl((p) => {
-        p.delete('cliente');
-        p.set('abrir', vizinho.id);
-        const paginaDoVizinho = Math.floor(indice / PAGE_SIZE) + 1;
-        if (paginaDoVizinho > 1) p.set('page', String(paginaDoVizinho)); else p.delete('page');
-      }, true);
-    };
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
-  }, [idAberto, visiveis, mudarUrl]);
+  // `camada`: vale com a ficha por cima; o "Excluir?" aberto sobre ela cala o atalho.
+  const camadaDaFicha = useRef<HTMLDivElement>(null);
+  const irParaVizinho = (passo: 1 | -1) => {
+    if (!idAberto) return;
+    const vizinho = vizinhoNaLista(visiveis, idAberto, passo);
+    if (!vizinho) return;
+    const indice = visiveis.indexOf(vizinho);
+    // `replace`: andar dez fichas com J não pode virar dez Voltar.
+    mudarUrl((p) => {
+      p.delete('cliente');
+      p.set('abrir', vizinho.id);
+      const paginaDoVizinho = Math.floor(indice / PAGE_SIZE) + 1;
+      if (paginaDoVizinho > 1) p.set('page', String(paginaDoVizinho)); else p.delete('page');
+    }, true);
+  };
+  useAtalho('j', () => irParaVizinho(1), { descricao: 'Próximo cliente', grupo: 'Ficha', camada: camadaDaFicha, ativo: !!idAberto });
+  useAtalho('k', () => irParaVizinho(-1), { descricao: 'Cliente anterior', grupo: 'Ficha', camada: camadaDaFicha, ativo: !!idAberto });
 
   // "/" leva à busca, como no Novo pedido.
   const buscaRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key !== '/' || !teclaLivre(e, 0)) return;
-      e.preventDefault();
-      buscaRef.current?.focus();
-    };
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
-  }, []);
+  useAtalho('/', () => buscaRef.current?.focus(), { descricao: 'Buscar cliente' });
 
   const [ConfirmDialog, confirmar] = useConfirm();
   const excluirCliente = useCallback(async (c: StoreCustomer) => {
@@ -590,6 +571,7 @@ export const CustomersPage: React.FC = () => {
     {ConfirmDialog}
     <CustomerDrawer
       customer={aberto}
+      camadaRef={camadaDaFicha}
       onClose={() => abrirFicha(null)}
       onDelete={excluirCliente}
       onExcluirEndereco={excluirEndereco}
