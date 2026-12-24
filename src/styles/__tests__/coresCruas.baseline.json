@@ -2,7 +2,6 @@
   "components/chat/MessageInput.tsx": 3,
   "components/common/Skeleton.tsx": 2,
   "components/dashboard/AiDailySummaryCard.tsx": 2,
-  "components/molecules/Toast.tsx": 2,
   "components/notifications/NotificationDropdown.tsx": 1,
   "components/onboarding/wizard/steps/StepDelivery.tsx": 1,
   "components/onboarding/wizard/steps/StepHours.tsx": 1,

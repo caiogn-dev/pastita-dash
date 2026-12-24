@@ -15,7 +15,7 @@ import { join } from 'path';
 import { describe, expect, it } from '@jest/globals';
 
 const SRC = join(__dirname, '..', '..');
-const TETO = 85; // medido em 17/12/2026 (era 88: remoção de código morto)
+const TETO = 66; // medido em 17/12/2026 (era 88: remoção de código morto)
 const PILULA = /bg-(success|warning|danger|info)-soft/g;
 
 function arquivos(dir: string, acc: string[] = []): string[] {
