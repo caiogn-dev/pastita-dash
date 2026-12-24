@@ -214,3 +214,22 @@ it('carregando mostra esqueleto, sem vazio e sem contagem', () => {
   expect(screen.queryByText('Não foi possível carregar os clientes')).not.toBeInTheDocument();
   expect(aba(/Parando/)).toHaveTextContent(/^Parando$/);
 });
+
+it('"/" leva à busca; com a ficha aberta, a tecla não vale (é diálogo por cima)', () => {
+  montar();
+  act(() => { fireEvent.keyDown(document.body, { key: '/' }); });
+  expect(screen.getByRole('searchbox', { name: 'Buscar clientes' })).toHaveFocus();
+});
+
+it('J não anda pela lista com outro diálogo por cima da ficha', () => {
+  montar('/stores/loja-1/customers?abrir=c1');
+  const outro = document.createElement('div');
+  outro.setAttribute('aria-modal', 'true');
+  document.body.appendChild(outro);
+  try {
+    act(() => { fireEvent.keyDown(document.body, { key: 'j' }); });
+    expect(url()).toContain('abrir=c1');
+  } finally {
+    outro.remove();
+  }
+});

@@ -80,6 +80,8 @@ const LinhaDoTempoDoCliente: React.FC<{
 
 export interface CustomerDrawerProps {
   customer: StoreCustomer | null;
+  /** Elemento dentro da ficha: é a `camada` dos atalhos J/K da página. */
+  camadaRef?: React.RefObject<HTMLDivElement>;
   onClose: () => void;
   onEdit?: (customer: StoreCustomer) => void;
   /**
@@ -111,7 +113,7 @@ export interface CustomerDrawerProps {
 }
 
 export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
-  customer, onClose, onEdit, grupo = null, emAndamento, saldo = null, onAjustado, onDelete, onExcluirEndereco,
+  customer, onClose, onEdit, grupo = null, emAndamento, saldo = null, onAjustado, onDelete, onExcluirEndereco, camadaRef,
 }) => {
   const { storeId, storeSlug } = useStore();
   const storeQuery = storeSlug || storeId;
@@ -218,7 +220,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       <Gaveta ariaLabel={`Ficha de ${customer.user_name || 'cliente'}`} onClose={onClose} className="max-w-lg">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-token">
+        <div ref={camadaRef} className="flex items-center justify-between px-6 py-4 border-b border-border-token">
           <div className="flex items-center gap-3">
             {(() => {
               const initials = getInitials(customer.user_name, customer.whatsapp || customer.phone);
