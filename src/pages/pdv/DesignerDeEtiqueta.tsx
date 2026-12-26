@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Button, Input, PageShell, Select } from '../../components/ui';
 import { Loading } from '../../components/common';
+import { useAtalho } from '../../hooks/useAtalho';
 import { getStores } from '../../services/storesApi';
 import { normalizePaginatedResponse } from '../../services/api';
 import {
@@ -309,31 +310,42 @@ const DesignerDeEtiqueta: React.FC = () => {
     return () => window.removeEventListener('beforeunload', avisar);
   }, [sujo]);
 
-  // ---- teclado ---------------------------------------------------------------
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      const alvo = e.target as HTMLElement | null;
-      if (alvo && /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName)) return;
-      if (!layout) return;
-      const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); const l = e.shiftKey ? historico.current?.refazer() : historico.current?.desfazer(); if (l) { setLayoutRaw(l); setSujo(true); } return; }
-      if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); const l = historico.current?.refazer(); if (l) { setLayoutRaw(l); setSujo(true); } return; }
-      if (ctrl && e.key.toLowerCase() === 'a') { e.preventDefault(); setSelecionados(layout.elementos.map((x) => x.id)); return; }
-      if (e.key === 'Escape') { setSelecionados([]); return; }
-      if (!selecionado) return;
-      if (ctrl && e.key.toLowerCase() === 'd') { e.preventDefault(); const l = duplicarElemento(layout, selecionado); aplicar(l); setSelecionado(l.elementos[l.elementos.length - 1].id); return; }
-      if (e.key === 'Delete' || e.key === 'Backspace') {
-        e.preventDefault();
-        aplicar(selecionados.reduce((acc, id) => (acc.elementos.find((x) => x.id === id)?.bloqueado ? acc : removerElemento(acc, id)), layout));
-        setSelecionados([]); return;
-      }
-      const passo = e.shiftKey ? 0.1 : 0.5;
-      const d: Record<string, [number, number]> = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
-      if (d[e.key]) { e.preventDefault(); aplicar(moverVarios(layout, selecionados, ...d[e.key])); }
-    };
-    window.addEventListener('keydown', tecla);
-    return () => window.removeEventListener('keydown', tecla);
-  }, [layout, selecionado, selecionados, aplicar, setSelecionado]);
+  // ---- teclado (registro central: aparece no `?`, cala com diálogo e com cursor em campo) ----
+  const desfazerRefazer = (refazer: boolean) => {
+    const l = refazer ? historico.current?.refazer() : historico.current?.desfazer();
+    if (l) { setLayoutRaw(l); setSujo(true); }
+  };
+  const temLayout = !!layout;
+  const temSelecao = !!layout && !!selecionado;
+  const G = 'Desenho';
+  useAtalho('mod+z', () => desfazerRefazer(false), { descricao: 'Desfazer', grupo: G, ativo: temLayout, aoDigitar: false });
+  useAtalho(['mod+shift+z', 'mod+y'], () => desfazerRefazer(true), { descricao: 'Refazer', grupo: G, ativo: temLayout, aoDigitar: false });
+  useAtalho('mod+a', () => { if (layout) setSelecionados(layout.elementos.map((x) => x.id)); }, { descricao: 'Selecionar tudo', grupo: G, ativo: temLayout, aoDigitar: false });
+  useAtalho('Escape', () => setSelecionados([]), { descricao: 'Limpar seleção', grupo: G, ativo: temLayout });
+  useAtalho('mod+d', () => {
+    if (!layout || !selecionado) return;
+    const l = duplicarElemento(layout, selecionado);
+    aplicar(l);
+    setSelecionado(l.elementos[l.elementos.length - 1].id);
+  }, { descricao: 'Duplicar', grupo: G, ativo: temSelecao, aoDigitar: false });
+  useAtalho(['Delete', 'Backspace'], () => {
+    if (!layout) return;
+    aplicar(selecionados.reduce((acc, id) => (acc.elementos.find((x) => x.id === id)?.bloqueado ? acc : removerElemento(acc, id)), layout));
+    setSelecionados([]);
+  }, { descricao: 'Remover', grupo: G, ativo: temSelecao });
+  const mover = (dx: number, dy: number, fino: boolean) => {
+    if (!layout) return;
+    const passo = fino ? 0.1 : 0.5;
+    aplicar(moverVarios(layout, selecionados, dx * passo, dy * passo));
+  };
+  useAtalho('ArrowLeft', () => mover(-1, 0, false), { descricao: 'Mover (Shift: passo fino)', grupo: G, ativo: temSelecao });
+  useAtalho('ArrowRight', () => mover(1, 0, false), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('ArrowUp', () => mover(0, -1, false), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('ArrowDown', () => mover(0, 1, false), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('shift+ArrowLeft', () => mover(-1, 0, true), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('shift+ArrowRight', () => mover(1, 0, true), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('shift+ArrowUp', () => mover(0, -1, true), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
+  useAtalho('shift+ArrowDown', () => mover(0, 1, true), { descricao: 'Mover', grupo: G, ativo: temSelecao, oculto: true });
 
   if (carregando) return <Loading />;
   if (!layout || !layouts) {

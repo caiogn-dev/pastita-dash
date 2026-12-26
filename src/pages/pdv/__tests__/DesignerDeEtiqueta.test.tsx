@@ -119,6 +119,34 @@ describe('DesignerDeEtiqueta', () => {
     expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe('0');
   });
 
+  it('Ctrl+Z desfaz o movimento pelo teclado, mas não com o cursor num campo', async () => {
+    await montar();
+    fireEvent.pointerDown(screen.getByTestId('el-val'), { clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerUp(window, { pointerId: 1 });
+    const x0 = (screen.getByTestId('prop-x') as HTMLInputElement).value;
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    const x1 = (screen.getByTestId('prop-x') as HTMLInputElement).value;
+    expect(x1).not.toBe(x0);
+    // com o cursor num campo, Ctrl+Z é do campo
+    fireEvent.keyDown(screen.getByTestId('prop-x'), { key: 'z', ctrlKey: true });
+    expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe(x1);
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe(x0);
+  });
+
+  it('com diálogo aberto por cima, as setas não movem o elemento', async () => {
+    await montar();
+    fireEvent.pointerDown(screen.getByTestId('el-val'), { clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerUp(window, { pointerId: 1 });
+    const x0 = (screen.getByTestId('prop-x') as HTMLInputElement).value;
+    const dlg = document.createElement('div');
+    dlg.setAttribute('aria-modal', 'true');
+    document.body.appendChild(dlg);
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    dlg.remove();
+    expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe(x0);
+  });
+
   it('"Ver como sai" troca o desenho pela prévia real do backend', async () => {
     await montar();
     await userEvent.click(screen.getByTestId('des-ver-como-sai'));
@@ -146,15 +174,15 @@ describe('DesignerDeEtiqueta', () => {
     fireEvent.pointerUp(window, { pointerId: 1 });
     expect(screen.getByTestId('des-alinhar').textContent).toContain('2 selecionados');
     // move o val para a direita pelo teclado e depois alinha as esquerdas ao conjunto
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.pointerDown(screen.getByTestId('el-val'), { clientX: 0, clientY: 0, pointerId: 1 });
     fireEvent.pointerUp(window, { pointerId: 1 });
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe('2.1');
     fireEvent.pointerDown(screen.getByTestId('el-nome'), { clientX: 0, clientY: 0, pointerId: 1, shiftKey: true });
     fireEvent.pointerUp(window, { pointerId: 1 });
     await userEvent.click(screen.getByTestId('al-esquerda'));
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.pointerDown(screen.getByTestId('el-val'), { clientX: 0, clientY: 0, pointerId: 1 });
     fireEvent.pointerUp(window, { pointerId: 1 });
     expect((screen.getByTestId('prop-x') as HTMLInputElement).value).toBe('1.6');
