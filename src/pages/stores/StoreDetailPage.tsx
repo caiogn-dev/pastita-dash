@@ -11,11 +11,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Cog6ToothIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
-import { Card, Button, Badge, Loading } from '../../components/common';
+import { Card, Button, Badge } from '../../components/common';
 import storesApi, { Store, StoreStats } from '../../services/storesApi';
 import { useRootStore } from '../../stores/rootStore';
 import logger from '../../services/logger';
-import { PageShell, KpiGrid } from '../../components/ui';
+import { PageShell, KpiGrid, EsqueletoDe } from '../../components/ui';
 import { useConfirm } from '../../hooks/useConfirm';
 import { dinheiroNaFrase, formatCurrency } from '../../utils/formatters';
 
@@ -84,7 +84,11 @@ export const StoreDetailPage: React.FC = () => {
   };
 
   if (loading) {
-    return <Loading />;
+    return (
+      <PageShell trilha={[{ rotulo: 'Todas as lojas', href: '/stores' }, { rotulo: 'Loja' }]} titulo="Loja">
+        <EsqueletoDe molde="central" rotulo="Carregando loja" />
+      </PageShell>
+    );
   }
 
   if (!store) {

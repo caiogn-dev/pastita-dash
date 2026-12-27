@@ -7,10 +7,10 @@ import { lojaGravada } from '../../stores/rootStore';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Store, Settings, Package, ShoppingCart, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, Button, Loading, Badge, Modal, Input } from '../../components/common';
+import { Card, Button, Badge, Modal, Input } from '../../components/common';
 import logger from '../../services/logger';
 import storesApi, { Store as StoreType, StoreInput, StoreStats } from '../../services/storesApi';
-import { PageShell, KpiGrid } from '../../components/ui';
+import { PageShell, KpiGrid, EsqueletoDe } from '../../components/ui';
 import { formatCurrency } from '../../utils/formatters';
 import { slugify } from '../../utils/texto';
 
@@ -100,7 +100,11 @@ const StoresPage: React.FC = () => {
   };
 
   if (loading) {
-    return <Loading />;
+    return (
+      <PageShell titulo="Lojas">
+        <EsqueletoDe molde="tabela" rotulo="Carregando lojas" />
+      </PageShell>
+    );
   }
 
   return (
