@@ -4,8 +4,7 @@ import { ArrowDownTrayIcon, ArrowUpTrayIcon, ExclamationTriangleIcon, LockClosed
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Card, Button, PageShell } from '../../components/ui';
-import { Loading } from '../../components/common';
+import { Card, Button, PageShell, EsqueletoDe } from '../../components/ui';
 import {
   CashSession,
   getCurrentCashSession,
@@ -23,6 +22,9 @@ const CashPage: React.FC = () => {
   const [session, setSession] = useState<CashSession | null>(null);
   const [closedResult, setClosedResult] = useState<CashSession | null>(null);
   const [loading, setLoading] = useState(true);
+  const [falhou, setFalhou] = useState(false);
+  const lojaAtual = useRef(storeId);
+  lojaAtual.current = storeId;
   const [busy, setBusy] = useState(false);
 
   const [openingAmount, setOpeningAmount] = useState('');
@@ -44,13 +46,23 @@ const CashPage: React.FC = () => {
   const loadSession = useCallback(async () => {
     if (!storeId) return;
     setLoading(true);
+    setFalhou(false);
+    // Loja trocada: nada da anterior fica na tela.
+    setSession(null);
+    setClosedResult(null);
     try {
       const res = await getCurrentCashSession(storeId);
+      if (lojaAtual.current !== storeId) return;
       setSession(res.data);
-    } catch {
+    } catch (e) {
+      if (lojaAtual.current !== storeId) return;
+      // 404 = não há caixa aberto (estado legítimo). Qualquer outra falha NÃO
+      // é "caixa fechado": oferecer "Abrir caixa" aqui abriria um segundo caixa.
+      const status = (e as { response?: { status?: number } })?.response?.status;
       setSession(null);
+      setFalhou(status !== 404);
     } finally {
-      setLoading(false);
+      if (lojaAtual.current === storeId) setLoading(false);
     }
   }, [storeId]);
 
@@ -120,7 +132,18 @@ const CashPage: React.FC = () => {
     }
   };
 
-  if (loading) return <div className="p-6"><Loading /></div>;
+  if (loading) return <PageShell titulo="Caixa"><EsqueletoDe molde="configuracoes" rotulo="Carregando o caixa" /></PageShell>;
+
+  if (falhou) {
+    return (
+      <PageShell titulo="Caixa">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="text-danger-token">Não consegui carregar o caixa.</span>
+          <Button size="sm" variant="secondary" onClick={() => void loadSession()}>Tentar de novo</Button>
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell

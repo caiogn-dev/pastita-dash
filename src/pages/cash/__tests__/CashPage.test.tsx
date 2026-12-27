@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import CashPage from '../CashPage';
 import * as cashService from '../../../services/cash';
 
@@ -124,5 +124,45 @@ describe('CashPage', () => {
       await waitFor(() => expect(screen.getByText(/esperado em caixa/i)).toBeInTheDocument());
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('CashPage — falha e troca de loja', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('falha de rede NÃO oferece abrir caixa: diz que não carregou e tenta de novo', async () => {
+    mocked.getCurrentCashSession.mockRejectedValueOnce(new Error('Network Error'));
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/não consegui carregar o caixa/i));
+    expect(screen.queryByRole('heading', { name: /abrir caixa/i })).not.toBeInTheDocument();
+
+    mocked.getCurrentCashSession.mockRejectedValueOnce({ response: { status: 404 } });
+    fireEvent.click(screen.getByRole('button', { name: /tentar de novo/i }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: /abrir caixa/i })).toBeInTheDocument());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('resposta atrasada da loja anterior não sobrescreve a loja atual', async () => {
+    let soltaA: (v: unknown) => void = () => {};
+    mocked.getCurrentCashSession.mockImplementation(((id: string) =>
+      id === 'loja-a'
+        ? new Promise((res) => { soltaA = res; })
+        : Promise.resolve({ data: { id: 'sB', status: 'open', opening_amount: '50.00', movements: [], expected_cash: '777.00', opened_at: new Date().toISOString() } })) as never);
+
+    render(
+      <MemoryRouter initialEntries={['/stores/loja-a/cash']}>
+        <Link to="/stores/loja-b/cash">trocar</Link>
+        <Routes>
+          <Route path="/stores/:storeId/cash" element={<CashPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('trocar'));
+    await waitFor(() => expect(screen.getByText(/777/)).toBeInTheDocument());
+
+    soltaA({ data: { id: 'sA', status: 'open', opening_amount: '10.00', movements: [], expected_cash: '111.00', opened_at: new Date().toISOString() } });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText(/777/)).toBeInTheDocument();
+    expect(screen.queryByText(/111/)).not.toBeInTheDocument();
   });
 });
