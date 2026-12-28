@@ -19,8 +19,8 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
-import { Button, PageShell } from '../../../components/ui';
-import { Modal, Loading } from '../../../components/common';
+import { Button, EsqueletoDe, PageShell } from '../../../components/ui';
+import { Modal } from '../../../components/common';
 import ComboList from '../../../components/Combos/ComboList';
 import { useStore } from '../../../hooks';
 import storesApi, {
@@ -119,8 +119,14 @@ export const ComboListPage: React.FC = () => {
   };
 
 
+  const carregando = (
+    <PageShell titulo="Combos">
+      <EsqueletoDe molde="tabela" rotulo="Carregando combos" />
+    </PageShell>
+  );
+
   if (routeStoreId && !storeId) {
-    if (stores.length === 0) return <Loading />;
+    if (stores.length === 0) return carregando;
     return (
       <div className="p-6 text-center">
         <h2 className="mb-2 text-xl font-semibold text-fg-token">Loja não encontrada nesta conta</h2>
@@ -144,7 +150,7 @@ export const ComboListPage: React.FC = () => {
     );
   }
 
-  if (loading && combos.length === 0) return <Loading />;
+  if (loading && combos.length === 0) return carregando;
 
   return (
     <PageShell

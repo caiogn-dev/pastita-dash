@@ -12,8 +12,8 @@ import {
   Cog6ToothIcon,
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
-import { Input, Modal, Loading } from '../../components/common';
-import { Button, Badge, PageShell, PageTabs, RowActions, Tabela, SearchInput, type PageTab } from '../../components/ui';
+import { Input, Modal } from '../../components/common';
+import { Button, Badge, EsqueletoDe, PageShell, PageTabs, RowActions, Tabela, SearchInput, type PageTab } from '../../components/ui';
 import DeliveryZonesMap, { COR_DA_PROMO, COR_DO_LIMITE, corDoAnel } from '../../components/maps/DeliveryZonesMap';
 import { zonasParaCirculos } from '../../components/maps/zonasParaCirculos';
 import {
@@ -333,7 +333,11 @@ export const DeliveryZonesPage: React.FC = () => {
   };
 
   if (loading && zones.length === 0) {
-    return <Loading />;
+    return (
+      <PageShell titulo="Entrega">
+        <EsqueletoDe molde="configuracoes" rotulo="Carregando entrega" />
+      </PageShell>
+    );
   }
 
   // Faixas por km passam por cima da fórmula, e nenhuma loja usava (0 de 9 em
