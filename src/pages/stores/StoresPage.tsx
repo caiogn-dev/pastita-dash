@@ -10,7 +10,8 @@ import toast from 'react-hot-toast';
 import { Card, Button, Badge, Modal, Input } from '../../components/common';
 import logger from '../../services/logger';
 import storesApi, { Store as StoreType, StoreInput, StoreStats } from '../../services/storesApi';
-import { PageShell, KpiGrid, EsqueletoDe } from '../../components/ui';
+import { PageShell, KpiGrid, EsqueletoDe, FalhaAoCarregar } from '../../components/ui';
+import { estadoDaLista } from '../../utils/estadoDaLista';
 import { formatCurrency } from '../../utils/formatters';
 import { slugify } from '../../utils/texto';
 
@@ -18,6 +19,8 @@ const StoresPage: React.FC = () => {
   const navigate = useNavigate();
   const [stores, setStores] = useState<StoreType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [falhou, setFalhou] = useState(false);
+  const [carregouAlgumaVez, setCarregouAlgumaVez] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [_selectedStore, _setSelectedStore] = useState<StoreType | null>(null);
   const [storeStats, setStoreStats] = useState<Record<string, StoreStats>>({});
@@ -29,8 +32,10 @@ const StoresPage: React.FC = () => {
   const loadStores = async () => {
     try {
       setLoading(true);
+      setFalhou(false);
       const response = await storesApi.getStores();
       setStores(response.results);
+      setCarregouAlgumaVez(true);
       
       // Load stats for each store
       for (const store of response.results) {
@@ -43,6 +48,7 @@ const StoresPage: React.FC = () => {
       }
     } catch (error) {
       logger.error('Failed to load stores', error);
+      setFalhou(true);
       toast.error('Erro ao carregar lojas');
     } finally {
       setLoading(false);
@@ -99,10 +105,25 @@ const StoresPage: React.FC = () => {
     return labels[type] || type;
   };
 
-  if (loading) {
+  const estado = estadoDaLista({
+    temDados: carregouAlgumaVez,
+    buscando: loading,
+    falhou,
+    quantidade: stores.length,
+  });
+
+  if (estado === 'carregando') {
     return (
       <PageShell titulo="Lojas">
         <EsqueletoDe molde="tabela" rotulo="Carregando lojas" />
+      </PageShell>
+    );
+  }
+
+  if (estado === 'falhou') {
+    return (
+      <PageShell titulo="Lojas">
+        <FalhaAoCarregar titulo="Não consegui abrir as lojas" onTentarDeNovo={() => void loadStores()} />
       </PageShell>
     );
   }
