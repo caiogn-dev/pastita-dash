@@ -71,8 +71,18 @@ export const MobileOrdersScreen: React.FC = () => {
                   return (
                     <li
                       key={order.id}
+                      tabIndex={0}
+                      aria-label={`Abrir pedido ${order.order_number}`}
                       onClick={() => setDetail(order)}
-                      className="rounded-xl border border-border-primary bg-bg-card p-3"
+                      onKeyDown={(e) => {
+                        // Só o próprio cartão abre; Enter no botão de avançar é do botão.
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setDetail(order);
+                        }
+                      }}
+                      className="rounded-xl border border-border-primary bg-bg-card p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-fg-primary">{order.order_number}</span>
