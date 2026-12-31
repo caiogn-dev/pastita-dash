@@ -32,10 +32,15 @@ const ModalCardapioPdf: React.FC<Props> = ({ aberto, onFechar, storeId }) => {
 
   useEffect(() => {
     if (!aberto || !storeId) return;
+    // Resposta de uma loja que já não é a da tela é descartada.
+    let atual = true;
+    setCategorias([]);
+    setMarcadas(new Set());
     setCarregando(true);
     storesApi
       .getCategories(storeId)
       .then((resp) => {
+        if (!atual) return;
         const lista = Array.isArray(resp) ? resp : resp?.results ?? [];
         setCategorias(lista);
         // Restaura a escolha anterior; na primeira vez, tudo marcado.
@@ -46,8 +51,9 @@ const ModalCardapioPdf: React.FC<Props> = ({ aberto, onFechar, storeId }) => {
         } catch { /* storage indisponível */ }
         setMarcadas(new Set(salvo ?? lista.map((c) => c.slug)));
       })
-      .catch(() => setCategorias([]))
-      .finally(() => setCarregando(false));
+      .catch(() => { if (atual) setCategorias([]); })
+      .finally(() => { if (atual) setCarregando(false); });
+    return () => { atual = false; };
   }, [aberto, storeId]);
 
   const alternar = (slug: string) => {
