@@ -41,8 +41,15 @@ const OnboardingChecklist: FC<{ onContinue?: () => void }> = ({ onContinue }) =>
   const [data, setData] = useState<Checklist | null>(null);
 
   useEffect(() => {
+    // Trocou de loja: os passos da anterior saem da tela (os links apontariam
+    // para a loja nova) e a resposta atrasada dela não sobrescreve a atual.
+    setData(null);
     if (!slug) return;
-    getChecklist(slug).then(setData).catch(() => { /* silencioso: não quebra o home */ });
+    let vivo = true;
+    getChecklist(slug)
+      .then((c) => { if (vivo) setData(c); })
+      .catch(() => { /* silencioso: não quebra o home */ });
+    return () => { vivo = false; };
   }, [slug]);
 
   if (!data || data.all_done) return null;
