@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { TrashIcon, UserPlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 
@@ -37,22 +37,34 @@ export const ColaboradoresPage: React.FC = () => {
   const [senha, setSenha] = useState('');
   const [papel, setPapel] = useState<Papel>('operator');
 
+  // Só a busca mais recente escreve na tela: resposta de loja anterior (ou de
+  // uma busca já superada) chega atrasada e seria mostrada como da loja atual.
+  const buscaAtual = useRef(0);
+  const descartarBuscas = useCallback(() => { buscaAtual.current += 1; }, []);
+
   const carregar = useCallback(async () => {
     if (!storeSlug) return;
+    const minha = ++buscaAtual.current;
     setCarregando(true);
     try {
       const { data } = await crmApi.getTeam(storeSlug);
+      if (minha !== buscaAtual.current) return;
       setMembros(Array.isArray(data) ? data : []);
     } catch (erro) {
+      if (minha !== buscaAtual.current) return;
       toast.error(getErrorMessage(erro));
     } finally {
-      setCarregando(false);
+      if (minha === buscaAtual.current) setCarregando(false);
     }
   }, [storeSlug]);
 
   useEffect(() => {
+    // Ao trocar de loja a equipe anterior sai da tela: a lixeira dela agiria
+    // na loja nova.
+    setMembros([]);
     void carregar();
-  }, [carregar]);
+    return descartarBuscas;
+  }, [carregar, descartarBuscas]);
 
   const donos = useMemo(
     () => membros.filter((m) => m.role === 'owner').length,
